@@ -140,9 +140,9 @@ theorem minimizing_parameter_limit_vector {Θ : Type*} [Finite Θ] {x : Ω → �
     (hfin : ∀ θ t k, FiniteLawEntropy (P.map fun ω ↦ round (e θ ω t k)))
     {q : Θ → (κ → ℝ) → ℝ} {ε : ℝ} (hε : 0 < ε) {ℓ : Θ → ℕ → ℝ}
     (hℓ : ∀ θ, Tendsto (fun N : ℕ ↦ ℓ θ N / N) atTop (𝓝 0))
-    (hlow : ∀ θ, ∀ᵐ ω ∂P, ∀ η > 0, ∀ᶠ N : ℕ in atTop, -η ≤
-      (∑ t ∈ range N, -log (ε ^ Fintype.card κ * q θ (e θ ω t))) / N -
-        (∑ t ∈ range N, (diffEntropy (p θ t) - Fintype.card κ * log ε)) / N)
+    (hlow : ∀ θ, ∀ᵐ ω ∂P, ∀ η > 0, ∀ᶠ N : ℕ in atTop,
+      ((∑ t ∈ range N, (diffEntropy (p θ t) - Fintype.card κ * log ε) - N * η : ℝ) : EReal) ≤
+        extNoiseLength N (ε ^ Fintype.card κ) (q θ) (e θ ω))
     (hex : ∀ θ, ∃ θ₀, (∀ ω t, e θ₀ ω t = e θ ω t) ∧ (∀ᵐ ω ∂P, ∀ t, 0 < q θ₀ (e θ₀ ω t)) ∧
       ∀ᵐ ω ∂P, Tendsto (fun N : ℕ ↦
       (∑ t ∈ range N, -log (ε ^ Fintype.card κ * q θ₀ (e θ₀ ω t))) / N -
@@ -154,11 +154,10 @@ theorem minimizing_parameter_limit_vector {Θ : Type*} [Finite Θ] {x : Ω → �
         vectorDependence δ (fun ω (i : Fin N × κ) ↦ e θ' ω i.1 i.2) P / N + η := by
   have : Countable Θ := Finite.to_countable
   choose θ₀ hθ₀ hpos hθ₀' using hex
-  have hmean : ∀ θ, (fun N : ℕ ↦
-      (∑ t ∈ range N, (diffEntropy (p θ t) - Fintype.card κ * log ε)) / N) =ᶠ[atTop]
-      fun N ↦ (∑ t ∈ range N, diffEntropy (p θ t) - diffEntropy (f N)) / N +
-        (diffEntropy (f N) / N - Fintype.card κ * log ε) := fun θ ↦ by
-    filter_upwards [eventually_gt_atTop 0] with N hN
+  have hmean : ∀ θ, ∀ N : ℕ, 0 < N →
+      ∑ t ∈ range N, (diffEntropy (p θ t) - Fintype.card κ * log ε) =
+        ∑ t ∈ range N, diffEntropy (p θ t) - diffEntropy (f N) +
+          N * (diffEntropy (f N) / N - Fintype.card κ * log ε) := fun θ N hN ↦ by
     have : (N : ℝ) ≠ 0 := by positivity
     rw [sum_sub_distrib, sum_const, card_range, nsmul_eq_mul]
     field_simp
@@ -173,17 +172,18 @@ theorem minimizing_parameter_limit_vector {Θ : Type*} [Finite Θ] {x : Ω → �
     rwa [h3, Fin.sum_univ_eq_sum_range fun t ↦ diffEntropy (p θ t) volume] at h4
   filter_upwards [ae_all_iff.2 hlow, ae_all_iff.2 hθ₀', ae_all_iff.2 hpos] with ω h1 h2 h0 η hη
   have key := eventually_minimizer_le (θ₀ := θ₀)
-    (A := fun θ N ↦ ∑ t ∈ range N, -log (ε ^ Fintype.card κ * q θ (e θ ω t)))
+    (L := fun θ N ↦ extNoiseLength N (ε ^ Fintype.card κ) (q θ) (e θ ω))
     (c := fun N ↦ diffEntropy (f N) / N - Fintype.card κ * log ε)
     (R := fun θ N δ ↦ vectorDependence δ (fun ω (i : Fin N × κ) ↦ e θ ω i.1 i.2) P)
-    hR hℓ (fun θ η hη ↦ ?_) (fun θ N ↦ by simp only [hθ₀ θ]) (fun θ ↦ (h2 θ).congr' ?_) η hη
+    hR hℓ (fun θ η hη ↦ ?_) (fun θ N ↦ by simp only [hθ₀ θ])
+    (fun θ N ↦ extNoiseLength_of_pos (pow_pos hε _) fun t _ ↦ h0 θ t)
+    (fun θ ↦ (h2 θ).congr' ?_) η hη
   · filter_upwards [key] with N hN
     filter_upwards [hN] with δ hδ θ hθ
-    exact hδ θ fun θ' ↦
-      sum_le_of_extNoiseLength_le (pow_pos hε _) (fun t _ ↦ h0 θ' t) (hθ (θ₀ θ'))
-  · filter_upwards [h1 θ η hη, hmean θ] with N h3 h4
-    rwa [h4] at h3
-  · filter_upwards [hmean (θ₀ θ)] with N h4
-    rw [h4]
+    exact hδ θ fun θ' ↦ hθ (θ₀ θ')
+  · filter_upwards [h1 θ η hη, eventually_gt_atTop 0] with N h3 hN
+    rwa [hmean θ N hN] at h3
+  · filter_upwards [eventually_gt_atTop 0] with N hN
+    rw [hmean (θ₀ θ) N hN, add_div, mul_div_cancel_left₀ _ (by positivity)]
 
 end Rissanen1978

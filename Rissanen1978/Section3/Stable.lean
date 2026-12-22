@@ -12,7 +12,8 @@ the data. By Shannon's theorem on the entropy behind a filter, the entropy per v
 exceeds that of the data by the mean of `log |1 + a₁ z + ⋯ + aₙ zⁿ|` over the unit circle. When the
 polynomial has no zero in the open unit disc, as for a stable model, this mean is zero. The model
 with the least length is then at most as dependent as this model, in the limit of many observations
-at a fixed small precision (`minimizing_parameter_fixed`). -/
+at a fixed small precision (`minimizing_parameter_fixed`), if the density of this model is positive
+at the first values of its noise. -/
 
 @[expose] public section
 
@@ -277,12 +278,12 @@ length (3.3) has a measure of independence `(1/N) R_ε(e₁, …, e_N)` at most 
 for each model `θ'` with two properties. The polynomial `1 + a₁ z + ⋯ + aₙ zⁿ` has no zero in the
 open unit disc: this holds for the stable models, which have no zero in the closed disc, and also
 for models such as `x_t = x_{t-1} + e_t`. And the density of `θ'` is positive at the first `n`
-values of the noise, as a Gaussian density is.
+values of its noise for the data at hand, as a normal density always is.
 
 The print has no condition on the models. A zero in the open disc can make the claim false:
 `minimizing_parameter_fixed_counterexample`. The first `n` values of the noise have another
 distribution than the later ones, by the initial conditions `x_i = 0`. When the density vanishes at
-one of them, the length of `θ'` is infinite for every `N`, however independent its noise is.
+one of them, the length of `θ'` is infinite for all large `N`, however independent its noise is.
 
 Departure from the paper: the paper passes from one `N` to the limit without an argument. For a
 fixed precision this needs that the stationary noise of `θ'` has no more entropy per value than the
@@ -301,7 +302,7 @@ theorem minimizing_parameter_stable {μ : Measure (ℤ → ℝ)} [IsProbabilityM
       (∀ θ', extNoiseLength N ε (p θ) (e θ x) + ℓ θ N ≤
         extNoiseLength N ε (p θ') (e θ' x) + ℓ θ' N) →
       ∀ θ', (∀ z : ℂ, ‖z‖ < 1 → arPolynomial (a θ') z ≠ 0) →
-        (∀ t < n θ', ∀ᵐ x ∂μ, 0 < p θ' (e θ' x t)) →
+        (∀ t < n θ', 0 < p θ' (e θ' x t)) →
         truncatedDependence ε (fun x (t : Fin N) ↦ e θ x t) μ / N ≤
           truncatedDependence ε (fun x (t : Fin N) ↦ e θ' x t) μ / N + η := by
   have : Countable Θ := Finite.to_countable
@@ -336,15 +337,15 @@ theorem minimizing_parameter_stable {μ : Measure (ℤ → ℝ)} [IsProbabilityM
   have hfin : ∀ θ t, FiniteLawEntropy (μ.map fun x ↦ round (e θ x t)) := fun θ t ↦
     finiteLawEntropy_round_of_sq (hem θ t)
       ((memLp_two_iff_integrable_sq (hem θ t).aestronglyMeasurable).1 (hL2 θ t))
-  have key : ∀ θ', ((∀ z : ℂ, ‖z‖ < 1 → arPolynomial (a θ') z ≠ 0) ∧
-      ∀ t < n θ', ∀ᵐ x ∂μ, 0 < p θ' (e θ' x t)) → ∀ᶠ ε in 𝓝[>] 0, ∀ᵐ x ∂μ, ∀ᶠ N : ℕ in atTop, ∀ θ,
+  have key : ∀ θ', (∀ z : ℂ, ‖z‖ < 1 → arPolynomial (a θ') z ≠ 0) →
+      ∀ᶠ ε in 𝓝[>] 0, ∀ᵐ x ∂μ, ∀ᶠ N : ℕ in atTop, ∀ θ,
         extNoiseLength N ε (p θ) (e θ x) + ℓ θ N ≤ extNoiseLength N ε (p θ') (e θ' x) + ℓ θ' N →
+          (∀ t < n θ', 0 < p θ' (e θ' x t)) →
           truncatedDependence ε (fun x (t : Fin N) ↦ e θ x t) μ / N ≤
-            truncatedDependence ε (fun x (t : Fin N) ↦ e θ' x t) μ / N + 0 + η :=
-      fun θ' ⟨hθ', hpos⟩ ↦ by
-    simp only [he'] at hp hfin hpos ⊢
+            truncatedDependence ε (fun x (t : Fin N) ↦ e θ' x t) μ / N + 0 + η := fun θ' hθ' ↦ by
+    simp only [he'] at hp hfin ⊢
     refine minimizing_parameter_fixed (ξ := fun x : ℤ → ℝ ↦ x 0) (M := M) hμ (measurable_pi_apply 0)
-      hv (f := f) (fun N ↦ ?_) hp hpi hfin hℓ hpos (fun η hη ↦ ?_) hη
+      hv (f := f) (fun N ↦ ?_) hp hpi hfin hℓ (fun η hη ↦ ?_) hη
     · have h1 := hf N
       refine ⟨?_, ?_, h1.integrable⟩
       · have := h1.measurable
@@ -357,6 +358,6 @@ theorem minimizing_parameter_stable {μ : Measure (ℤ → ℝ)} [IsProbabilityM
   filter_upwards [ae_all_iff.2 fun θ' ↦ eventually_imp_distrib_left.2 (hε θ')] with x hx
   filter_upwards [eventually_all.2 fun θ' ↦ eventually_imp_distrib_left.2 (hx θ')]
     with N hN θ hθ θ' h1 h2
-  simpa only [add_zero] using hN θ' ⟨h1, h2⟩ θ (hθ θ')
+  simpa only [add_zero] using hN θ' h1 θ (hθ θ') h2
 
 end Rissanen1978

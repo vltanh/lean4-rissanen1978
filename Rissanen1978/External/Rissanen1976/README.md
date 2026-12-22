@@ -7,8 +7,8 @@ The paper takes two facts from it (pp. 466 and 467):
 
 | Fact | Lean | Argument |
 | --- | --- | --- |
-| Decoding is possible only if the lengths `lᵢ` of the codewords satisfy `∑ 2 ^ (-lᵢ) ≤ 1` | `External.Rissanen1976.kraft_of_decodable` | the Kraft-McMillan inequality of Mathlib, `InformationTheory.kraft_mcmillan_inequality` |
-| The symbols can be allotted lengths `lᵢ` that are not integers, by a code of the string that is a sum of suitably shifted terms, one for each symbol, which overlap | `External.Rissanen1976.arithmeticCode_spec` | below |
+| Decoding is possible only if the lengths `lᵢ` of the codewords satisfy `∑ 2 ^ (-lᵢ) ≤ 1` | [`External.Rissanen1976.kraft_of_decodable`](ArithmeticCode.lean#L212) | the Kraft-McMillan inequality of Mathlib, `InformationTheory.kraft_mcmillan_inequality` |
+| The symbols can be allotted lengths `lᵢ` that are not integers, by a code of the string that is a sum of suitably shifted terms, one for each symbol, which overlap | [`External.Rissanen1976.arithmeticCode_spec`](ArithmeticCode.lean#L184) | below |
 
 The code of a string `x₁ … x_N` is built from the number
 `C(x) = ∑ₜ 2 ^ (-(l_{x₁} + ⋯ + l_{x_{t-1}})) Q_{xₜ}`, with `Qᵢ = ∑_{j < i} 2 ^ (-lⱼ)`: the term of the
