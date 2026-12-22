@@ -55,12 +55,16 @@ theorem truncatedDependence_eq {e : Ω → ι → ℝ} (he : Measurable e) {ε :
   simp only [marginal_map_truncate he]
   rfl
 
-/-- A random vector with a density whose components have integer parts of finite entropy: then all
-the entropies of (3.5) are finite, for every precision. -/
-structure IsRegular (e : Ω → ι → ℝ) (f : (ι → ℝ) → ℝ) (P : Measure Ω) : Prop where
+/-- The random vector `e` has the density `f`, whose entropy `h(f)` is finite. -/
+structure HasEntropy (e : Ω → ι → ℝ) (f : (ι → ℝ) → ℝ) (P : Measure Ω) : Prop where
   measurable : Measurable e
   isDensityOf : IsDensityOf f e P volume
   integrable : Integrable fun x ↦ negMulLog (f x)
+
+/-- A random vector with a density of finite entropy whose components have integer parts of finite
+entropy: then all the entropies of (3.5) are finite, for every precision. -/
+structure IsRegular (e : Ω → ι → ℝ) (f : (ι → ℝ) → ℝ) (P : Measure Ω) : Prop extends
+    HasEntropy e f P where
   finite : ∀ i, FiniteLawEntropy (P.map fun ω ↦ round (e ω i))
 
 namespace IsRegular
@@ -147,22 +151,22 @@ theorem tendsto_dependence_sub_sum (he : IsRegular e g P) (he' : IsRegular e' g'
 
 omit [IsProbabilityMeasure P] in
 /-- The noise of the data in a model that preserves volumes. -/
-theorem IsRegular.comp {x : Ω → ι → ℝ} {f : (ι → ℝ) → ℝ} (hx : IsRegular x f P)
+theorem HasEntropy.comp {x : Ω → ι → ℝ} {f : (ι → ℝ) → ℝ} (hx : HasEntropy x f P)
     {φ : (ι → ℝ) ≃ᵐ (ι → ℝ)} (hφ : MeasurePreserving φ)
     (h : ∀ i, FiniteLawEntropy (P.map fun ω ↦ round (φ (x ω) i))) :
     IsRegular (fun ω ↦ φ (x ω)) (fun y ↦ f (φ.symm y)) P ∧
       diffEntropy (fun y ↦ f (φ.symm y)) = diffEntropy f :=
-  ⟨⟨φ.measurable.comp hx.measurable, hx.isDensityOf.comp_measurePreserving hx.measurable hφ,
-    hφ.symm.integrable_comp_emb φ.symm.measurableEmbedding |>.2 hx.integrable, h⟩,
+  ⟨⟨⟨φ.measurable.comp hx.measurable, hx.isDensityOf.comp_measurePreserving hx.measurable hφ,
+    hφ.symm.integrable_comp_emb φ.symm.measurableEmbedding |>.2 hx.integrable⟩, h⟩,
     hφ.symm.integral_comp' fun x ↦ negMulLog (f x)⟩
 
 /-- **The minimization of `R_ε`** (`rem:min`). Let `θ` range over models that preserve volumes, `φ θ`
 being the correspondence between the data and the noise, and let `e^θ = φ θ (x)`. Then for small `ε`
 the function `θ ↦ R_ε(e^θ)` is, up to a constant and a term that tends to zero, the sum
-`θ ↦ ∑ᵢ H_ε(eᵢ^θ)`. For every model `θ'` and every `η > 0`, all small `ε` have the property that each
-model whose sum is at most that of `θ'` has a measure `R_ε` that is at most that of `θ'`, up to `η`: a
-model minimizing the sum minimizes `R_ε` with good approximation. Conversely, among finitely many
-models, for all small `ε` a model minimizing `R_ε` minimizes the sum up to `η`.
+`θ ↦ ∑ᵢ H_ε(eᵢ^θ)`. For every model `θ'` and every `η > 0`, all `ε` below a bound that depends on them have
+the property that each model whose sum is at most that of `θ'`, such as one that minimizes the sum, has
+a measure `R_ε` that is at most that of `θ'`, up to `η`. Among finitely many models one bound serves for
+all `θ'`, and conversely, for all small `ε`, a model minimizing `R_ε` minimizes the sum up to `η`.
 
 The print concludes this for all invertible models. For those it is false:
 `minimization_counterexample`.
@@ -172,7 +176,7 @@ Departure from the paper: the print infers the claim from the ratio (3.6), which
 model, and as these entropies tend to infinity, a ratio near one does not control the difference
 `H_ε(e₁, …, e_N) = ∑ᵢ H_ε(eᵢ) - R_ε(e₁, …, e_N)`. Here the difference of these entropies for two models
 tends to zero, by Rényi's theorem and because the models preserve volumes. -/
-theorem minimization {Θ : Type*} {x : Ω → ι → ℝ} {f : (ι → ℝ) → ℝ} (hx : IsRegular x f P)
+theorem minimization {Θ : Type*} {x : Ω → ι → ℝ} {f : (ι → ℝ) → ℝ} (hx : HasEntropy x f P)
     {φ : Θ → (ι → ℝ) ≃ᵐ (ι → ℝ)} (hφ : ∀ θ, MeasurePreserving (φ θ))
     (h : ∀ θ i, FiniteLawEntropy (P.map fun ω ↦ round (φ θ (x ω) i))) :
     (∀ θ θ', Tendsto (fun ε ↦
@@ -222,7 +226,7 @@ theorem minimization {Θ : Type*} {x : Ω → ι → ℝ} {f : (ι → ℝ) → 
 /-- The minimization of `R_ε` over models (3.2) that preserve volumes, such as the linear ones (4.1),
 with the noise `e^θ` that the model `θ` assigns to the data `x₁, …, x_N`. -/
 theorem minimization_models {Θ : Type*} {N : ℕ} {x : Ω → ℕ → ℝ} {f : (Fin N → ℝ) → ℝ}
-    (hx : IsRegular (fun ω (t : Fin N) ↦ x ω t) f P) {n m : Θ → ℕ}
+    (hx : HasEntropy (fun ω (t : Fin N) ↦ x ω t) f P) {n m : Θ → ℕ}
     {M : ∀ θ, DynamicModel (n θ) (m θ)} (hM : ∀ θ, (M θ).VolumePreserving)
     (h : ∀ θ (t : Fin N), FiniteLawEntropy (P.map fun ω ↦ round ((M θ).noise (x ω) t))) (θ' : Θ)
     {η : ℝ} (hη : 0 < η) :
@@ -241,7 +245,7 @@ theorem minimization_models {Θ : Type*} {N : ℕ} {x : Ω → ℕ → ℝ} {f :
 
 /-- As `ε → 0`, the sum `∑ᵢ H_ε(eᵢ) + N log ε` tends to `∑ᵢ h(eᵢ)`, and `R_ε(e₁, …, e_N)` tends to
 `∑ᵢ h(eᵢ) - h(e₁, …, e_N)`, where `h` denotes the entropy of a density. For the noise of a model that
-preserves volumes, `h(e₁, …, e_N) = h(x₁, …, x_N)` (`IsRegular.comp`). -/
+preserves volumes, `h(e₁, …, e_N) = h(x₁, …, x_N)` (`HasEntropy.comp`). -/
 theorem tendsto_truncatedDependence {e : Ω → ι → ℝ} {g : (ι → ℝ) → ℝ} (he : IsRegular e g P)
     {g₁ : ι → ℝ → ℝ} (hg : ∀ i, IsDensityOf (g₁ i) (fun ω ↦ e ω i) P volume)
     (hgi : ∀ i, Integrable fun x ↦ negMulLog (g₁ i x)) :

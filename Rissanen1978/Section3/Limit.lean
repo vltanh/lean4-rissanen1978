@@ -8,8 +8,10 @@ public import InformationTheory.Ensembles.ErgodicTheorem
 The first term of the length (3.3), divided by `N`, is an average of the numbers `-log ε p(e_t)`. For a
 stationary ergodic noise it converges almost surely to `h(p) - log ε`, which the entropy `H_ε(e_t)` of
 one truncated value approaches as `ε → 0`. Among finitely many models that preserve volumes, a model
-minimizing the length (3.3) therefore minimizes, in the limit of many observations, the measure of
-independence `(1/N) R_ε(e₁, …, e_N)` for small `ε`. -/
+minimizing the length (3.3) therefore minimizes, for many observations `N`, the measure of independence
+`(1/N) R_δ(e₁, …, e_N)` up to a small number, when the precision `δ` is below a bound that depends on
+`N`. `Rissanen1978.Section3.FixedPrecision` treats the other order, in which `N → ∞` for a fixed
+precision. -/
 
 @[expose] public section
 
@@ -147,7 +149,7 @@ variable [IsProbabilityMeasure P] {Θ : Type*} {n m : Θ → ℕ} {M : ∀ θ, D
 /-- The noise of the first `N` data in a model that preserves volumes, and the limit of its measure of
 independence as the precision increases. -/
 theorem tendsto_truncatedDependence_noise {θ : Θ} (hM : (M θ).VolumePreserving) {N : ℕ}
-    (hx : IsRegular (fun ω (t : Fin N) ↦ x ω t) (f N) P)
+    (hx : HasEntropy (fun ω (t : Fin N) ↦ x ω t) (f N) P)
     (hp : ∀ t, IsDensityOf (p θ t) (fun ω ↦ (M θ).noise (x ω) t) P volume)
     (hpi : ∀ t, Integrable fun y ↦ negMulLog (p θ t y))
     (hfin : ∀ t, FiniteLawEntropy (P.map fun ω ↦ round ((M θ).noise (x ω) t))) :
@@ -216,9 +218,13 @@ truncated values for small `ε`, up to an error that tends to zero, and for each
 with the same noise attain this mean in the limit: the length is minimized over the parameters of the
 density too. Let the second term `ℓ` be small compared with `N`. Then almost surely, for every `η > 0`
 and all large `N`, a model minimizing the length `L(x, θ) = L(e/θ) + L(θ)` minimizes the measure of
-independence `(1/N) R_δ(e₁, …, e_N)` up to `η`, for all small precisions `δ`. -/
+independence `(1/N) R_δ(e₁, …, e_N)` up to `η`, for all precisions `δ` below a bound that depends on `N`.
+
+The print fixes the small precision and then lets `N → ∞`. In that order the claim is false for some
+linear models (`minimizing_parameter_fixed_counterexample`), and holds for the comparison with every
+stable autoregressive model (`minimizing_parameter_stable`). -/
 theorem minimizing_parameter_limit [Finite Θ] (hM : ∀ θ, (M θ).VolumePreserving)
-    (hx : ∀ N, IsRegular (fun ω (t : Fin N) ↦ x ω t) (f N) P)
+    (hx : ∀ N, HasEntropy (fun ω (t : Fin N) ↦ x ω t) (f N) P)
     (hp : ∀ θ t, IsDensityOf (p θ t) (fun ω ↦ (M θ).noise (x ω) t) P volume)
     (hpi : ∀ θ t, Integrable fun y ↦ negMulLog (p θ t y))
     (hfin : ∀ θ t, FiniteLawEntropy (P.map fun ω ↦ round ((M θ).noise (x ω) t)))
@@ -322,26 +328,24 @@ theorem tendsto_mean_diffEntropy (ε : ℝ) :
   rw [sum_const, card_range, nsmul_eq_mul]
   field_simp
 
-variable (hpi : ∀ t, Integrable fun y ↦ negMulLog (p t y))
+variable (hpi : Integrable fun y ↦ negMulLog (p n y))
 include hpi
 
 /-- The approximation that `minimizing_parameter_limit` requires holds for a stationary ergodic process
 of data `x_t = ξ(T^t ω)` and the models `x_t = f(x_{t-1}, …, x_{t-n}, e_t)` that preserve volumes,
 among them the autoregressive ones (4.1) with `m = 0`, when the density used in the model is the one
 of the noise: from the time `n` on, the noise is stationary and ergodic too. -/
-theorem noiseLength_approx_of_stationary
-    (hfin : ∀ t, FiniteLawEntropy (P.map fun ω ↦ round (M.noise (fun s ↦ ξ (T^[s] ω)) t)))
-    {ε : ℝ} (hε : 0 < ε) :
+theorem noiseLength_approx_of_stationary {ε : ℝ} (hε : 0 < ε) :
     ∀ᵐ ω ∂P, Tendsto (fun N : ℕ ↦
       (∑ t ∈ range N, -log (ε * p n (M.noise (fun s ↦ ξ (T^[s] ω)) t))) / N -
         (∑ t ∈ range N, (diffEntropy (p t) - log ε)) / N) atTop (𝓝 0) := by
-  filter_upwards [((noiseLength_limit hT (measurable_noise_iterate hT hξ hM) (hp n) (hpi n) (hfin n)
-    noise_iterate).1 ε hε).1] with ω hω
+  filter_upwards [ae_tendsto_average_neg_log_self hT (measurable_noise_iterate hT hξ hM) (hp n) hpi
+    noise_iterate hε] with ω hω
   have h3 := hω.sub (tendsto_mean_diffEntropy hT hξ hM hp ε)
   rwa [sub_self] at h3
 
 /-- The lower bound that `minimizing_parameter_limit` requires holds, for the same data and models,
-whatever positive density `q` the model uses: the first term of the length divided by `N` exceeds the
+whatever positive density `q` the model uses for which `p log q` is integrable: the first term of the length divided by `N` exceeds the
 mean of the entropies, in the limit, by `-∫ p log q - h(p) ≥ 0`, with `p` the density of the noise. -/
 theorem noiseLength_lower_of_stationary {q : ℝ → ℝ} (hq : IsProbDensity q volume) (hq0 : ∀ x, 0 < q x)
     (hqi : Integrable fun x ↦ p n x * log (q x)) {ε : ℝ} (hε : 0 < ε) :
@@ -349,7 +353,7 @@ theorem noiseLength_lower_of_stationary {q : ℝ → ℝ} (hq : IsProbDensity q 
       (∑ t ∈ range N, -log (ε * q (M.noise (fun s ↦ ξ (T^[s] ω)) t))) / N -
         (∑ t ∈ range N, (diffEntropy (p t) - log ε)) / N := by
   obtain ⟨h1, h2, -⟩ := noiseLength_limit_wrongModel hT (measurable_noise_iterate hT hξ hM) (hp n)
-    (hpi n) hq hq0 hqi noise_iterate hε
+    hpi hq hq0 hqi noise_iterate hε
   filter_upwards [h1] with ω hω η hη
   have h3 := hω.sub (tendsto_mean_diffEntropy hT hξ hM hp ε)
   filter_upwards [h3.eventually (lt_mem_nhds (show -η < _ by linarith))] with N hN

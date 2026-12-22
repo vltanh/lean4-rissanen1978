@@ -228,8 +228,9 @@ theorem equation3_6_model {n m : ℕ} (M : DynamicModel n m) {N : ℕ}
   simp only [h1] at h2
   exact h2 hμ
 
-/-- For noise and data with densities, one need not look for the best `μ`: with `μ = ε` the ratio (3.6)
-goes to one. Both entropies grow like `N log (1/ε)`, by Rényi's theorem (`IsRegular.tendsto_div`). -/
+/-- For noise and data with densities and finite entropies, one need not look for the best `μ`: with
+`μ = ε` the ratio (3.6) goes to one. Both entropies grow like `N log (1/ε)`, by Rényi's theorem
+(`IsRegular.tendsto_div`). -/
 theorem tendsto_ratio_of_density [Nonempty ι] {e x : Ω → ι → ℝ} {g f : (ι → ℝ) → ℝ}
     (he : IsRegular e g P) (hx : IsRegular x f P) :
     Tendsto (fun ε ↦ truncatedEntropy ε e P / truncatedEntropy ε x P) (𝓝[>] 0) (𝓝 1) := by

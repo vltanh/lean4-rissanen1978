@@ -26,9 +26,9 @@ The main results of J. Rissanen, "Modeling by shortest data description", Automa
   `x₁ … x_N`; for an ergodic source `(1/N) log₂ S → H(p₁, …, pₙ)` almost surely.
 * `equation3_5` (p. 469): `R_ε = ∑ᵢ H_ε(eᵢ) - H_ε(e₁, …, e_N) ≥ 0`, zero only for independent variables.
 * `equation3_6` (p. 469): the ratio of the entropies of truncated noise and data goes to one.
-* `minimization` (p. 469): for small `ε`, the parameters that minimize the sum `∑ᵢ H_ε(eᵢ)` minimize
-  `R_ε` with good approximation. The paper states this for all invertible models, which is false; here
-  the models preserve volumes. `volumePreserving_residual`: the linear models (4.1) do.
+* `minimization` (p. 469): for small `ε`, a model that minimizes the sum `∑ᵢ H_ε(eᵢ)` has a measure
+  `R_ε` at most that of any given model, up to `η`. The paper states this for all invertible models,
+  which is false; here they preserve volumes, as the linear ones do (`volumePreserving_residual`).
 * `equation4_1` (p. 469): `residual` is the noise that the linear model (4.1) assigns to the data.
 * `equation4_4` (p. 470): `totalLength` is the length of the Gaussian noise and of the parameters.
 * `equation4_6` (p. 470): the variance `r̂` of (4.5) is the best one, and the length is then (4.6),
@@ -78,14 +78,12 @@ noncomputable def dependenceAt (P : Measure Ω) (ε : ℝ) {N : ℕ} (e : Ω →
   ∑' k : Fin N → ℤ, P.real {ω | ∀ i, round (e ω i / ε) = k i} *
     log (P.real {ω | ∀ i, round (e ω i / ε) = k i} / ∏ i, P.real {ω | round (e ω i / ε) = k i})
 
-/-- The random variables `e₁, …, e_N` have a joint density of finite entropy, and the entropies of
-their values rounded to integers are finite. -/
-structure HasFiniteEntropies (P : Measure Ω) {N : ℕ} (e : Ω → Fin N → ℝ) : Prop where
+/-- The random variables `e₁, …, e_N` have a joint density of finite entropy. -/
+structure HasFiniteEntropy (P : Measure Ω) {N : ℕ} (e : Ω → Fin N → ℝ) : Prop where
   measurable : Measurable e
   exists_density : ∃ f : (Fin N → ℝ) → ℝ, Measurable f ∧ (∀ y, 0 ≤ f y) ∧
     P.map e = volume.withDensity (fun y ↦ ENNReal.ofReal (f y)) ∧
     Integrable fun y ↦ negMulLog (f y)
-  summable : ∀ i, Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (e ω i) = k})
 
 end
 
@@ -206,12 +204,12 @@ theorem equation3_6 {x : Ω → Fin N → ℝ} (hx : Measurable x) {φ : (Fin N 
       (𝓝 1) := by
   sorry
 
-/-- **The minimization of `R_ε`** (p. 469). Let the data have a joint density and finite entropies, and
-let `φ θ` be the correspondence between the data and the noise in the model `θ`, for models that preserve
-volumes. For every model `θ'` and `η > 0`, all small `ε` have this property: a model whose sum
-`∑ᵢ H_ε(eᵢ)` is at most that of `θ'` has a measure `R_ε(e₁, …, e_N)` at most that of `θ'` plus `η`. So a
-model that minimizes the sum minimizes `R_ε` with good approximation. -/
-theorem minimization {Θ : Type*} {x : Ω → Fin N → ℝ} (hx : HasFiniteEntropies P x)
+/-- **The minimization of `R_ε`** (p. 469). Let the data have a joint density of finite entropy, and let
+`φ θ` be the correspondence between the data and the noise in the model `θ`, for models that preserve
+volumes. For every model `θ'` and `η > 0`, all `ε` below a bound that depends on them have this property:
+a model whose sum `∑ᵢ H_ε(eᵢ)` is at most that of `θ'`, such as one that minimizes the sum, has a measure
+`R_ε(e₁, …, e_N)` at most that of `θ'` plus `η`. -/
+theorem minimization {Θ : Type*} {x : Ω → Fin N → ℝ} (hx : HasFiniteEntropy P x)
     {φ : Θ → (Fin N → ℝ) ≃ᵐ (Fin N → ℝ)} (hφ : ∀ θ, MeasurePreserving (φ θ))
     (h : ∀ θ i, Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (φ θ (x ω) i) = k}))
     (θ' : Θ) {η : ℝ} (hη : 0 < η) :

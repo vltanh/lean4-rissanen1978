@@ -20,9 +20,10 @@ variable {n m : ℕ}
 
 /-! ### Likelihood, least squares and prediction error -/
 
-/-- For a given variance, a model has a smaller length (4.3), that is, a larger likelihood, exactly
-when its sum of squares `∑ e_t²` is smaller: the maximum likelihood, least squares and prediction
-error criteria are equivalent (Sections 1 and 3 of the paper). -/
+/-- **Likelihood and least squares** (`rem:least-squares`). For a given variance, a model has a smaller
+length (4.3), that is, a larger likelihood, exactly when its sum of squares `∑ e_t²` is smaller: the
+maximum likelihood, least squares and prediction error criteria are equivalent (Sections 1 and 3 of
+the paper). -/
 theorem neg_logLikelihood_le_iff (N : ℕ) (e e' : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {r : ℝ≥0} (hr : r ≠ 0) :
     ∑ t ∈ range N, -log (ε * gaussianPDFReal 0 r (e t)) ≤
         ∑ t ∈ range N, -log (ε * gaussianPDFReal 0 r (e' t)) ↔

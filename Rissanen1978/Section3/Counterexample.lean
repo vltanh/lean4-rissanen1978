@@ -25,7 +25,7 @@ theorem IsRegular.const_smul {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {
     [IsProbabilityMeasure P] {x : Ω → ι → ℝ} {f : (ι → ℝ) → ℝ} (h : IsRegular x f P) {c : ℝ}
     (hc : 0 < c) :
     IsRegular (fun ω ↦ c • x ω) (fun y ↦ |(c ^ Fintype.card ι)⁻¹| * f (c⁻¹ • y)) P := by
-  refine ⟨h.measurable.const_smul c, h.isDensityOf.const_smul h.measurable hc.ne', ?_, fun i ↦ ?_⟩
+  refine ⟨⟨h.measurable.const_smul c, h.isDensityOf.const_smul h.measurable hc.ne', ?_⟩, fun i ↦ ?_⟩
   · simp only [negMulLog_mul]
     exact ((((h.isDensityOf.isProbDensity h.measurable).2.1.comp_smul (inv_ne_zero hc.ne')).mul_const
       _).add ((h.integrable.comp_smul (inv_ne_zero hc.ne')).const_mul _))
@@ -211,7 +211,7 @@ theorem isRegular_noise : ∃ g, IsRegular (fun e : Fin 2 → ℝ ↦ e) g noise
   obtain ⟨h1, h2, h3⟩ := isDensityOf_of_isUniform isUniform_noise
     (MeasurableSet.univ_pi fun _ ↦ measurableSet_Ico) (by rw [volume_noiseSet_pi]; simp)
     (by rw [volume_noiseSet_pi]; simp)
-  refine ⟨_, ⟨measurable_id, h1, h2, fun i ↦
+  refine ⟨_, ⟨⟨measurable_id, h1, h2⟩, fun i ↦
     finiteLawEntropy_round_of_bounded (measurable_pi_apply i) (noise_bounded i)⟩, ?_⟩
   rw [h3, volume_noiseSet_pi]
   simp

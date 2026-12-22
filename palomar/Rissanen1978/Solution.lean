@@ -61,11 +61,10 @@ theorem finiteLawEntropy_round_one_iff {z : Ω → ℝ} (hz : Measurable z) :
       Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (z ω) = k}) := by
   simpa using finiteLawEntropy_round_iff (P := P) hz 1
 
-theorem HasFiniteEntropies.exists_isRegular {e : Ω → Fin N → ℝ} (h : HasFiniteEntropies P e) :
-    ∃ f, IsRegular e f P := by
+theorem HasFiniteEntropy.exists_hasEntropy {e : Ω → Fin N → ℝ} (h : HasFiniteEntropy P e) :
+    ∃ f, HasEntropy e f P := by
   obtain ⟨f, h1, h2, h3, h4⟩ := h.exists_density
-  exact ⟨f, h.measurable, ⟨h2, h1.aemeasurable, h3⟩, h4, fun i ↦
-    (finiteLawEntropy_round_one_iff ((measurable_pi_apply i).comp h.measurable)).2 (h.summable i)⟩
+  exact ⟨f, h.measurable, ⟨h2, h1.aemeasurable, h3⟩, h4⟩
 
 end Bridge
 
@@ -156,19 +155,19 @@ theorem equation3_6 {x : Ω → Fin N → ℝ} (hx : Measurable x) {φ : (Fin N 
   filter_upwards [self_mem_nhdsWithin] with ε hε
   exact hμ ε hε
 
-/-- **The minimization of `R_ε`** (p. 469). Let the data have a joint density and finite entropies, and
-let `φ θ` be the correspondence between the data and the noise in the model `θ`, for models that preserve
-volumes. For every model `θ'` and `η > 0`, all small `ε` have this property: a model whose sum
-`∑ᵢ H_ε(eᵢ)` is at most that of `θ'` has a measure `R_ε(e₁, …, e_N)` at most that of `θ'` plus `η`. So a
-model that minimizes the sum minimizes `R_ε` with good approximation. -/
-theorem minimization {Θ : Type*} {x : Ω → Fin N → ℝ} (hx : HasFiniteEntropies P x)
+/-- **The minimization of `R_ε`** (p. 469). Let the data have a joint density of finite entropy, and let
+`φ θ` be the correspondence between the data and the noise in the model `θ`, for models that preserve
+volumes. For every model `θ'` and `η > 0`, all `ε` below a bound that depends on them have this property:
+a model whose sum `∑ᵢ H_ε(eᵢ)` is at most that of `θ'`, such as one that minimizes the sum, has a measure
+`R_ε(e₁, …, e_N)` at most that of `θ'` plus `η`. -/
+theorem minimization {Θ : Type*} {x : Ω → Fin N → ℝ} (hx : HasFiniteEntropy P x)
     {φ : Θ → (Fin N → ℝ) ≃ᵐ (Fin N → ℝ)} (hφ : ∀ θ, MeasurePreserving (φ θ))
     (h : ∀ θ i, Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (φ θ (x ω) i) = k}))
     (θ' : Θ) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ ε in 𝓝[>] 0, ∀ θ,
       ∑ i, entropyAt P ε (fun ω ↦ φ θ (x ω) i) ≤ ∑ i, entropyAt P ε (fun ω ↦ φ θ' (x ω) i) →
         dependenceAt P ε (fun ω ↦ φ θ (x ω)) ≤ dependenceAt P ε (fun ω ↦ φ θ' (x ω)) + η := by
-  obtain ⟨f, hf⟩ := hx.exists_isRegular
+  obtain ⟨f, hf⟩ := hx.exists_hasEntropy
   have hm : ∀ θ, Measurable fun ω ↦ φ θ (x ω) := fun θ ↦ (φ θ).measurable.comp hx.measurable
   have hm1 : ∀ θ i, Measurable fun ω ↦ φ θ (x ω) i := fun θ i ↦ (measurable_pi_apply i).comp (hm θ)
   simp only [entropyAt_eq (hm1 _ _), dependenceAt_eq (hm _)]

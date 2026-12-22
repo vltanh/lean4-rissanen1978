@@ -51,14 +51,12 @@ noncomputable def dependenceAt (P : Measure Ω) (ε : ℝ) {N : ℕ} (e : Ω →
   ∑' k : Fin N → ℤ, P.real {ω | ∀ i, round (e ω i / ε) = k i} *
     log (P.real {ω | ∀ i, round (e ω i / ε) = k i} / ∏ i, P.real {ω | round (e ω i / ε) = k i})
 
-/-- The random variables `e₁, …, e_N` have a joint density of finite entropy, and the entropies of
-their values rounded to integers are finite. -/
-structure HasFiniteEntropies (P : Measure Ω) {N : ℕ} (e : Ω → Fin N → ℝ) : Prop where
+/-- The random variables `e₁, …, e_N` have a joint density of finite entropy. -/
+structure HasFiniteEntropy (P : Measure Ω) {N : ℕ} (e : Ω → Fin N → ℝ) : Prop where
   measurable : Measurable e
   exists_density : ∃ f : (Fin N → ℝ) → ℝ, Measurable f ∧ (∀ y, 0 ≤ f y) ∧
     P.map e = volume.withDensity (fun y ↦ ENNReal.ofReal (f y)) ∧
     Integrable fun y ↦ negMulLog (f y)
-  summable : ∀ i, Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (e ω i) = k})
 
 end
 

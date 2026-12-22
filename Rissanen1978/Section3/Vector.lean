@@ -69,7 +69,7 @@ theorem IsRegular.vectorDependence_eq {f : (ι × κ → ℝ) → ℝ} (h : IsRe
 preserve volumes, for all small `ε` each model whose sum `∑ᵢ H_ε(eᵢ)` is at most that of `θ'` has a
 measure `R_ε` that is at most that of `θ'`, up to `η`. -/
 theorem minimization_vector {Θ : Type*} {x : Ω → ι × κ → ℝ} {f : (ι × κ → ℝ) → ℝ}
-    (hx : IsRegular x f P) {φ : Θ → (ι × κ → ℝ) ≃ᵐ (ι × κ → ℝ)} (hφ : ∀ θ, MeasurePreserving (φ θ))
+    (hx : HasEntropy x f P) {φ : Θ → (ι × κ → ℝ) ≃ᵐ (ι × κ → ℝ)} (hφ : ∀ θ, MeasurePreserving (φ θ))
     (h : ∀ θ i, FiniteLawEntropy (P.map fun ω ↦ round (φ θ (x ω) i))) (θ' : Θ) {η : ℝ}
     (hη : 0 < η) :
     ∀ᶠ ε in 𝓝[>] 0, ∀ θ,
@@ -94,7 +94,7 @@ theorem tendsto_vectorDependence {g : (ι × κ → ℝ) → ℝ} (he : IsRegula
     Tendsto (fun ε ↦ vectorDependence ε e P) (𝓝[>] 0)
       (𝓝 (∑ i, diffEntropy (g₁ i) - diffEntropy g)) := by
   have hb : ∀ i, IsRegular (fun ω k ↦ e ω (i, k)) (g₁ i) P := fun i ↦
-    ⟨by have := he.measurable; fun_prop, hg i, hgi i, fun k ↦ he.finite (i, k)⟩
+    ⟨⟨by have := he.measurable; fun_prop, hg i, hgi i⟩, fun k ↦ he.finite (i, k)⟩
   refine ((tendsto_finsetSum Finset.univ fun i _ ↦ (hb i).tendsto).sub he.tendsto).congr' ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
   rw [he.vectorDependence_eq hε, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
@@ -125,9 +125,10 @@ theorem noiseLength_limit_vector {T : Ω → Ω} (hT : Ergodic T P) {z : Ω → 
 omit [Fintype ι] in
 /-- **The minimizing parameters in the limit** for vectors with `q` components (`rem:vector`), as in
 `minimizing_parameter_limit`. Here `φ θ N` is the correspondence between the first `N` vectors of the
-data and of the noise `e^θ` in the model `θ`, which preserves volumes. -/
+data and of the noise `e^θ` in the model `θ`, which preserves volumes, and the precision `δ` is below a
+bound that depends on `N`. -/
 theorem minimizing_parameter_limit_vector {Θ : Type*} [Finite Θ] {x : Ω → ℕ → κ → ℝ}
-    {f : ∀ N, (Fin N × κ → ℝ) → ℝ} (hx : ∀ N, IsRegular (fun ω (i : Fin N × κ) ↦ x ω i.1 i.2) (f N) P)
+    {f : ∀ N, (Fin N × κ → ℝ) → ℝ} (hx : ∀ N, HasEntropy (fun ω (i : Fin N × κ) ↦ x ω i.1 i.2) (f N) P)
     {φ : ∀ (_ : Θ) (N : ℕ), (Fin N × κ → ℝ) ≃ᵐ (Fin N × κ → ℝ)}
     (hφ : ∀ θ N, MeasurePreserving (φ θ N)) {e : Θ → Ω → ℕ → κ → ℝ}
     (he : ∀ θ N ω (i : Fin N × κ), φ θ N (fun j ↦ x ω j.1 j.2) i = e θ ω i.1 i.2)

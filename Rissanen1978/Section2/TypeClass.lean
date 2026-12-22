@@ -274,9 +274,9 @@ theorem tendsto_div_of_abs_sub_le {S L : ℕ → ℝ} {H C : ℝ}
     gcongr
   simpa using h1.add hS
 
-/-- **The limiting minimum average length per symbol** (`eq:2.4`, `rem:first-S`). If `kᵢ / N → pᵢ`, the
-least average length per symbol over the one-to-one codes of the strings with the counts `kᵢ` tends to
-`H(p₁, …, pₙ)`. It is the average length of the code that assigns the first `S` binary numbers to
+/-- **The limiting minimum average length per symbol** (`rem:first-S`). If `kᵢ / N → pᵢ`, the least
+average length per symbol over the one-to-one codes of the strings with the counts `kᵢ` tends to the
+`H(p₁, …, pₙ)` of (2.4). It is the average length of the code that assigns the first `S` binary numbers to
 them (`minMeanSize_bounds`). -/
 theorem minMeanSize_tendsto {k : ℕ → Fin n → ℕ} (hk : ∀ N, ∑ i, k N i = N) {p : Fin n → ℝ}
     (hp : ∀ i, Tendsto (fun N ↦ (k N i : ℝ) / N) atTop (𝓝 (p i))) :

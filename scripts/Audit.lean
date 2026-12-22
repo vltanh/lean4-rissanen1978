@@ -11,14 +11,45 @@ public meta import Lean.DocString
 --     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | LC_ALL=C sort
 import all InformationTheory.Coding.ShannonCode
 import all InformationTheory.Differential.Basic
+import all InformationTheory.Differential.Gaussian
+import all InformationTheory.Ensembles.AEP
 import all InformationTheory.Ensembles.Basic
+import all InformationTheory.Ensembles.BlockMixture
 import all InformationTheory.Ensembles.Density
+import all InformationTheory.Ensembles.Equipartition
+import all InformationTheory.Ensembles.EquipartitionCells
 import all InformationTheory.Ensembles.ErgodicTheorem
+import all InformationTheory.Ensembles.Filter
+import all InformationTheory.Ensembles.FilterDensity
+import all InformationTheory.Ensembles.FilterEntropy
+import all InformationTheory.Ensembles.FiniteFilter
+import all InformationTheory.Ensembles.GaussianDuality
+import all InformationTheory.Ensembles.MeanErgodic
+import all InformationTheory.Ensembles.Mixing
+import all InformationTheory.Ensembles.OutputDensity
+import all InformationTheory.Ensembles.PositiveForm
+import all InformationTheory.Ensembles.Samples
+import all InformationTheory.Ensembles.SingularPart
+import all InformationTheory.Ensembles.SingularSequence
+import all InformationTheory.Ensembles.SpectralMeasure
+import all InformationTheory.Ensembles.SymbolApprox
 import all InformationTheory.Entropy.Basic
+import all InformationTheory.Entropy.Properties
+import all InformationTheory.EntropyPower.Basic
+import all InformationTheory.EntropyPower.Minkowski
+import all InformationTheory.EntropyPower.SecondMoment
+import all InformationTheory.EntropyPower.Superadditivity
+import all InformationTheory.EntropyPower.Tensorization
+import all InformationTheory.EntropyPower.Transport
+import all InformationTheory.MutualInfo.Basic
+import all InformationTheory.RateDistortion.CodingBlocks
+import all InformationTheory.Sampling.Basic
+import all InformationTheory.Sources.StationaryLaw
 import all Rissanen1978.Basic.Analysis.BoxAverage
 import all Rissanen1978.Basic.Analysis.SecondOrderTaylor
 import all Rissanen1978.Basic.Coding.BinaryWord
 import all Rissanen1978.Basic.EReal.Sums
+import all Rissanen1978.Basic.InformationTheory.BoundedDensity
 import all Rissanen1978.Basic.InformationTheory.DiscreteLaw
 import all Rissanen1978.Basic.InformationTheory.EntropyLimit
 import all Rissanen1978.Basic.InformationTheory.LogLipschitz
@@ -33,7 +64,9 @@ import all Rissanen1978.Section2.OneToOne
 import all Rissanen1978.Section2.SymbolCodes
 import all Rissanen1978.Section2.TypeClass
 import all Rissanen1978.Section2.WrongModel
+import all Rissanen1978.Section3.Blocks
 import all Rissanen1978.Section3.Counterexample
+import all Rissanen1978.Section3.FixedPrecision
 import all Rissanen1978.Section3.Histogram
 import all Rissanen1978.Section3.Independence
 import all Rissanen1978.Section3.Length
@@ -41,7 +74,9 @@ import all Rissanen1978.Section3.Limit
 import all Rissanen1978.Section3.Marginals
 import all Rissanen1978.Section3.Model
 import all Rissanen1978.Section3.Ratio
+import all Rissanen1978.Section3.Stable
 import all Rissanen1978.Section3.Truncation
+import all Rissanen1978.Section3.UnstableModel
 import all Rissanen1978.Section3.Vector
 import all Rissanen1978.Section4.Comparison
 import all Rissanen1978.Section4.Criterion
@@ -87,17 +122,19 @@ open Lean Elab Command
 namespace Audit
 
 /-- The results from prior work, with their labels: the theorems of `External/`, Rényi's theorem of
-`Basic/` and the ergodic theorem of the package `InformationTheory`. The traversal stops at them. -/
+`Basic/`, and the ergodic theorem and Shannon's theorem on the entropy behind a filter of the package
+`InformationTheory`. The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
   [("ext:arithmetic-code", ``Rissanen1978.External.Rissanen1976.arithmeticCode_spec),
    ("ext:kraft", ``Rissanen1978.External.Rissanen1976.kraft_of_decodable),
    ("ext:ergodic-theorem", ``InformationTheory.tendsto_birkhoffAverage_of_ergodic),
-   ("ext:renyi1959", ``InformationTheory.tendsto_lawEntropy_truncate)]
+   ("ext:renyi1959", ``InformationTheory.tendsto_lawEntropy_truncate),
+   ("ext:shannon1948", ``InformationTheory.HasDiffEntropyRate.exists_of_isFilterOutput)]
 
 /-- The claims of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
   [("eq:1.1", ``Rissanen1978.equation1_1),
-   ("rem:unknown-variance", ``Rissanen1978.neg_logLikelihood_le_iff),
+   ("rem:least-squares", ``Rissanen1978.neg_logLikelihood_le_iff),
    ("thm:1", ``Rissanen1978.lagrangian_stationary),
    ("thm:1", ``Rissanen1978.theorem1),
    ("rem:countable", ``Rissanen1978.theorem1_countable),
@@ -148,9 +185,12 @@ meta def paperResults : List (String × Name) :=
    ("rem:min-counterexample", ``Rissanen1978.minimization_counterexample),
    ("rem:limit", ``Rissanen1978.noiseLength_limit),
    ("rem:limit", ``Rissanen1978.noiseLength_limit_wrongModel),
+   ("rem:limit-minimizer", ``Rissanen1978.minimizing_parameter_stable),
+   ("rem:limit-minimizer", ``Rissanen1978.minimizing_parameter_fixed),
    ("rem:limit-minimizer", ``Rissanen1978.minimizing_parameter_limit),
    ("rem:limit-minimizer", ``Rissanen1978.noiseLength_approx_of_stationary),
    ("rem:limit-minimizer", ``Rissanen1978.noiseLength_lower_of_stationary),
+   ("rem:limit-counterexample", ``Rissanen1978.minimizing_parameter_fixed_counterexample),
    ("rem:vector", ``Rissanen1978.vectorDependence_eq),
    ("rem:vector", ``Rissanen1978.minimization_vector),
    ("rem:vector", ``Rissanen1978.noiseLength_limit_vector),
@@ -295,12 +335,12 @@ meta def resultUses (env : Environment) (library results : NameSet) (root : Name
         if !visited.contains d then stack := d :: stack
   return found
 
-/-- Whether `s` has the form of a label of the paper's claims, as `thm:7`, `s12:rate-forms`,
-`app3:mixed` or `ext:finite-differences`. -/
+/-- Whether `s` has the form of a label of the paper's claims, as `thm:1`, `eq:3.5`,
+`rem:kraft` or `ext:renyi1959`. -/
 meta def isLabel (s : String) : Bool :=
   match s.splitOn ":" with
   | kind :: _ :: _ =>
-    ["thm", "ext"].contains kind ||
+    ["thm", "ext", "eq", "rem"].contains kind ||
       ["s", "app"].any fun p => kind.startsWith p && (kind.drop p.length).isNat
   | _ => false
 

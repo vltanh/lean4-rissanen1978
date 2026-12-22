@@ -16,16 +16,18 @@
 #
 # Results from prior work: the arithmetic code and the inequality of Kraft (pp. 466-467, [10]); the
 # convergence of the frequencies of an ergodic source (p. 467) and of averages along the noise
-# (p. 469), used without a reference; Rényi's limit of the entropy of truncated variables, which the
-# paper does not mention.
+# (p. 469), used without a reference; Rényi's limit of the entropy of truncated variables and
+# Shannon's theorem on the entropy behind a filter, which the paper does not mention.
 ext:arithmetic-code	cited	0
 ext:kraft	cited	0
 ext:ergodic-theorem	cited	0
 ext:renyi1959	cited	0
+ext:shannon1948	cited	0
 #
 # Section 1 (p. 465)
 eq:1.1	claim	0
 rem:usual-criteria	claim	0
+rem:least-squares	claim	0
 #
 # Section 2 (pp. 466-467)
 thm:1	theorem	1
@@ -62,6 +64,7 @@ rem:min	claim	1	eq:3.6,rem:ratio
 rem:min-counterexample	claim	0
 rem:limit	claim	0	ext:ergodic-theorem
 rem:limit-minimizer	claim	1	rem:limit,rem:min
+rem:limit-counterexample	claim	0
 rem:vector	claim	1	eq:3.5,rem:min,rem:limit-minimizer
 #
 # Section 4 (pp. 469-471)
@@ -80,4 +83,3 @@ rem:last-term	claim	0
 rem:schwarz	claim	0
 rem:dominant	claim	0
 rem:akaike	claim	0
-rem:unknown-variance	claim	0
