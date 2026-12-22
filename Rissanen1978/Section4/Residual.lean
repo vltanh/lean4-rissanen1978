@@ -4,8 +4,8 @@ public import Rissanen1978.Defs
 
 /-! # The linear model (4.1)
 
-The noise `e` that the model assigns to the data is the solution of (4.1), and each `e_t` is a smooth
-function (a polynomial) of the coefficients. -/
+The noise `e` that the model assigns to the data is the solution of (4.1), and each `e_t` is a
+smooth function (a polynomial) of the coefficients. -/
 
 @[expose] public section
 
@@ -21,9 +21,9 @@ theorem residual_eq (c : Fin n ⊕ Fin m → ℝ) (x : ℕ → ℝ) (t : ℕ) :
   rw [residual]
   simp only [lag, dite_eq_ite]
 
-/-- **Equation (4.1)** (`eq:4.1`). `x_t + a₁ x_{t-1} + ⋯ + aₙ x_{t-n} = e_t + b₁ e_{t-1} + ⋯ + b_m e_{t-m}`
-with `x_t = e_t = 0` before the first observation has exactly one solution `e` for given data `x`, the
-sequence `residual c x`. -/
+/-- **Equation (4.1)** (`eq:4.1`). `x_t + a₁ x_{t-1} + ⋯ + aₙ x_{t-n} = e_t + b₁ e_{t-1} + ⋯ + b_m
+e_{t-m}` with `x_t = e_t = 0` before the first observation has exactly one solution `e` for given
+data `x`, the sequence `residual c x`. -/
 theorem equation4_1 (c : Fin n ⊕ Fin m → ℝ) (x e : ℕ → ℝ) :
     (∀ t, x t + ∑ i : Fin n, c (.inl i) * lag x t i = e t + ∑ j : Fin m, c (.inr j) * lag e t j) ↔
       e = residual c x := by

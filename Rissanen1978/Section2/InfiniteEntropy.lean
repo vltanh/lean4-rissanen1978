@@ -23,7 +23,8 @@ private theorem heavyMass_pos (i : Σ k : ℕ, Fin (2 ^ 2 ^ k)) : 0 < heavyMass 
   rw [heavyMass]; positivity
 
 private theorem hasSum_heavyMass : HasSum heavyMass 1 := by
-  have h1 : ∀ k : ℕ, HasSum (fun j : Fin (2 ^ 2 ^ k) ↦ heavyMass ⟨k, j⟩) (1 / 2 / 2 ^ k) := fun k ↦ by
+  have h1 : ∀ k : ℕ, HasSum (fun j : Fin (2 ^ 2 ^ k) ↦ heavyMass ⟨k, j⟩) (1 / 2 / 2 ^ k) :=
+      fun k ↦ by
     have h2 := hasSum_fintype fun j : Fin (2 ^ 2 ^ k) ↦ heavyMass ⟨k, j⟩
     convert h2 using 1
     simp only [heavyMass, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow,

@@ -5,9 +5,9 @@ public import Rissanen1978.External.Rissanen1976.ArithmeticCode
 /-! # The length of the data (3.3), (3.4)
 
 The data are described by the noise `e` and the parameters `θ`. The length is
-`L(x, θ) = L(e/θ) + L(θ)`, where the noise, written with the precision `±ε/2`, costs `-log ε^q p(e_t)`
-for each of its values, and the parameters, written with the precisions `±δᵢ/2`, cost
-`log (|ξᵢ| / δᵢ)` each and `log (n + 1)(m + 1)` for the structure. -/
+`L(x, θ) = L(e/θ) + L(θ)`, where the noise, written with the precision `±ε/2`, costs
+`-log ε^q p(e_t)` for each of its values, and the parameters, written with the precisions `±δᵢ/2`,
+cost `log (|ξᵢ| / δᵢ)` each and `log (n + 1)(m + 1)` for the structure. -/
 
 @[expose] public section
 
@@ -15,10 +15,11 @@ open Real Finset Filter Topology InformationTheory
 
 namespace Rissanen1978
 
-/-- The length `L(e/θ) = -∑ log ε^q p(e_t)` of (3.4), in natural units, of the noise `e₁, …, e_N` with
-values in `ℝ^q`, written with the precision `±ε/2` by means of the density `p`. The print omits the
-minus sign, which (4.3) has. -/
-noncomputable def noiseLength {q : ℕ} (N : ℕ) (ε : ℝ) (p : (Fin q → ℝ) → ℝ) (e : ℕ → Fin q → ℝ) : ℝ :=
+/-- The length `L(e/θ) = -∑ log ε^q p(e_t)` of (3.4), in natural units, of the noise `e₁, …, e_N`
+with values in `ℝ^q`, written with the precision `±ε/2` by means of the density `p`. The print omits
+the minus sign, which (4.3) has. -/
+noncomputable def noiseLength {q : ℕ} (N : ℕ) (ε : ℝ) (p : (Fin q → ℝ) → ℝ)
+    (e : ℕ → Fin q → ℝ) : ℝ :=
   -∑ t ∈ range N, log (ε ^ q * p (e t))
 
 /-- The length `L(θ) = log (n + 1)(m + 1) + ∑ᵢ log (|ξᵢ| / δᵢ)` of (3.4), in natural units, of the
@@ -46,8 +47,8 @@ theorem equation3_3 (ε : ℝ) (p : (Fin q → ℝ) → ℝ) (e : ℕ → Fin q 
   ring
 
 /-- **The sign in (3.4)** (`eq:3.4`). When the numbers `ε^q p(e_t)` are probabilities, the length
-`L(e/θ)` is nonnegative. The sum `∑ log ε^q p(e_t)` that is printed is at most `0`, and it is negative
-as soon as one of the probabilities is smaller than one. -/
+`L(e/θ)` is nonnegative. The sum `∑ log ε^q p(e_t)` that is printed is at most `0`, and it is
+negative as soon as one of the probabilities is smaller than one. -/
 theorem noiseLength_nonneg {N : ℕ} {ε : ℝ} {p : (Fin q → ℝ) → ℝ} {e : ℕ → Fin q → ℝ}
     (h0 : ∀ t < N, 0 < ε ^ q * p (e t)) (h1 : ∀ t < N, ε ^ q * p (e t) ≤ 1) :
     0 ≤ noiseLength N ε p e ∧
@@ -70,11 +71,10 @@ theorem paramLength_eq (n m : ℕ) {δ ξ : κ → ℝ} (hδ : ∀ i, 0 < δ i) 
   rw [abs_of_nonneg (div_nonneg (abs_nonneg _) (hδ i).le)]
   exact (one_le_div (hδ i)).2 (h i)
 
-/-- **Redundant parameters cost bits** (`rem:redundant`). When the parameters `ζ` are added to `ξ`, and
-the structure grows from `(n, m)` to `(n', m')`, without a change of the noise and of its density, the
-length of the data grows by
-`log ((n' + 1)(m' + 1) / ((n + 1)(m + 1))) + ∑ⱼ log⁺ (|ζⱼ| / δⱼ')`, which is nonnegative, and positive
-if the structure is larger. -/
+/-- **Redundant parameters cost bits** (`rem:redundant`). When the parameters `ζ` are added to `ξ`,
+and the structure grows from `(n, m)` to `(n', m')`, without a change of the noise and of its
+density, the length of the data grows by `log ((n' + 1)(m' + 1) / ((n + 1)(m + 1))) + ∑ⱼ log⁺ (|ζⱼ|
+/ δⱼ')`, which is nonnegative, and positive if the structure is larger. -/
 theorem redundant_parameters (N : ℕ) (ε : ℝ) (p : (Fin q → ℝ) → ℝ) (e : ℕ → Fin q → ℝ)
     {n m n' m' : ℕ} (hn : n ≤ n') (hm : m ≤ m') (δ ξ : κ → ℝ) (δ' ζ : κ' → ℝ) :
     dataLength N ε p e n' m' (Sum.elim δ δ') (Sum.elim ξ ζ) - dataLength N ε p e n m δ ξ =
@@ -108,10 +108,10 @@ theorem redundant_parameters (N : ℕ) (ε : ℝ) (p : (Fin q → ℝ) → ℝ) 
 
 /-! ### The prior distribution of the integers -/
 
-/-- **The prior probability `1/j`** (`rem:prior`). A length `log j` for the integer `j ≥ 1` corresponds
-to the probabilities `1/j`, whose sum diverges. Accordingly, no decodable binary code of the positive
-integers has codewords of length at most `log₂ j + C`, for any constant `C`. The length `L(θ)` in (3.4)
-thus omits a part that is not bounded. -/
+/-- **The prior probability `1/j`** (`rem:prior`). A length `log j` for the integer `j ≥ 1`
+corresponds to the probabilities `1/j`, whose sum diverges. Accordingly, no decodable binary code of
+the positive integers has codewords of length at most `log₂ j + C`, for any constant `C`. The length
+`L(θ)` in (3.4) thus omits a part that is not bounded. -/
 theorem no_prior_one_div :
     ¬ Summable (fun j : ℕ ↦ 1 / ((j : ℝ) + 1)) ∧
       ∀ c : ℕ → List Bool, Function.Injective c → IsUniquelyDecodable (Set.range c) →

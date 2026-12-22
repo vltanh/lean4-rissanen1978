@@ -4,15 +4,15 @@ public import Rissanen1978.Section4.Criterion
 
 /-! # Small coefficients
 
-The paper writes a coefficient as `0` when it is smaller than its precision (4.9), and drops its term
-from (4.10) (p. 471). For the autoregressive coefficients, `∑ e_t²` is a quadratic function of each of
-them, and the effect on the length is explicit: the coefficient `0` lengthens the description of the
-noise by more than it saves.
+The paper writes a coefficient as `0` when it is smaller than its precision (4.9), and drops its
+term from (4.10) (p. 471). For the autoregressive coefficients, `∑ e_t²` is a quadratic function of
+each of them, and the effect on the length is explicit: the coefficient `0` lengthens the
+description of the noise by more than it saves.
 
 For one autoregressive coefficient, minimizing parameters as in (4.7) to (4.10) exist only when the
-correlation of successive data is at least about `2 / √N`. When they exist, the criterion (4.10) prefers
-the structure with the coefficient, whatever the data: the second term of (4.10) offsets the growth of the
-third one with `N` when the coefficient is redundant. -/
+correlation of successive data is at least about `2 / √N`. When they exist, the criterion (4.10)
+prefers the structure with the coefficient, whatever the data: the second term of (4.10) offsets the
+growth of the third one with `N` when the coefficient is redundant. -/
 
 @[expose] public section
 
@@ -78,12 +78,12 @@ theorem iteratedFDeriv_sumSq_single (N : ℕ) (x : ℕ → ℝ) (c : Fin n ⊕ F
 variable {ε : ℝ} {δ ξ : ParamIndex n 0 → ℝ}
 
 /-- **Small coefficients** (`rem:ratio-lt-one`). Let `ξ` be minimizing parameters of a structure
-`(n, 0)`, and let `ρ = |ξᵢ| / δ̂ᵢ` be the ratio of the coefficient `ξᵢ` and its precision (4.9). Writing
-`ξᵢ` as `0`, with the other coefficients unchanged and the variance (4.5) recomputed, multiplies `r̂` by
-`1 + (2 + 12 ρ²) / (N + 2) + 2 / (N + 2)²`, which lengthens the description of the noise by
-`(N + 2) / 2` times its logarithm, about `1 + 6 ρ²`. This is always more than `1/2`, and `1/2` is what the
-precision `δ̂ᵢ` costs on average. So for `ρ ≤ 1`, when the paper prescribes the coefficient `0`, the mean
-length with the coefficient is the smaller one. -/
+`(n, 0)`, and let `ρ = |ξᵢ| / δ̂ᵢ` be the ratio of the coefficient `ξᵢ` and its precision (4.9).
+Writing `ξᵢ` as `0`, with the other coefficients unchanged and the variance (4.5) recomputed,
+multiplies `r̂` by `1 + (2 + 12 ρ²) / (N + 2) + 2 / (N + 2)²`, which lengthens the description of
+the noise by `(N + 2) / 2` times its logarithm, about `1 + 6 ρ²`. This is always more than `1/2`,
+and `1/2` is what the precision `δ̂ᵢ` costs on average. So for `ρ ≤ 1`, when the paper prescribes
+the coefficient `0`, the mean length with the coefficient is the smaller one. -/
 theorem length_of_zero_coefficient (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (h0 : 0 < ξ none)
     (hi : ∀ i, ξ (some i) ≠ 0) (hmin : IsLocalMin (totalLength N x ε δ) ξ) (i : Fin n) {ρ : ℝ}
     (hρ : ρ = |ξ (some (.inl i))| / optPrecision N x (fun i ↦ ξ (some i)) (some (.inl i))) :
@@ -166,11 +166,11 @@ theorem length_of_zero_coefficient (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (h0 : 
   · have h6 : 0 ≤ ρ := by rw [hρ]; exact div_nonneg (abs_nonneg _) (sqrt_nonneg _)
     linarith [log_nonpos h6 h5]
 
-/-- **Existence of the minimizing parameters** (`eq:4.6`). For one autoregressive coefficient, the length
-has a local minimizer with a nonzero coefficient only if the correlation of successive data,
-`∑ x_t x_{t-1} / √(∑ x_t² ∑ x_{t-1}²)`, has at least the absolute value `2 √(N + 3) / (N + 4)`, about
-`2 / √N`. So for data without a correlation, for which the coefficient is redundant, (4.7) to (4.10)
-usually have nothing to apply to. -/
+/-- **Existence of the minimizing parameters** (`eq:4.6`). For one autoregressive coefficient, the
+length has a local minimizer with a nonzero coefficient only if the correlation of successive data,
+`∑ x_t x_{t-1} / √(∑ x_t² ∑ x_{t-1}²)`, has at least the absolute value `2 √(N + 3) / (N + 4)`,
+about `2 / √N`. So for data without a correlation, for which the coefficient is redundant, (4.7) to
+(4.10) usually have nothing to apply to. -/
 theorem correlation_of_isLocalMin {δ ξ : ParamIndex 1 0 → ℝ} (hε : 0 < ε) (hδ : ∀ i, 0 < δ i)
     (h0 : 0 < ξ none) (hi : ξ (some (.inl 0)) ≠ 0) (hmin : IsLocalMin (totalLength N x ε δ) ξ) :
     4 * (N + 3) * ((∑ t ∈ range N, x t ^ 2) * ∑ t ∈ range N, lag x t 0 ^ 2) ≤
@@ -226,7 +226,8 @@ theorem log_ratio_lt {N : ℕ} (hN : 10 ≤ N) {ρ : ℝ} (hρ : 0 < ρ) :
   have hs0 : 0 < s := by positivity
   -- the right side increases with `N`
   have h1 : 10 * log (1 + s / 12) ≤ N * log (1 + s / (N + 2)) := by
-    have h2 := rpow_one_add_le_one_add_mul_self (s := s / 12) (by linarith [div_pos hs0 (by norm_num : (0 : ℝ) < 12)])
+    have h2 := rpow_one_add_le_one_add_mul_self (s := s / 12)
+        (by linarith [div_pos hs0 (by norm_num : (0 : ℝ) < 12)])
       (p := 10 / N) (by positivity) ((div_le_one hN0).2 hN')
     have h3 : 1 + 10 / N * (s / 12) ≤ 1 + s / (N + 2) := by
       have h4 : 10 / (N : ℝ) * (s / 12) = s * (10 / (12 * N)) := by field_simp
@@ -261,14 +262,16 @@ theorem log_ratio_lt {N : ℕ} (hN : 10 ≤ N) {ρ : ℝ} (hρ : 0 < ρ) :
 
 /-- **The penalty for a coefficient** (`rem:akaike`). Let `ξ` be minimizing parameters of a
 structure `(n, 0)`, with the ratios `ρᵢ = |ξᵢ| / δ̂ᵢ`. The coefficient `ξᵢ` adds
-`ln (ξᵢ² ∂² ln r̂/∂ξᵢ²) + ln (N + 2) = ln (24 ρᵢ²)` to the second and third terms of (4.10). Unlike the third
-term alone, this does not grow with `N` when the coefficient is redundant, so that `ρᵢ` stays bounded.
-For `N ≥ 10` it is always less than what the coefficient saves in the first term, `N ln r̂`, even after
-adding `2 ln 2`, the most that one more coefficient adds to the last term. -/
+`ln (ξᵢ² ∂² ln r̂/∂ξᵢ²) + ln (N + 2) = ln (24 ρᵢ²)` to the second and third terms of (4.10). Unlike
+the third term alone, this does not grow with `N` when the coefficient is redundant, so that `ρᵢ`
+stays bounded. For `N ≥ 10` it is always less than what the coefficient saves in the first term,
+`N ln r̂`, even after adding `2 ln 2`, the most that one more coefficient adds to the last term. -/
 theorem penalty_lt_gain (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (h0 : 0 < ξ none)
-    (hi : ∀ i, ξ (some i) ≠ 0) (hmin : IsLocalMin (totalLength N x ε δ) ξ) (hN : 10 ≤ N) (i : Fin n) :
+    (hi : ∀ i, ξ (some i) ≠ 0) (hmin : IsLocalMin (totalLength N x ε δ) ξ) (hN : 10 ≤ N)
+    (i : Fin n) :
     log (ξ (some (.inl i)) ^ 2 *
-        partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) (.inl i) (.inl i)) + log (N + 2) +
+        partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) (.inl i) (.inl i)) +
+        log (N + 2) +
           2 * log 2 <
       N * log (varHat N x (Function.update (fun i ↦ ξ (some i)) (.inl i) 0)) -
         N * log (varHat N x fun i ↦ ξ (some i)) := by
@@ -285,19 +288,21 @@ theorem penalty_lt_gain (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (h0 : 0 < ξ none
     rw [hρ, div_pow, sq_abs, h2]
     field_simp
   have h2 : log (ξ (some (.inl i)) ^ 2 * D) + log (N + 2) = log 24 + 2 * log ρ := by
-    rw [← log_mul (by positivity) (by positivity), h1, log_mul (by norm_num) (by positivity), log_pow]
+    rw [← log_mul (by positivity) (by positivity), h1, log_mul (by norm_num) (by positivity),
+      log_pow]
     push_cast
     ring
-  rw [h2, (length_of_zero_coefficient hε hδ h0 hi hmin i hρ).1, log_mul hr0.ne' (by positivity), mul_add,
+  rw [h2, (length_of_zero_coefficient hε hδ h0 hi hmin i hρ).1, log_mul hr0.ne' (by positivity),
+    mul_add,
     add_sub_cancel_left]
   refine (log_ratio_lt hN hρ0).trans_le (mul_le_mul_of_nonneg_left (log_le_log (by positivity) ?_)
     (Nat.cast_nonneg N))
   have : 0 ≤ 2 / ((N : ℝ) + 2) ^ 2 := by positivity
   linarith
 
-/-- **The criterion never rejects a coefficient** (`rem:akaike`). For at least ten
-observations, whenever minimizing parameters of the structure `(1, 0)` exist, the criterion (4.10) is
-smaller for `(1, 0)` than for `(0, 0)`, whatever the data. For white noise such parameters exist with a
+/-- **The criterion never rejects a coefficient** (`rem:akaike`). For at least ten observations,
+whenever minimizing parameters of the structure `(1, 0)` exist, the criterion (4.10) is smaller for
+`(1, 0)` than for `(0, 0)`, whatever the data. For white noise such parameters exist with a
 probability that tends to that of `|Z| ≥ 2` for a normal variable `Z`, about 4.6 percent, by
 `correlation_of_isLocalMin` and the central limit theorem (which is not used here). So the
 probability of too large a structure does not tend to zero. -/

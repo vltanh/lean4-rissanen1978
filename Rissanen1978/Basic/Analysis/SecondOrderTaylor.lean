@@ -4,8 +4,8 @@ public import Mathlib
 
 /-! # The second-order Taylor expansion at a critical point
 
-For a function `f` on a normed space, three times continuously differentiable at a critical point `x`,
-`f (x + h) = f x + 1/2 * D²f(x)(h, h) + O(‖h‖³)`. At a local minimum the second derivative is
+For a function `f` on a normed space, three times continuously differentiable at a critical point
+`x`, `f (x + h) = f x + 1/2 * D²f(x)(h, h) + O(‖h‖³)`. At a local minimum the second derivative is
 nonnegative in every direction. -/
 
 @[expose] public section
@@ -14,8 +14,8 @@ open Set Filter Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The second derivative of `f` at `x`, applied to `u` and `v`, is the derivative in the direction `u`
-of the derivative of `f` in the direction `v`. -/
+/-- The second derivative of `f` at `x`, applied to `u` and `v`, is the derivative in the direction
+`u` of the derivative of `f` in the direction `v`. -/
 theorem ContDiffAt.iteratedFDeriv_two_eq_of_hasDerivAt {f : E → ℝ} {x u v : E}
     (hf : ContDiffAt ℝ 2 f x) {g : ℝ → ℝ} {g' : ℝ}
     (hg : ∀ᶠ s in 𝓝 (0 : ℝ), fderiv ℝ f (x + s • u) v = g s) (hg' : HasDerivAt g g' 0) :
@@ -125,7 +125,8 @@ theorem IsLocalMin.iteratedFDeriv_two_nonneg {f : E → ℝ} {x : E} (h : IsLoca
   have ht0 : 0 < t := ht
   have h4 := (abs_le.1 (hT _ h2)).2
   rw [hsm, norm_smul, Real.norm_eq_abs] at h4
-  have h5 : t ^ 2 * (1 / 2 * q + C * (|t| * ‖v‖ ^ 3)) < 0 := mul_neg_of_pos_of_neg (by positivity) h3
+  have h5 : t ^ 2 * (1 / 2 * q + C * (|t| * ‖v‖ ^ 3)) < 0 :=
+      mul_neg_of_pos_of_neg (by positivity) h3
   have h6 : C * (|t| * ‖v‖) ^ 3 = t ^ 2 * (C * (|t| * ‖v‖ ^ 3)) := by
     rw [abs_of_pos ht0]; ring
   linarith

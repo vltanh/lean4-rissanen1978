@@ -8,8 +8,8 @@ public import Rissanen1978.Section4.Structure
 /-! # Rissanen 1978: the theorems of the Challenge, proved
 
 Each theorem of `Rissanen1978.Challenge`, word for word, with its proof from the library. The lemmas
-before them translate the entropies of the Challenge, sums over the probabilities of events, into those
-of the library, which are entropies of laws. -/
+before them translate the entropies of the Challenge, sums over the probabilities of events, into
+those of the library, which are entropies of laws. -/
 
 @[expose] public section
 
@@ -75,8 +75,8 @@ namespace Rissanen1978Challenge
 open Rissanen1978 InformationTheory Real MeasureTheory Filter Topology ProbabilityTheory Finset
 
 /-- **Theorem 1** (Gibbs). For nonnegative numbers with `∑ pᵢ = ∑ qᵢ`, (2.1)
-`-∑ pᵢ log pᵢ ≤ -∑ pᵢ log qᵢ` and (2.2) `∑ pᵢ log (pᵢ / qᵢ) ≥ 0`, with equality if and only if `pᵢ = qᵢ`
-for all `i`. -/
+`-∑ pᵢ log pᵢ ≤ -∑ pᵢ log qᵢ` and (2.2) `∑ pᵢ log (pᵢ / qᵢ) ≥ 0`, with equality if and only if
+`pᵢ = qᵢ` for all `i`. -/
 theorem theorem1 {n : ℕ} (p q : Fin n → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i)
     (h : ∑ i, p i = ∑ i, q i) :
     -∑ i, (p i : EReal) * elog (p i) ≤ -∑ i, (p i : EReal) * elog (q i) ∧
@@ -85,9 +85,9 @@ theorem theorem1 {n : ℕ} (p q : Fin n → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : �
       (∑ i, (p i : EReal) * elogDiv (p i) (q i) = 0 ↔ p = q) := by
   exact Rissanen1978.theorem1 p q hp hq h
 
-/-- **Equation (2.4)**. For a stationary ergodic source of `n` symbols, whose shift is ergodic for the
-law `μ`, let `S` be the number of strings of `N` symbols in which each symbol occurs as often as in
-`x₁ … x_N`; it is `N! / (k₁! ⋯ kₙ!)`. Almost surely `(1/N) log₂ S → H(p₁, …, pₙ)`, with `pᵢ` the
+/-- **Equation (2.4)**. For a stationary ergodic source of `n` symbols, whose shift is ergodic for
+the law `μ`, let `S` be the number of strings of `N` symbols in which each symbol occurs as often as
+in `x₁ … x_N`; it is `N! / (k₁! ⋯ kₙ!)`. Almost surely `(1/N) log₂ S → H(p₁, …, pₙ)`, with `pᵢ` the
 probability of the symbol `i`. -/
 theorem equation2_4 {n : ℕ} {μ : Measure (ℕ → Fin n)} [IsProbabilityMeasure μ]
     (hμ : Ergodic (fun (x : ℕ → Fin n) t ↦ x (t + 1)) μ) :
@@ -133,13 +133,14 @@ theorem equation3_5 {e : Ω → Fin N → ℝ} (he : Measurable e) {ε : ℝ}
   rw [eq_pi_marginal_iff]
   simp only [marginal_map_truncate he, map_truncate_real he, map_round_real (hm _)]
 
-/-- **Equation (3.6)**. Let the noise `φ(x₁, …, x_N)` be a one-to-one function of the data, which are not
-constant, and let all truncated vectors have finite entropies. When `μ` is determined for each `ε` so
-that the ratio `H_ε(e₁, …, e_N) / H_μ(x₁, …, x_N)` is as near to one as possible, up to an error `r ε` that
-goes to zero, the ratio goes to one as `ε` goes to zero. -/
+/-- **Equation (3.6)**. Let the noise `φ(x₁, …, x_N)` be a one-to-one function of the data, which
+are not constant, and let all truncated vectors have finite entropies. When `μ` is determined for
+each `ε` so that the ratio `H_ε(e₁, …, e_N) / H_μ(x₁, …, x_N)` is as near to one as possible, up to
+an error `r ε` that goes to zero, the ratio goes to one as `ε` goes to zero. -/
 theorem equation3_6 {x : Ω → Fin N → ℝ} (hx : Measurable x) {φ : (Fin N → ℝ) → Fin N → ℝ}
     (hφ : Measurable φ) (hinj : Function.Injective φ) (hc : ¬∃ c, x =ᵐ[P] fun _ ↦ c)
-    (hxf : ∀ ε > 0, Summable fun k : Fin N → ℤ ↦ negMulLog (P.real {ω | ∀ i, round (x ω i / ε) = k i}))
+    (hxf : ∀ ε > 0, Summable fun k : Fin N → ℤ ↦
+      negMulLog (P.real {ω | ∀ i, round (x ω i / ε) = k i}))
     (hef : ∀ ε > 0, Summable fun k : Fin N → ℤ ↦
       negMulLog (P.real {ω | ∀ i, round (φ (x ω) i / ε) = k i}))
     {μ r : ℝ → ℝ} (hr : Tendsto r (𝓝[>] 0) (𝓝 0))
@@ -155,11 +156,11 @@ theorem equation3_6 {x : Ω → Fin N → ℝ} (hx : Measurable x) {φ : (Fin N 
   filter_upwards [self_mem_nhdsWithin] with ε hε
   exact hμ ε hε
 
-/-- **The minimization of `R_ε`** (p. 469). Let the data have a joint density of finite entropy, and let
-`φ θ` be the correspondence between the data and the noise in the model `θ`, for models that preserve
-volumes. For every model `θ'` and `η > 0`, all `ε` below a bound that depends on them have this property:
-a model whose sum `∑ᵢ H_ε(eᵢ)` is at most that of `θ'`, such as one that minimizes the sum, has a measure
-`R_ε(e₁, …, e_N)` at most that of `θ'` plus `η`. -/
+/-- **The minimization of `R_ε`** (p. 469). Let the data have a joint density of finite entropy, and
+let `φ θ` be the correspondence between the data and the noise in the model `θ`, for models that
+preserve volumes. For every model `θ'` and `η > 0`, all `ε` below a bound that depends on them have
+this property: a model whose sum `∑ᵢ H_ε(eᵢ)` is at most that of `θ'`, such as one that minimizes
+the sum, has a measure `R_ε(e₁, …, e_N)` at most that of `θ'` plus `η`. -/
 theorem minimization {Θ : Type*} {x : Ω → Fin N → ℝ} (hx : HasFiniteEntropy P x)
     {φ : Θ → (Fin N → ℝ) ≃ᵐ (Fin N → ℝ)} (hφ : ∀ θ, MeasurePreserving (φ θ))
     (h : ∀ θ i, Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (φ θ (x ω) i) = k}))
@@ -180,9 +181,8 @@ section Linear
 
 variable {n m : ℕ}
 
-/-- **Equation (4.1)**. `residual c x` is the only solution `e` of
-`x_t + a₁ x_{t-1} + ⋯ + aₙ x_{t-n} = e_t + b₁ e_{t-1} + ⋯ + b_m e_{t-m}`, with `x_t = e_t = 0` before the
-first observation. -/
+/-- **Equation (4.1)**. `residual c x` is the only solution `e` of `x_t + a₁ x_{t-1} + ⋯ + aₙ
+x_{t-n} = e_t + b₁ e_{t-1} + ⋯ + b_m e_{t-m}`, with `x_t = e_t = 0` before the first observation. -/
 theorem equation4_1 (c : Fin n ⊕ Fin m → ℝ) (x e : ℕ → ℝ) :
     (∀ t, x t + ∑ i : Fin n, c (.inl i) * lag x t i = e t + ∑ j : Fin m, c (.inr j) * lag e t j) ↔
       e = residual c x := by
@@ -200,10 +200,10 @@ theorem volumePreserving_residual (c : Fin n ⊕ Fin m → ℝ) (N : ℕ) :
 
 variable {N : ℕ} {x : ℕ → ℝ} {ε : ℝ} {δ ξ : ParamIndex n m → ℝ}
 
-/-- **Equations (3.3), (3.4), (4.3) and (4.4)**. The length of the noise, `-∑ log ε h_r(e_t)` for the
-Gaussian density `h_r` of variance `r = ξ₀`, together with the length `∑ᵢ log (|ξᵢ| / δᵢ)` of the
-parameters, terms with `|ξᵢ| < δᵢ` included, and the length `log (n + 1)(m + 1)` of the structure, is
-`totalLength`. -/
+/-- **Equations (3.3), (3.4), (4.3) and (4.4)**. The length of the noise, `-∑ log ε h_r(e_t)` for
+the Gaussian density `h_r` of variance `r = ξ₀`, together with the length `∑ᵢ log (|ξᵢ| / δᵢ)` of
+the parameters, terms with `|ξᵢ| < δᵢ` included, and the length `log (n + 1)(m + 1)` of the
+structure, is `totalLength`. -/
 theorem equation4_4 (hε : 0 < ε) (h0 : 0 < ξ none) :
     totalLength N x ε δ ξ =
       -∑ t ∈ range N, log (ε * gaussianPDFReal 0 (ξ none).toNNReal
@@ -215,9 +215,10 @@ theorem equation4_4 (hε : 0 < ε) (h0 : 0 < ξ none) :
   rw [← sum_neg_distrib, h1, totalLength]
   ring
 
-/-- **Equations (4.5) and (4.6)**. For given coefficients, with a noise that is not zero, the length is
-least for the variance `r̂ = (1 / (N + 2)) ∑ e_t²`, and for no other one, and its least value is
-`(N + 2) / 2 * (1 + ln r̂) + ∑ ln (|ξᵢ| / δᵢ) + N / 2 * ln (2π / ε²) + ln (1 / δ₀) + ln (n + 1)(m + 1)`. -/
+/-- **Equations (4.5) and (4.6)**. For given coefficients, with a noise that is not zero, the length
+is least for the variance `r̂ = (1 / (N + 2)) ∑ e_t²`, and for no other one, and its least value is
+`(N + 2) / 2 * (1 + ln r̂) + ∑ ln (|ξᵢ| / δᵢ) + N / 2 * ln (2π / ε²) + ln (1 / δ₀) + ln (n + 1)(m +
+1)`. -/
 theorem equation4_6 (hε : 0 < ε) (hδ : ∀ i, 0 < δ i)
     (hS : 0 < ∑ t ∈ range N, residual (fun i ↦ ξ (some i)) x t ^ 2) :
     (∀ r > 0, r ≠ varHat N x (fun i ↦ ξ (some i)) →
@@ -243,8 +244,9 @@ theorem equation4_8 (hε : 0 < ε) (h0 : 0 < ξ none) (hi : ∀ i, ξ (some i) �
   exact Rissanen1978.equation4_8 N x hε h0 hi
 
 /-- **Equation (4.9)**. The mean length is least, among all positive precisions, for
-`δ̂₀ = r̂ √(24 / (N + 2))` and `δ̂ᵢ = √(24 / ((N + 2) ∂² ln r̂ / ∂ξᵢ²))`, and only for them. The variance `r̂`
-and the second derivatives are positive, as they are at a local minimizer of the length. -/
+`δ̂₀ = r̂ √(24 / (N + 2))` and `δ̂ᵢ = √(24 / ((N + 2) ∂² ln r̂ / ∂ξᵢ²))`, and only for them. The
+variance `r̂` and the second derivatives are positive, as they are at a local minimizer of the
+length. -/
 theorem equation4_9 (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
     (hr : 0 < varHat N x fun i ↦ ξ (some i))
     (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) :

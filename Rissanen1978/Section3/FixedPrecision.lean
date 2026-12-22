@@ -6,12 +6,12 @@ public import Rissanen1978.Section3.Limit
 /-! # The limit of many observations at a fixed precision
 
 The paper lets `N → ∞` for one small precision `ε`, which serves for the length (3.3) and for the
-measure of independence `(1/N) R_ε(e₁, …, e_N)`. In this order of the limits the model with the least
-length need not be the most independent one, even among linear models
-(`Rissanen1978.Section3.UnstableModel`). The reason is that the correspondence between
-`x₁, …, x_N` and `e₁, …, e_N` preserves volumes for each `N`, while the stationary noise can still have more
-entropy per value than the data. The model with the least length is at most as dependent as any other
-model, up to this excess of the other model. -/
+measure of independence `(1/N) R_ε(e₁, …, e_N)`. In this order of the limits the model with the
+least length need not be the most independent one, even among linear models
+(`Rissanen1978.Section3.UnstableModel`). The reason is that the correspondence between `x₁, …, x_N`
+and `e₁, …, e_N` preserves volumes for each `N`, while the stationary noise can still have more
+entropy per value than the data. The model with the least length is at most as dependent as any
+other model, up to this excess of the other model. -/
 
 @[expose] public section
 
@@ -21,8 +21,8 @@ namespace Rissanen1978
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- For a process that is stationary from the time `t₀` on, the mean of the entropies of the truncated
-values tends to the entropy of one of them. -/
+/-- For a process that is stationary from the time `t₀` on, the mean of the entropies of the
+truncated values tends to the entropy of one of them. -/
 theorem tendsto_mean_truncatedEntropy₁ {T : Ω → Ω} (hT : MeasurePreserving T P P) {e : Ω → ℕ → ℝ}
     (he : ∀ t, Measurable fun ω ↦ e ω t) {t₀ : ℕ} {z : Ω → ℝ}
     (hst : ∀ ω k, e ω (t₀ + k) = z (T^[k] ω)) (ε : ℝ) :
@@ -44,18 +44,18 @@ theorem tendsto_mean_truncatedEntropy₁ {T : Ω → Ω} (hT : MeasurePreserving
 
 variable [IsProbabilityMeasure P] {T : Ω → Ω} {ξ : Ω → ℝ}
 
-/-- **The minimizing parameters in the limit, at a fixed precision** (`rem:limit-minimizer`). Let the data
-`x_t = ξ(T^t ω)` be stationary and ergodic, let `θ` range over finitely many models
+/-- **The minimizing parameters in the limit, at a fixed precision** (`rem:limit-minimizer`). Let
+the data `x_t = ξ(T^t ω)` be stationary and ergodic, let `θ` range over finitely many models
 `x_t = f(x_{t-1}, …, x_{t-n}, e_t)` that preserve volumes, each used with the density `p θ` of its
-stationary noise, and let the second term `ℓ` of the length be small compared with `N`. Let `θ'` be one
-of the models, and let the entropy per value of its stationary noise exceed that of the data by at most
-`c`: for every `η > 0`, some block of `k` values of the noise has an entropy at most
+stationary noise, and let the second term `ℓ` of the length be small compared with `N`. Let `θ'` be
+one of the models, and let the entropy per value of its stationary noise exceed that of the data by
+at most `c`: for every `η > 0`, some block of `k` values of the noise has an entropy at most
 `k (h(x₁, …, x_N) / N + c + η)` for all large `N`. Then, for every `η > 0` and all small `ε`, almost
 surely for all large `N` each model `θ` with a length (3.3) at most that of `θ'` has a measure of
 independence `(1/N) R_ε(e₁, …, e_N)` at most that of `θ'` plus `c + η`.
 
-With `c = 0` this is the claim of the print for the comparison with `θ'`. The constant cannot be left
-out: `minimizing_parameter_fixed_counterexample`. -/
+With `c = 0` this is the claim of the print for the comparison with `θ'`. The constant cannot be
+left out: `minimizing_parameter_fixed_counterexample`. -/
 theorem minimizing_parameter_fixed {Θ : Type*} [Finite Θ] {n : Θ → ℕ}
     {M : ∀ θ, DynamicModel (n θ) 0} (hT : Ergodic T P) (hξ : Measurable ξ)
     (hM : ∀ θ, (M θ).VolumePreserving) {f : ∀ N, (Fin N → ℝ) → ℝ}
@@ -100,7 +100,8 @@ theorem minimizing_parameter_fixed {Θ : Type*} [Finite Θ] {n : Θ → ℕ}
     rw [eventually_all]
     exact fun θ ↦ ((hp θ).tendsto_truncatedEntropy₁ (hem θ _) (hfin θ _) (hpi θ)).eventually
       (gt_mem_nhds (by linarith))
-  have E2 := hgr.tendsto.eventually (gt_mem_nhds (show diffEntropy g < diffEntropy g + k * (η / 12) by
+  have E2 := hgr.tendsto.eventually
+      (gt_mem_nhds (show diffEntropy g < diffEntropy g + k * (η / 12) by
     linarith [mul_pos hk' (show 0 < η / 12 by positivity)]))
   filter_upwards [E1, E2, self_mem_nhdsWithin] with ε E1 E2 hε
   have hε : 0 < ε := hε
@@ -108,9 +109,11 @@ theorem minimizing_parameter_fixed {Θ : Type*} [Finite Θ] {n : Θ → ℕ}
       (𝓝 (diffEntropy (p θ) - log ε)) := ae_all_iff.2 fun θ ↦
     ((noiseLength_limit hT (hem θ _) (hp θ) (hpi θ) (hfin θ _) (hst θ)).1 ε hε).1
   filter_upwards [hS] with ω hS
-  have hmean : ∀ θ, Tendsto (fun N : ℕ ↦ (∑ t ∈ range N, truncatedEntropy₁ ε (fun ω ↦ e θ ω t) P) / N)
-      atTop (𝓝 (truncatedEntropy₁ ε (fun ω ↦ e θ ω (n θ)) P)) := fun θ ↦
-    tendsto_mean_truncatedEntropy₁ (z := fun ω ↦ e θ ω (n θ)) hT.toMeasurePreserving (hem θ) (hst θ) ε
+  have hmean : ∀ θ, Tendsto
+      (fun N : ℕ ↦ (∑ t ∈ range N, truncatedEntropy₁ ε (fun ω ↦ e θ ω t) P) / N) atTop
+      (𝓝 (truncatedEntropy₁ ε (fun ω ↦ e θ ω (n θ)) P)) := fun θ ↦
+    tendsto_mean_truncatedEntropy₁ (z := fun ω ↦ e θ ω (n θ)) hT.toMeasurePreserving (hem θ)
+      (hst θ) ε
   have close : ∀ {a : Θ → ℕ → ℝ} {L : Θ → ℝ}, (∀ θ, Tendsto (a θ) atTop (𝓝 (L θ))) →
       ∀ᶠ N in atTop, ∀ θ, |a θ N - L θ| < η / 12 := fun {a L} h ↦ by
     rw [eventually_all]

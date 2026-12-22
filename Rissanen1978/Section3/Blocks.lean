@@ -122,7 +122,8 @@ theorem blockEntropy_shift (he : ∀ t, Measurable fun ω ↦ e ω t) (j k : ℕ
     funext i
     rw [add_assoc, hst, hst, add_comm j, Function.iterate_add_apply]
   rw [blockEntropy, truncatedEntropy, h1, ← Measure.map_map
-    (measurable_truncate_comp (Measurable.of_eval fun i : Fin k ↦ he _) ε) (hT.iterate j).measurable,
+    (measurable_truncate_comp (Measurable.of_eval fun i : Fin k ↦ he _) ε)
+    (hT.iterate j).measurable,
     (hT.iterate j).map_eq]
   rfl
 

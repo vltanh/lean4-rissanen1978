@@ -6,8 +6,8 @@ public import Rissanen1978.Section2.OneToOne
 /-! # Strings with given numbers of occurrences
 
 The second interpretation of (2.1) as a size inequality. There are `S = N! / (k₁! ⋯ kₙ!)` strings of
-`N` symbols in which each symbol `i` occurs `kᵢ` times, so that a one-to-one code needs about `log₂ S`
-bits for them, and `(1/N) log₂ S` tends to the entropy (2.4). -/
+`N` symbols in which each symbol `i` occurs `kᵢ` times, so that a one-to-one code needs about
+`log₂ S` bits for them, and `(1/N) log₂ S` tends to the entropy (2.4). -/
 
 @[expose] public section
 
@@ -43,7 +43,8 @@ theorem stringsWith_nonempty {N : ℕ} {k : Fin n → ℕ} (hk : ∑ i, k i = N)
 
 /-- Two strings with the same numbers of occurrences are permutations of each other. -/
 theorem exists_perm_of_mem_stringsWith {N : ℕ} {k : Fin n → ℕ} {x y : Fin N → Fin n}
-    (hx : x ∈ stringsWith N k) (hy : y ∈ stringsWith N k) : ∃ g : Equiv.Perm (Fin N), x ∘ g = y := by
+    (hx : x ∈ stringsWith N k) (hy : y ∈ stringsWith N k) :
+    ∃ g : Equiv.Perm (Fin N), x ∘ g = y := by
   have h : ∀ i, Nonempty ({t // y t = i} ≃ {t // x t = i}) := fun i ↦ by
     rw [← Fintype.card_eq, Fintype.card_subtype, Fintype.card_subtype]
     exact (mem_stringsWith.1 hy i).trans (mem_stringsWith.1 hx i).symm
@@ -57,8 +58,8 @@ theorem comp_perm_mem_stringsWith {N : ℕ} {k : Fin n → ℕ} {x : Fin N → F
     ← Fintype.card_subtype]
   exact Fintype.card_congr (g.subtypeEquiv fun t ↦ Iff.rfl)
 
-/-- **The number of strings** (`rem:count`). There are `S = N! / (k₁! ⋯ kₙ!)` distinct strings of `N`
-symbols in which each symbol `i` occurs `kᵢ` times. The proof counts the permutations of one of
+/-- **The number of strings** (`rem:count`). There are `S = N! / (k₁! ⋯ kₙ!)` distinct strings of
+`N` symbols in which each symbol `i` occurs `kᵢ` times. The proof counts the permutations of one of
 them. -/
 theorem card_stringsWith {N : ℕ} {k : Fin n → ℕ} (hk : ∑ i, k i = N) :
     #(stringsWith N k) = N ! / ∏ i, (k i)! := by
@@ -67,7 +68,8 @@ theorem card_stringsWith {N : ℕ} {k : Fin n → ℕ} (hk : ∑ i, k i = N) :
   have hstab : ∀ y ∈ stringsWith N k, #{g : Equiv.Perm (Fin N) | x ∘ g = y} = ∏ i, (k i)! := by
     intro y hy
     obtain ⟨h, rfl⟩ := exists_perm_of_mem_stringsWith hx hy
-    have h1 : #{g : Equiv.Perm (Fin N) | x ∘ g = x ∘ h} = #{g : Equiv.Perm (Fin N) | x ∘ g = x} := by
+    have h1 : #{g : Equiv.Perm (Fin N) | x ∘ g = x ∘ h} =
+        #{g : Equiv.Perm (Fin N) | x ∘ g = x} := by
       refine card_bij (fun g _ ↦ g * h⁻¹) (fun g hg ↦ ?_) (fun g _ g' _ hgg ↦ mul_right_cancel hgg)
         fun g hg ↦ ⟨g * h, ?_, by simp⟩
       · rw [mem_filter] at hg ⊢
@@ -204,13 +206,15 @@ theorem equation2_4 {k : ℕ → Fin n → ℕ} (hk : ∀ N, ∑ i, k N i = N) {
     (continuous_entropyBits.tendsto p).comp (tendsto_pi_nhds.2 hp)
   have h2 : Tendsto (fun N : ℕ ↦ 1 / N * logb 2 #(stringsWith N (k N)) -
       entropyBits fun i ↦ (k N i : ℝ) / N) atTop (𝓝 0) := by
-    refine squeeze_zero_norm' ?_ (by simpa using tendsto_logb_div_atTop.const_mul (2 * ((n : ℝ) + 1)))
+    refine squeeze_zero_norm' ?_
+        (by simpa using tendsto_logb_div_atTop.const_mul (2 * ((n : ℝ) + 1)))
     filter_upwards [eventually_ge_atTop 2] with N hN
     exact abs_logb_card_stringsWith_sub_le hN (hk N)
   simpa using h2.add h1
 
-/-- **Equation (2.4) for an ergodic source**: almost surely, for the numbers `kᵢ` of occurrences of the
-symbols in `x₁ … x_N`, `(1/N) log₂ S → H(p₁, …, pₙ)`, with `pᵢ` the probability of the symbol `i`. -/
+/-- **Equation (2.4) for an ergodic source**: almost surely, for the numbers `kᵢ` of occurrences of
+the symbols in `x₁ … x_N`, `(1/N) log₂ S → H(p₁, …, pₙ)`, with `pᵢ` the probability of the symbol
+`i`. -/
 theorem equation2_4_ergodic {μ : Measure (ℕ → Fin n)} [IsProbabilityMeasure μ]
     (hμ : Ergodic (fun (x : ℕ → Fin n) t ↦ x (t + 1)) μ) :
     ∀ᵐ x ∂μ, Tendsto (fun N : ℕ ↦ 1 / N * logb 2 #(stringsWith N (symbolCount (firstSymbols x N))))
@@ -241,8 +245,8 @@ theorem exists_firstNumbers {α : Type*} (A : Finset α) :
   · simp only [hx, dite_true]
     exact Fin.is_lt _
 
-/-- The least average is attained by assigning the first `S` binary numbers, and it is `log₂ S` up to
-two bits. -/
+/-- The least average is attained by assigning the first `S` binary numbers, and it is `log₂ S` up
+to two bits. -/
 theorem minMeanSize_bounds {α : Type*} {A : Finset α} (hA : A.Nonempty) :
     logb 2 #A - 2 ≤ minMeanSize A ∧ minMeanSize A ≤ logb 2 #A + 1 ∧
       ∀ c : α → ℕ, Set.InjOn c A → (∀ x ∈ A, c x < #A) → meanSize A c = minMeanSize A := by
@@ -276,8 +280,8 @@ theorem tendsto_div_of_abs_sub_le {S L : ℕ → ℝ} {H C : ℝ}
 
 /-- **The limiting minimum average length per symbol** (`rem:first-S`). If `kᵢ / N → pᵢ`, the least
 average length per symbol over the one-to-one codes of the strings with the counts `kᵢ` tends to the
-`H(p₁, …, pₙ)` of (2.4). It is the average length of the code that assigns the first `S` binary numbers to
-them (`minMeanSize_bounds`). -/
+`H(p₁, …, pₙ)` of (2.4). It is the average length of the code that assigns the first `S` binary
+numbers to them (`minMeanSize_bounds`). -/
 theorem minMeanSize_tendsto {k : ℕ → Fin n → ℕ} (hk : ∀ N, ∑ i, k N i = N) {p : Fin n → ℝ}
     (hp : ∀ i, Tendsto (fun N ↦ (k N i : ℝ) / N) atTop (𝓝 (p i))) :
     Tendsto (fun N : ℕ ↦ 1 / N * minMeanSize (stringsWith N (k N))) atTop (𝓝 (entropyBits p)) := by

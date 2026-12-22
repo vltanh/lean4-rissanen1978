@@ -4,12 +4,12 @@ public import Rissanen1978.Basic.InformationTheory.Quantization
 
 /-! # The entropy of a random vector at increasing precision
 
-A function of a discrete variable has at most its entropy, and at least its entropy less the logarithm
-of the largest number of values that it identifies. The entropy of a random vector whose components are
-rounded to multiples of `ε` is, for small `ε`, at least about the entropy of every discrete function of
-the vector. For every one-to-one measurable function `φ` the entropies of the rounded vectors `x` and
-`φ(x)` therefore have the same limit in `[0, ∞]`, and the precision of the one can be matched to that of
-the other so that the ratio of the two entropies tends to one. -/
+A function of a discrete variable has at most its entropy, and at least its entropy less the
+logarithm of the largest number of values that it identifies. The entropy of a random vector whose
+components are rounded to multiples of `ε` is, for small `ε`, at least about the entropy of every
+discrete function of the vector. For every one-to-one measurable function `φ` the entropies of the
+rounded vectors `x` and `φ(x)` therefore have the same limit in `[0, ∞]`, and the precision of the
+one can be matched to that of the other so that the ratio of the two entropies tends to one. -/
 
 @[expose] public section
 
@@ -70,8 +70,8 @@ theorem lawEntropy_map_le (r : L → K) (h : FiniteLawEntropy μ) :
   rw [neg_neg] at h4
   exact hasSum_le (fun l ↦ (h1 l).2) h4 h.hasSum
 
-/-- When a function identifies at most `M` values of a discrete variable, the entropy of the variable
-is at most that of the function plus `log M`. -/
+/-- When a function identifies at most `M` values of a discrete variable, the entropy of the
+variable is at most that of the function plus `log M`. -/
 theorem lawEntropy_le_map_add_log {M : ℕ} (hM : ∀ k, {l | r l = k}.encard ≤ M)
     (h : FiniteLawEntropy (μ.map r)) :
     FiniteLawEntropy μ ∧ lawEntropy μ ≤ lawEntropy (μ.map r) + log M := by
@@ -159,10 +159,10 @@ theorem eventually_truncate_ne {A B : Set (ι → ℝ)} (hA : IsCompact A) (hB :
 variable (hν : ∀ ε > 0, FiniteLawEntropy (ν.map (truncate ε)))
 include hν
 
-/-- For small `ε`, the entropy of a random vector rounded to multiples of `ε` is at least about that of
-any function of the vector with finitely many values. The parts of the space on which the function is
-constant contain compact sets of almost the same probability, and small cells meet at most one of
-them. -/
+/-- For small `ε`, the entropy of a random vector rounded to multiples of `ε` is at least about that
+of any function of the vector with finitely many values. The parts of the space on which the
+function is constant contain compact sets of almost the same probability, and small cells meet at
+most one of them. -/
 theorem eventually_lawEntropy_map_le_of_finite {J : Type*} [Finite J] [MeasurableSpace J]
     [MeasurableSingletonClass J] {g : (ι → ℝ) → J} (hg : Measurable g) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ ε in 𝓝[>] (0 : ℝ), lawEntropy (ν.map g) - η ≤ lawEntropy (ν.map (truncate ε)) := by
@@ -214,7 +214,8 @@ theorem eventually_lawEntropy_map_le_of_finite {J : Type*} [Finite J] [Measurabl
     refine hr (g x) x ?_
     by_contra h
     exact hx (Set.mem_iUnion.2 ⟨g x, rfl, h⟩)
-  have h1 : dist (fun j ↦ ((ν.map (truncate ε)).map r).real {j}) (fun j ↦ (ν.map g).real {j}) < τ := by
+  have h1 : dist (fun j ↦ ((ν.map (truncate ε)).map r).real {j})
+      (fun j ↦ (ν.map g).real {j}) < τ := by
     refine (dist_pi_lt_iff hτ).2 fun j ↦ lt_of_le_of_lt ?_ hDν
     rw [Measure.map_map (measurable_of_countable r) (measurable_truncate ε),
       map_measureReal_apply ((measurable_of_countable r).comp (measurable_truncate ε))
@@ -237,8 +238,8 @@ theorem eventually_lawEntropy_map_le_of_finite {J : Type*} [Finite J] [Measurabl
   rw [lawEntropy, tsum_fintype] at h3 ⊢
   linarith [h2.1]
 
-/-- For small `ε`, the entropy of a random vector rounded to multiples of `ε` is at least about that of
-any function of the vector with countably many values and finite entropy. -/
+/-- For small `ε`, the entropy of a random vector rounded to multiples of `ε` is at least about that
+of any function of the vector with countably many values and finite entropy. -/
 theorem eventually_lawEntropy_map_le {K : Type*} [Countable K] [MeasurableSpace K]
     [MeasurableSingletonClass K] {g : (ι → ℝ) → K} (hg : Measurable g)
     (hgf : FiniteLawEntropy (ν.map g)) {η : ℝ} (hη : 0 < η) :
@@ -270,8 +271,8 @@ theorem eventually_lawEntropy_map_le {K : Type*} [Countable K] [MeasurableSpace 
   linarith
 
 omit hν in
-/-- Rounding to multiples of `ε / 3` instead of `ε` increases the entropy by at most `N log 3`: each cell
-of side `ε` consists of `3 ^ N` cells of side `ε / 3`. -/
+/-- Rounding to multiples of `ε / 3` instead of `ε` increases the entropy by at most `N log 3`: each
+cell of side `ε` consists of `3 ^ N` cells of side `ε / 3`. -/
 theorem lawEntropy_truncate_div_three_le {ε : ℝ} (hε : 0 < ε)
     (h : FiniteLawEntropy (ν.map (truncate ε))) :
     lawEntropy (ν.map (truncate (ε / 3))) ≤

@@ -7,13 +7,13 @@ public import InformationTheory.RateDistortion.CodingBlocks
 
 /-! # The limit of many observations for an unstable linear model
 
-Two linear models (4.1) with one coefficient, `x_t = e_t` and `x_t = 2 x_{t-1} + e_t`, for stationary
-data for which the noise of the second model is independent and uniform on `[-1/2, 1/2]`. As `2 > 1`,
-the data are a function of the future noise: `x_t = -∑_{j ≥ 1} 2^{-j} e_{t+j}`. They are in `[-1/2, 1/2]`
-too, without being uniform, so that their entropy is smaller than that of the noise, and the first
-model has the shorter length (3.3). But the data depend on each other, so that the measure of
-independence per value stays away from zero for the first model, while it tends to zero for the second
-one. -/
+Two linear models (4.1) with one coefficient, `x_t = e_t` and `x_t = 2 x_{t-1} + e_t`, for
+stationary data for which the noise of the second model is independent and uniform on `[-1/2, 1/2]`.
+As `2 > 1`, the data are a function of the future noise: `x_t = -∑_{j ≥ 1} 2^{-j} e_{t+j}`. They are
+in `[-1/2, 1/2]` too, without being uniform, so that their entropy is smaller than that of the
+noise, and the first model has the shorter length (3.3). But the data depend on each other, so that
+the measure of independence per value stays away from zero for the first model, while it tends to
+zero for the second one. -/
 
 @[expose] public section
 
@@ -46,7 +46,8 @@ theorem neg_log_le_dependence (h : ∀ i, FiniteLawEntropy (P.map fun l ↦ l i)
     have h4 := hasSum_integral_measureReal (μ := Q) (fun k ↦ measure_ne_top _ _)
       (F := Eᶜ.indicator fun _ ↦ 1) ((integrable_const 1).indicator hEm.compl)
     rwa [integral_indicator_const _ hEm.compl, smul_eq_mul, mul_one] at h4
-  have h5 := ((hasSum_measureReal_singleton P).mul_left (1 - log (1 - c))).sub (h3.div_const (1 - c))
+  have h5 := ((hasSum_measureReal_singleton P).mul_left (1 - log (1 - c))).sub
+      (h3.div_const (1 - c))
   have h6 := hasSum_le (fun k ↦ ?_) h5 h1
   · rw [probReal_compl_eq_one_sub hEm] at h6
     have h7 : (1 - Q.real E) / (1 - c) ≤ 1 := (div_le_one hs).2 (by linarith)
@@ -88,8 +89,8 @@ noncomputable def law : Measure (ℤ → ℝ) :=
 instance : IsProbabilityMeasure law := by
   unfold law; infer_instance
 
-/-- The nearest number of `[-1/2, 1/2]`. It changes the values of `law` with probability zero only, and
-makes the series of `data` converge for all sequences. -/
+/-- The nearest number of `[-1/2, 1/2]`. It changes the values of `law` with probability zero only,
+and makes the series of `data` converge for all sequences. -/
 noncomputable def clip (y : ℝ) : ℝ :=
   max (-(1 / 2)) (min y (1 / 2))
 
@@ -114,7 +115,8 @@ theorem hasSum_bound : HasSum (fun j : ℕ ↦ (1 / 2 : ℝ) ^ (j + 1) * (1 / 2)
 
 theorem norm_term_le (u : ℤ → ℝ) (j : ℕ) :
     ‖(1 / 2 : ℝ) ^ (j + 1) * clip (u (j + 1))‖ ≤ (1 / 2) ^ (j + 1) * (1 / 2) := by
-  rw [norm_mul, norm_pow, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+  rw [norm_mul, norm_pow, Real.norm_eq_abs, Real.norm_eq_abs,
+    abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
   gcongr
   exact abs_clip_le _
 
@@ -144,7 +146,8 @@ theorem data_shift (u : ℤ → ℝ) : data (sampleShift u) = 2 * data u + clip 
 theorem ergodic_shift : Ergodic sampleShift law := by
   have h := isErgodicSequence_infinitePi unif
   rwa [IsErgodicSequence, show sampleLaw (fun (k : ℤ) (x : ℤ → ℝ) ↦ x k)
-    (Measure.infinitePi fun _ : ℤ ↦ unif) = Measure.infinitePi fun _ : ℤ ↦ unif from Measure.map_id] at h
+    (Measure.infinitePi fun _ : ℤ ↦ unif) =
+      Measure.infinitePi fun _ : ℤ ↦ unif from Measure.map_id] at h
 
 theorem iIndepFun_eval : iIndepFun (fun (k : ℤ) (u : ℤ → ℝ) ↦ u k) law :=
   iIndepFun_infinitePi (X := fun _ x ↦ x) fun _ ↦ measurable_id
@@ -229,7 +232,8 @@ theorem map_dataVec_le (N : ℕ) : law.map (dataVec N) ≤ (2 : ℝ≥0∞) ^ N 
     have hσm : MeasurePreserving σ := volume_preserving_piFinSuccAbove _ _
     let G : ℝ × (ℤ → ℝ) → ℝ × (Fin N → ℝ) := fun p ↦ ((data p.2 - clip p.1) / 2, dataVec N p.2)
     have hG : Measurable G :=
-      (((measurable_data.comp measurable_snd).sub (continuous_clip.measurable.comp measurable_fst)).div_const
+      (((measurable_data.comp measurable_snd).sub
+        (continuous_clip.measurable.comp measurable_fst)).div_const
         2).prodMk ((measurable_dataVec N).comp measurable_snd)
     have hpair : Measurable fun u : ℤ → ℝ ↦ (u 1, future u) :=
       (measurable_pi_apply 1).prodMk measurable_future
@@ -265,8 +269,10 @@ theorem map_dataVec_le (N : ℕ) : law.map (dataVec N) ≤ (2 : ℝ≥0∞) ^ N 
             hvm.comp (measurable_dataVec N)
           have h7 : Measurable fun u ↦ dataVec N (future u) :=
             (measurable_dataVec N).comp measurable_future
-          rw [lintegral_const_mul _ h5, lintegral_map h5 measurable_future, ← h3, lintegral_map hvm h7]
-      _ ≤ 2 * ∫⁻ y, volume ((fun s : ℝ ↦ (s, y)) ⁻¹' (σ.symm ⁻¹' A)) ∂((2 : ℝ≥0∞) ^ N • volume) := by
+          rw [lintegral_const_mul _ h5, lintegral_map h5 measurable_future, ← h3,
+            lintegral_map hvm h7]
+      _ ≤ 2 * ∫⁻ y, volume ((fun s : ℝ ↦ (s, y)) ⁻¹' (σ.symm ⁻¹' A))
+            ∂((2 : ℝ≥0∞) ^ N • volume) := by
           gcongr
       _ = ((2 : ℝ≥0∞) ^ (N + 1) • volume) A := by
           have h6 := (hσm.symm σ).measure_preimage hA.nullMeasurableSet
@@ -279,7 +285,8 @@ theorem exists_hasEntropy (N : ℕ) : ∃ f, HasEntropy (dataVec N) f law := by
   obtain ⟨f, h1, h2⟩ := exists_isDensityOf_of_le (measurable_dataVec N) (by finiteness)
     (map_dataVec_le N) (K := Set.Icc (fun _ ↦ -(1 / 2)) fun _ ↦ 1 / 2) measurableSet_Icc
     isCompact_Icc.measure_ne_top
-    (ae_of_all _ fun u ↦ ⟨fun t ↦ (abs_le.1 (abs_data_le _)).1, fun t ↦ (abs_le.1 (abs_data_le _)).2⟩)
+    (ae_of_all _ fun u ↦ ⟨fun t ↦ (abs_le.1 (abs_data_le _)).1,
+      fun t ↦ (abs_le.1 (abs_data_le _)).2⟩)
   exact ⟨f, measurable_dataVec N, h1, h2⟩
 
 theorem exists_isDensityOf_data :
@@ -291,7 +298,8 @@ theorem exists_isDensityOf_data :
   have h2 := Measure.map_mono (map_dataVec_le 1) h1.measurable
   have h3 : (volume : Measure (Fin 1 → ℝ)).map (MeasurableEquiv.funUnique (Fin 1) ℝ) = volume :=
     h1.map_eq
-  rw [Measure.map_smul _ h1.measurable.aemeasurable, h3, Measure.map_map h1.measurable (measurable_dataVec 1), pow_one] at h2
+  rw [Measure.map_smul _ h1.measurable.aemeasurable, h3,
+    Measure.map_map h1.measurable (measurable_dataVec 1), pow_one] at h2
   exact h2
 
 theorem unif_Iio {a : ℝ} (h1 : a ≤ 1 / 2) : unif (Set.Iio a) = ENNReal.ofReal (a + 1 / 2) := by
@@ -311,7 +319,8 @@ theorem unif_Ioi {a : ℝ} (h1 : -(1 / 2) ≤ a) : unif (Set.Ioi a) = ENNReal.of
       · exact fun h ↦ ⟨h.1, h.2.2⟩
       · exact fun h ↦ ⟨h.1, by linarith [h.1], h.2⟩, Real.volume_Ioc]
 
-theorem law_inter {A B : Set ℝ} (hA : MeasurableSet A) (hB : MeasurableSet B) {i j : ℤ} (h : i ≠ j) :
+theorem law_inter {A B : Set ℝ} (hA : MeasurableSet A) (hB : MeasurableSet B) {i j : ℤ}
+    (h : i ≠ j) :
     law {u | u i ∈ A ∧ u j ∈ B} = unif A * unif B := by
   have h1 : ∀ k {A : Set ℝ}, MeasurableSet A → unif A = law ((fun u ↦ u k) ⁻¹' A) := fun k A hA ↦ by
     rw [← map_eval k, Measure.map_apply (measurable_pi_apply k) hA]
@@ -335,7 +344,8 @@ theorem lt_of_clip_lt {y a : ℝ} (h1 : a ≤ 1 / 2) (h : clip y < a) : y < a :=
   by_contra h2
   exact absurd ((le_min (not_lt.1 h2) h1).trans (le_max_right _ _)) (not_le.2 h)
 
-/-- The data are not uniform on `[-1/2, 1/2]`: the probability of `data > 7/16` is at most `1/32`. -/
+/-- The data are not uniform on `[-1/2, 1/2]`: the probability of `data > 7/16` is at most `1/32`.
+-/
 theorem law_data_le : law (data ⁻¹' Set.Ioi (7 / 16)) ≤ ENNReal.ofReal (1 / 32) := by
   have h1 := law_inter (A := Set.Iio (-(3 / 8))) (B := Set.Iio (-(1 / 4))) measurableSet_Iio
     measurableSet_Iio (show (1 : ℤ) ≠ 2 by norm_num)
@@ -380,7 +390,8 @@ theorem diffEntropy_data_neg {p : ℝ → ℝ} (hp : IsDensityOf p data law volu
   simp only [hlog, mul_zero, integral_zero, neg_zero] at h1 h2
   refine lt_of_le_of_ne h1 fun h3 ↦ ?_
   have h4 : law.map data = unif := by
-    rw [hp.map_eq, withDensity_congr_ae ((h2.1 h3).mono fun x hx ↦ congrArg ENNReal.ofReal hx), unif]
+    rw [hp.map_eq, withDensity_congr_ae ((h2.1 h3).mono fun x hx ↦ congrArg ENNReal.ofReal hx),
+      unif]
     rw [show (fun x ↦ ENNReal.ofReal (g x)) = I.indicator 1 from funext fun x ↦ by
       by_cases hx : x ∈ I <;> simp [hg, hx], withDensity_indicator_one hIm]
   have h5 := law_data_le
@@ -415,10 +426,11 @@ theorem mul_round_bounds {ε : ℝ} (hε : 0 < ε) (y : ℝ) :
     y - ε / 2 ≤ ε * round (y / ε) ∧ ε * round (y / ε) ≤ y + ε / 2 := by
   have h1 := abs_le.1 (abs_sub_round (y / ε))
   have h2 : ε * (y / ε) = y := mul_div_cancel₀ y hε.ne'
-  constructor <;> nlinarith [mul_le_mul_of_nonneg_left h1.1 hε.le, mul_le_mul_of_nonneg_left h1.2 hε.le]
+  constructor <;> nlinarith [mul_le_mul_of_nonneg_left h1.1 hε.le,
+    mul_le_mul_of_nonneg_left h1.2 hε.le]
 
-/-- Two successive data depend on each other: `x₀ > 13/64` and `x₁ < -13/64` do not occur together. For
-all small precisions this bounds their measure of independence from below. -/
+/-- Two successive data depend on each other: `x₀ > 13/64` and `x₁ < -13/64` do not occur together.
+For all small precisions this bounds their measure of independence from below. -/
 theorem gap_le_dependence {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 32) :
     gap ≤ truncatedDependence ε (dataVec 2) law := by
   have hm := measurable_dataVec 2
@@ -473,7 +485,8 @@ theorem gap_le_dependence {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 32) :
     have h5 := (abs_le.1 (abs_data_le (sampleShift (sampleShift (sampleShift u))))).2
     have h6 := data_eq (sampleShift u)
     linarith
-  have hp : ∀ i, IsProbabilityMeasure (P.map fun l ↦ l i) := fun i ↦ isProbabilityMeasure_marginal P i
+  have hp : ∀ i, IsProbabilityMeasure (P.map fun l ↦ l i) :=
+      fun i ↦ isProbabilityMeasure_marginal P i
   have h2 := ENNReal.toReal_mono (measure_ne_top _ _) h0
   have h3 := ENNReal.toReal_mono (measure_ne_top _ _) h1
   rw [ENNReal.toReal_ofReal (by norm_num)] at h2 h3
@@ -498,7 +511,8 @@ theorem eventually_gap_le {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1 / 32) :
     rfl
   have hH : ∀ t, truncatedEntropy₁ ε (fun u ↦ process u t) law = truncatedEntropy₁ ε data law :=
     fun t ↦ by
-      have h2 : Measurable fun u ↦ round (data u / ε) := (measurable_round_div ε).comp measurable_data
+      have h2 : Measurable fun u ↦ round (data u / ε) :=
+          (measurable_round_div ε).comp measurable_data
       rw [truncatedEntropy₁, show (fun u ↦ round (process u t / ε)) =
         (fun u ↦ round (data u / ε)) ∘ sampleShift^[t] from rfl,
         ← Measure.map_map h2 (hsm.iterate t).measurable, (hsm.iterate t).map_eq, truncatedEntropy₁]
@@ -524,7 +538,8 @@ theorem noise_zero (a : ℝ) (x : ℕ → ℝ) : (model a).noise x 0 = x 0 := by
   rw [model, DynamicModel.noise_linear, residual]
   simp [lag]
 
-theorem noise_succ (a : ℝ) (x : ℕ → ℝ) (t : ℕ) : (model a).noise x (t + 1) = x (t + 1) + a * x t := by
+theorem noise_succ (a : ℝ) (x : ℕ → ℝ) (t : ℕ) :
+    (model a).noise x (t + 1) = x (t + 1) + a * x t := by
   rw [model, DynamicModel.noise_linear, residual]
   simp [lag]
 
@@ -596,10 +611,10 @@ end UnstableModel
 open UnstableModel
 
 /-- **The least length need not give the most independent noise in the limit `N = ∞`**
-(`rem:limit-counterexample`). There are stationary ergodic data `x_t = ξ(T^t ω)`, bounded and with joint
-densities of finite entropy, and two linear models (4.1) with one coefficient, `x_t = e_t` and
-`x_t = 2 x_{t-1} + e_t`, with the following property. For all small `ε`, almost surely for all large `N`,
-the length (3.3) is smaller for the first model, each model being used with the density of its
+(`rem:limit-counterexample`). There are stationary ergodic data `x_t = ξ(T^t ω)`, bounded and with
+joint densities of finite entropy, and two linear models (4.1) with one coefficient, `x_t = e_t` and
+`x_t = 2 x_{t-1} + e_t`, with the following property. For all small `ε`, almost surely for all large
+`N`, the length (3.3) is smaller for the first model, each model being used with the density of its
 stationary noise and with any second terms `ℓ₁` and `ℓ₂` that are small compared with `N`. But the
 measure of independence `(1/N) R_ε(e₁, …, e_N)` is smaller for the second one, by at least a number
 `c > 0` that does not depend on `ε` and `N`. -/
@@ -628,7 +643,8 @@ theorem minimizing_parameter_fixed_counterexample :
     rw [show (fun u ↦ process u 1) = data ∘ sampleShift from rfl,
       ← Measure.map_map measurable_data measurable_sampleShift,
       ergodic_shift.toMeasurePreserving.map_eq]
-  have hu : pdf.IsUniform (fun u ↦ (model (-2)).noise (process u) 1) (Set.Icc (-(1 / 2)) (1 / 2)) law
+  have hu : pdf.IsUniform (fun u ↦ (model (-2)).noise (process u) 1)
+      (Set.Icc (-(1 / 2)) (1 / 2)) law
       volume := by
     have h1 : ∀ u, (model (-2)).noise (process u) 1 = clip (u 1) := fun u ↦ by
       simpa using noise_model_neg_two u 0

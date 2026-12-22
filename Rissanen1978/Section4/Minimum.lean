@@ -16,8 +16,8 @@ open scoped NNReal
 variable {n m : ℕ}
 
 /-- **Equation (4.3)** (`eq:4.3`). With the Gaussian density `h_r` of mean `0` and variance `r`, and
-numbers written with precision `ε`, codewords of length `-ln (ε h_r(e_t))` describe `e₁, …, e_N` with
-`N / 2 * ln (2π r / ε²) + 1 / 2 * ∑ e_t² / r` nats. -/
+numbers written with precision `ε`, codewords of length `-ln (ε h_r(e_t))` describe `e₁, …, e_N`
+with `N / 2 * ln (2π r / ε²) + 1 / 2 * ∑ e_t² / r` nats. -/
 theorem equation4_3 (N : ℕ) (e : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {r : ℝ≥0} (hr : r ≠ 0) :
     ∑ t ∈ range N, -log (ε * gaussianPDFReal 0 r (e t)) =
       N / 2 * log (2 * π * (r / ε ^ 2)) + 1 / 2 * ∑ t ∈ range N, e t ^ 2 / r := by
@@ -104,15 +104,16 @@ theorem totalLength_update (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε)
   ring
 
 /-- **Equation (4.5)** (`eq:4.5`). For given coefficients, the derivative of the length (4.4) in the
-variance `r` is `N / (2 r) + 1 / r - (∑ e_t²) / (2 r²)`; it vanishes at `r̂ = (∑ e_t²) / (N + 2)` and
-at no other `r > 0`, and `r̂` is the only minimizer. -/
+variance `r` is `N / (2 r) + 1 / r - (∑ e_t²) / (2 r²)`; it vanishes at `r̂ = (∑ e_t²) / (N + 2)`
+and at no other `r > 0`, and `r̂` is the only minimizer. -/
 theorem equation4_5 (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {δ : ParamIndex n m → ℝ}
     (hδ : ∀ i, 0 < δ i) (ξ : ParamIndex n m → ℝ)
     (hS : 0 < ∑ t ∈ range N, residual (fun i ↦ ξ (some i)) x t ^ 2) {r : ℝ} (hr : 0 < r) :
     HasDerivAt (fun r ↦ totalLength N x ε δ (Function.update ξ none r))
       (N / (2 * r) + 1 / r - 1 / (2 * r ^ 2) * ∑ t ∈ range N, residual (fun i ↦ ξ (some i)) x t ^ 2)
       r ∧
-    (N / (2 * r) + 1 / r - 1 / (2 * r ^ 2) * ∑ t ∈ range N, residual (fun i ↦ ξ (some i)) x t ^ 2 = 0 ↔
+    (N / (2 * r) + 1 / r -
+        1 / (2 * r ^ 2) * ∑ t ∈ range N, residual (fun i ↦ ξ (some i)) x t ^ 2 = 0 ↔
       r = varHat N x fun i ↦ ξ (some i)) ∧
     (r ≠ varHat N x (fun i ↦ ξ (some i)) →
       totalLength N x ε δ (Function.update ξ none (varHat N x fun i ↦ ξ (some i))) <
@@ -129,7 +130,8 @@ theorem equation4_5 (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {δ : 
         (N / 2 * log (2 * π / ε ^ 2) - log (δ none) + ∑ i, log (|ξ (some i)| / δ (some i)) +
           log ((n + 1) * (m + 1)))) (N / (2 * r) + 1 / r - 1 / (2 * r ^ 2) * s) r := by
       have h2 := (((hasDerivAt_log hr.ne').const_mul (((N : ℝ) + 2) / 2)).add
-        ((hasDerivAt_const r s).div ((hasDerivAt_id r).const_mul 2) (by simp; exact hr.ne'))).add_const
+        ((hasDerivAt_const r s).div ((hasDerivAt_id r).const_mul 2)
+          (by simp; exact hr.ne'))).add_const
         (N / 2 * log (2 * π / ε ^ 2) - log (δ none) + ∑ i, log (|ξ (some i)| / δ (some i)) +
           log ((n + 1) * (m + 1)))
       refine h2.congr_deriv ?_
@@ -172,8 +174,8 @@ theorem equation4_6 (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {δ : 
   field_simp
   ring
 
-/-- The right side of (4.6) as printed, with its summand `-1/2`, is not the minimum: it is smaller by
-`1/2`. -/
+/-- The right side of (4.6) as printed, with its summand `-1/2`, is not the minimum: it is smaller
+by `1/2`. -/
 theorem equation4_6_printed_ne (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {δ : ParamIndex n m → ℝ}
     (hδ : ∀ i, 0 < δ i) (ξ : ParamIndex n m → ℝ)
     (hS : 0 < ∑ t ∈ range N, residual (fun i ↦ ξ (some i)) x t ^ 2) :
@@ -244,18 +246,20 @@ theorem iteratedFDeriv_two_totalLength (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (h
       filter_upwards [(contDiff_sumSq N x (k := 0)).continuous.continuousAt.eventually_ne hS0]
         with c hc
       rw [varHat_eq, log_div hc (by positivity), sub_eq_add_neg]
-    rw [(Filter.EventuallyEq.iteratedFDeriv ℝ he 2).eq_of_nhds, iteratedFDeriv_two_apply, iteratedFDeriv_two_apply,
+    rw [(Filter.EventuallyEq.iteratedFDeriv ℝ he 2).eq_of_nhds, iteratedFDeriv_two_apply,
+      iteratedFDeriv_two_apply,
       show fderiv ℝ (fun c ↦ log (sumSq N x c) + -log (N + 2)) = fderiv ℝ fun c ↦ log (sumSq N x c)
         from funext fun c ↦ fderiv_add_const _]
-  rw [(Filter.EventuallyEq.iteratedFDeriv ℝ (eventually_totalLength_eq N x hε hδ h0 hi) 2).eq_of_nhds,
+  rw [(Filter.EventuallyEq.iteratedFDeriv ℝ
+    (eventually_totalLength_eq N x hε hδ h0 hi) 2).eq_of_nhds,
     iteratedFDeriv_two_lengthForm (contDiff_sumSq N x) h0.ne' hi, hlog,
     iteratedFDeriv_two_log (contDiff_sumSq N x) hS0, hD, hD, hS, ← hr]
   have := h0.ne'
   field_simp
   ring
 
-/-- **The second derivatives before (4.7)** (`eq:hessian`), with their exact remainders. At minimizing
-parameters `ξ̂` of the length (4.4), with `r̂ = ξ̂₀`:
+/-- **The second derivatives before (4.7)** (`eq:hessian`), with their exact remainders. At
+minimizing parameters `ξ̂` of the length (4.4), with `r̂ = ξ̂₀`:
 
 * `∂²L/∂ξ₀² = (N + 2) / (2 r̂²)`;
 * `∂²L/∂ξᵢ∂ξⱼ = (N + 2) / 2 * ∂² ln r̂/∂ξᵢ∂ξⱼ + 2 / ((N + 2) ξ̂ᵢ ξ̂ⱼ) - [i = j] / ξ̂ᵢ²`;
@@ -333,7 +337,8 @@ theorem partial₂_log_varHat_pos (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (h0 : 0
     field_simp
   have h4 : (2 : ℝ) / (N + 2) < 1 := by rw [div_lt_one (by positivity)]; linarith
   rw [h3] at h1
-  have h5 : 0 < ((N : ℝ) + 2) / 2 * partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i := by
+  have h5 : 0 < ((N : ℝ) + 2) / 2 * partial₂ (fun c ↦ log (varHat N x c))
+      (fun i ↦ ξ (some i)) i i := by
     nlinarith
   exact (pos_iff_pos_of_mul_pos h5).1 (by positivity)
 

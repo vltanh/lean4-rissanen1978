@@ -61,8 +61,8 @@ theorem isLocalMin_totalLength_iff (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε :
   · filter_upwards [hmin, h] with ζ h1 h2
     linarith [h2 δ δ' hδ hδ']
 
-/-- The second-order term of the length at `ξ̂`, with `Δ` the errors of the parameters: the bracket of
-(4.7) and the terms that come from `∑ ln |ξᵢ|`. -/
+/-- The second-order term of the length at `ξ̂`, with `Δ` the errors of the parameters: the bracket
+of (4.7) and the terms that come from `∑ ln |ξᵢ|`. -/
 theorem half_iteratedFDeriv_two_totalLength {N : ℕ} {x : ℕ → ℝ} {ε : ℝ} {δ ξ : ParamIndex n m → ℝ}
     (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (h0 : 0 < ξ none) (hi : ∀ i, ξ (some i) ≠ 0)
     (hmin : IsLocalMin (totalLength N x ε δ) ξ) (Δ : ParamIndex n m → ℝ) :
@@ -78,11 +78,11 @@ theorem half_iteratedFDeriv_two_totalLength {N : ℕ} {x : ℕ → ℝ} {ε : �
   field_simp
   ring
 
-/-- **Equation (4.7)** (`eq:4.7`), with the remainder of the second derivatives written out. Near the
-minimizing parameters `ξ̂`, with `r̂ = ξ̂₀` and errors `Δ`,
-`L(ξ̂ + Δ) = L(ξ̂) + (N + 2) / 4 * [Δ₀² / r̂² + ∑ᵢⱼ (∂² ln r̂ / ∂ξᵢ∂ξⱼ) Δᵢ Δⱼ] + E(Δ) + O(‖Δ‖³)`, where
-`E(Δ) = (Δ₀ / r̂) ∑ᵢ Δᵢ / ξ̂ᵢ + (∑ᵢ Δᵢ / ξ̂ᵢ)² / (N + 2) - 1/2 * ∑ᵢ Δᵢ² / ξ̂ᵢ²` is of the order `‖Δ‖²`.
-The print has `O(Δ/N)` in place of `E(Δ)`. The constants do not depend on the precisions `δ`. -/
+/-- **Equation (4.7)** (`eq:4.7`), with the remainder of the second derivatives written out. Near
+the minimizing parameters `ξ̂`, with `r̂ = ξ̂₀` and errors `Δ`, `L(ξ̂ + Δ) = L(ξ̂) + (N + 2) / 4 *
+[Δ₀² / r̂² + ∑ᵢⱼ (∂² ln r̂ / ∂ξᵢ∂ξⱼ) Δᵢ Δⱼ] + E(Δ) + O(‖Δ‖³)`, where `E(Δ) = (Δ₀ / r̂) ∑ᵢ Δᵢ / ξ̂ᵢ +
+(∑ᵢ Δᵢ / ξ̂ᵢ)² / (N + 2) - 1/2 * ∑ᵢ Δᵢ² / ξ̂ᵢ²` is of the order `‖Δ‖²`. The print has `O(Δ/N)` in
+place of `E(Δ)`. The constants do not depend on the precisions `δ`. -/
 theorem equation4_7 (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {ξ : ParamIndex n m → ℝ}
     (h0 : 0 < ξ none) (hi : ∀ i, ξ (some i) ≠ 0) :
     ∃ C > 0, ∃ η > 0, ∀ δ : ParamIndex n m → ℝ, (∀ i, 0 < δ i) →
@@ -115,8 +115,8 @@ theorem equation4_7 (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {ξ : 
 
 /-! ### Equation (4.8) -/
 
-/-- **Equation (4.8)** (`eq:4.8`), with its remainder. The mean of the length over independent errors
-`Δᵢ`, each uniform on `[-δᵢ/2, δᵢ/2]`, is the right side of (4.8), plus
+/-- **Equation (4.8)** (`eq:4.8`), with its remainder. The mean of the length over independent
+errors `Δᵢ`, each uniform on `[-δᵢ/2, δᵢ/2]`, is the right side of (4.8), plus
 `∑ᵢ δᵢ² / 24 * (2 / ((N + 2) ξ̂ᵢ²) - 1 / ξ̂ᵢ²)`, up to `O(‖δ‖³)`. -/
 theorem equation4_8 (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {ξ : ParamIndex n m → ℝ}
     (h0 : 0 < ξ none) (hi : ∀ i, ξ (some i) ≠ 0) :
@@ -199,7 +199,8 @@ theorem equation4_8 (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {ξ : 
     ring
   have hdiff : (⨍ Δ in B, totalLength N x ε δ (ξ + Δ)) -
       (totalLength N x ε δ ξ + ⨍ Δ in B, Q Δ) =
-      (volume.real B)⁻¹ * ∫ Δ in B, (totalLength N x ε δ (ξ + Δ) - (totalLength N x ε δ ξ + Q Δ)) := by
+      (volume.real B)⁻¹ *
+        ∫ Δ in B, (totalLength N x ε δ (ξ + Δ) - (totalLength N x ε δ ξ + Q Δ)) := by
     have hcst : IntegrableOn (fun _ : ParamIndex n m → ℝ ↦ totalLength N x ε δ ξ) B :=
       integrableOn_const hBfin
     have e1 : ∫ Δ in B, (totalLength N x ε δ (ξ + Δ) - (totalLength N x ε δ ξ + Q Δ)) =
@@ -272,8 +273,8 @@ theorem optPrecision_pos (hr : 0 < varHat N x fun i ↦ ξ (some i))
   | none => simp only [Option.elim_none]; positivity
   | some i => have := hc i; simp only [Option.elim_some]; positivity
 
-/-- **Equation (4.9)** (`eq:4.9`). The mean length (4.8) is least, among all positive precisions, for
-`δ̂₀ = r̂ √(24 / (N + 2))` and `δ̂ᵢ = √(24 / ((N + 2) ∂² ln r̂ / ∂ξᵢ²))`, and only for them. -/
+/-- **Equation (4.9)** (`eq:4.9`). The mean length (4.8) is least, among all positive precisions,
+for `δ̂₀ = r̂ √(24 / (N + 2))` and `δ̂ᵢ = √(24 / ((N + 2) ∂² ln r̂ / ∂ξᵢ²))`, and only for them. -/
 theorem equation4_9 (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
     (hr : 0 < varHat N x fun i ↦ ξ (some i))
     (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) :
@@ -298,7 +299,8 @@ theorem equation4_9 (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
       rw [← sum_add_distrib]
       exact sum_congr rfl fun i _ ↦ by
         rw [log_div (abs_ne_zero.2 (hξ i)) (hd i).ne', sub_eq_add_neg]
-    have h2 : ∑ i, k i * d i ^ 2 = (N + 2) / 48 * (d none ^ 2 / varHat N x (fun i ↦ ξ (some i)) ^ 2 +
+    have h2 : ∑ i, k i * d i ^ 2 = (N + 2) / 48 *
+        (d none ^ 2 / varHat N x (fun i ↦ ξ (some i)) ^ 2 +
         ∑ i, partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i * d (some i) ^ 2) := by
       rw [Fintype.sum_option, mul_add, mul_sum]
       simp only [hk, Option.elim_none, Option.elim_some]
@@ -363,7 +365,8 @@ theorem equation4_10 (hε : 0 < ε) (h0 : ξ none = varHat N x fun i ↦ ξ (som
   have hcs : ∀ i, partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i = c i :=
     fun _ ↦ rfl
   simp_rw [e0, ei, l0, li, q0, hcs, qi]
-  rw [sum_add_distrib, ← mul_sum, sum_const, sum_const, card_univ, nsmul_eq_mul, nsmul_eq_mul, hcard]
+  rw [sum_add_distrib, ← mul_sum, sum_const, sum_const, card_univ, nsmul_eq_mul, nsmul_eq_mul,
+    hcard]
   field_simp
   ring
 

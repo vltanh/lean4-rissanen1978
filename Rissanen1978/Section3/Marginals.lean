@@ -29,8 +29,8 @@ instance (μ : Measure (∀ i, X i)) [IsProbabilityMeasure μ] (i : ι) :
     IsProbabilityMeasure (marginals μ i) :=
   (Measure.isProbabilityMeasure_map_iff (measurable_pi_apply i).aemeasurable).2 inferInstance
 
-/-- **Joint and marginal distributions** (`rem:marginals`). A joint distribution that is the only one
-with its marginal distributions is their product: the variables are independent. Among the joint
+/-- **Joint and marginal distributions** (`rem:marginals`). A joint distribution that is the only
+one with its marginal distributions is their product: the variables are independent. Among the joint
 distributions of independent variables, the marginal ones determine the joint one. -/
 theorem marginals_determine_joint (μ : Measure (∀ i, X i)) [IsProbabilityMeasure μ] :
     ((∀ ν : Measure (∀ i, X i), IsProbabilityMeasure ν → marginals ν = marginals μ → ν = μ) →
@@ -58,7 +58,8 @@ theorem descriptionLength_marginals (μ : Measure (∀ i, X i)) :
     (∀ D : List Bool → Option (Measure (∀ i, X i)),
       descriptionLength (fun w ↦ (D w).map marginals) (marginals μ) ≤ descriptionLength D μ) ∧
       (μ = Measure.pi (marginals μ) → ∀ D : List Bool → Option (∀ i, Measure (X i)),
-        descriptionLength (fun w ↦ (D w).map Measure.pi) μ ≤ descriptionLength D (marginals μ)) := by
+        descriptionLength (fun w ↦ (D w).map Measure.pi) μ ≤
+          descriptionLength D (marginals μ)) := by
   refine ⟨fun D ↦ descriptionLength_map_le D _ μ, fun h D ↦ ?_⟩
   conv_lhs => rw [h]
   exact descriptionLength_map_le D _ (marginals μ)

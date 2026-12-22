@@ -5,16 +5,17 @@ public import Rissanen1978.Section2.TypeClass
 /-! # Codes built from the wrong model
 
 The encoder must give a codeword to every string of `N` symbols, and he does not know the numbers
-`kᵢ` of occurrences. If he gives the first binary numbers to the strings with the numbers `kᵢ'` of his
-model, he wastes them on "wrong" strings, and the "right" strings have a larger mean length than the
-least possible one (`wrongModel_mean_lt`). No code is minimal for the strings of two different models
-(`minimal_for_at_most_one`).
+`kᵢ` of occurrences. If he gives the first binary numbers to the strings with the numbers `kᵢ'` of
+his model, he wastes them on "wrong" strings, and the "right" strings have a larger mean length than
+the least possible one (`wrongModel_mean_lt`). No code is minimal for the strings of two different
+models (`minimal_for_at_most_one`).
 
-These statements hold for each `N`. In the limit of the length per symbol the conclusion of the paper,
-that it is impossible to describe the strings in the minimal way unless the model agrees with the true
-probabilities, needs a correction: with a model of probabilities `qᵢ` the limit is the larger of the
-two entropies `H(p)` and `H(q)` (`wrongModel_tendsto`), so nothing is lost when `H(q) ≤ H(p)`, and one
-code, which does not depend on `p`, has the limit `H(p)` for every `p` (`universal_code`). -/
+These statements hold for each `N`. In the limit of the length per symbol the conclusion of the
+paper, that it is impossible to describe the strings in the minimal way unless the model agrees with
+the true probabilities, needs a correction: with a model of probabilities `qᵢ` the limit is the
+larger of the two entropies `H(p)` and `H(q)` (`wrongModel_tendsto`), so nothing is lost when
+`H(q) ≤ H(p)`, and one code, which does not depend on `p`, has the limit `H(p)` for every `p`
+(`universal_code`). -/
 
 @[expose] public section
 
@@ -44,11 +45,12 @@ theorem minMeanSize_lt_of_ne_zero {α : Type*} {A : Finset α} (hA : A.Nonempty)
   rw [minMeanSize_eq hA, meanSize]
   exact div_lt_div_of_pos_right (by exact_mod_cast sum_size_range_lt hA hc h0) hS
 
-/-- **Wasted numbers** (`rem:wrong-strings`). Let a one-to-one code of a set of strings give the first
-binary numbers to the strings of `A'`, none of which is in `A`. Then the mean length of the codewords
-of `A` is larger than the least possible one. -/
+/-- **Wasted numbers** (`rem:wrong-strings`). Let a one-to-one code of a set of strings give the
+first binary numbers to the strings of `A'`, none of which is in `A`. Then the mean length of the
+codewords of `A` is larger than the least possible one. -/
 theorem wrongModel_mean_lt {α : Type*} {A A' : Finset α} (hA : A.Nonempty) (hA' : A'.Nonempty)
-    (hdisj : Disjoint A A') {c : α → ℕ} (hc : Function.Injective c) (hfirst : A'.image c = range #A') :
+    (hdisj : Disjoint A A') {c : α → ℕ} (hc : Function.Injective c)
+    (hfirst : A'.image c = range #A') :
     minMeanSize A < meanSize A c := by
   refine minMeanSize_lt_of_ne_zero hA hc.injOn fun x hx h0 ↦ ?_
   have h1 : 0 ∈ A'.image c := hfirst ▸ mem_range.2 hA'.card_pos
@@ -60,8 +62,8 @@ theorem disjoint_stringsWith {N : ℕ} {k k' : Fin n → ℕ} (h : k ≠ k') :
   disjoint_left.2 fun _ hx hx' ↦
     h (funext fun i ↦ (mem_stringsWith.1 hx i).symm.trans (mem_stringsWith.1 hx' i))
 
-/-- **No code is minimal for two models** (`rem:impossible`). A one-to-one code of the strings of `N`
-symbols cannot have the least possible mean length both for the strings with the numbers `kᵢ` of
+/-- **No code is minimal for two models** (`rem:impossible`). A one-to-one code of the strings of
+`N` symbols cannot have the least possible mean length both for the strings with the numbers `kᵢ` of
 occurrences and for the strings with other numbers `kᵢ'`. -/
 theorem minimal_for_at_most_one {N : ℕ} {k k' : Fin n → ℕ} (hk : ∑ i, k i = N) (hk' : ∑ i, k' i = N)
     {c : (Fin N → Fin n) → ℕ} (hc : Function.Injective c)
@@ -93,8 +95,8 @@ theorem logb_add_le {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 
 /-- **The length per symbol with the wrong model** (`rem:impossible`). Let the frequencies of the
 strings `x₁ … x_N` tend to `pᵢ` and those of the model to `qᵢ`. If the first `S'` binary numbers are
-given to the strings of the model and the next `S` ones to those with the frequencies of the data, the
-mean length per symbol of the latter tends to the larger of the entropies `H(p)` and `H(q)`. It
+given to the strings of the model and the next `S` ones to those with the frequencies of the data,
+the mean length per symbol of the latter tends to the larger of the entropies `H(p)` and `H(q)`. It
 exceeds the minimum `H(p)` if and only if `H(q) > H(p)`. -/
 theorem wrongModel_tendsto {k k' : ℕ → Fin n → ℕ} (hk : ∀ N, ∑ i, k N i = N)
     (hk' : ∀ N, ∑ i, k' N i = N) {p q : Fin n → ℝ}
@@ -139,8 +141,8 @@ theorem wrongModel_tendsto {k k' : ℕ → Fin n → ℕ} (hk : ∀ N, ∑ i, k 
 
 /-! ### A code for all models -/
 
-/-- The members of a finite type can be numbered so that the number of `x` is less than the number of
-`y` with `f y ≤ f x`. -/
+/-- The members of a finite type can be numbered so that the number of `x` is less than the number
+of `y` with `f y ≤ f x`. -/
 theorem exists_injective_lt_card {X : Type*} [Fintype X] (f : X → ℕ) :
     ∃ c : X → ℕ, Function.Injective c ∧ ∀ x, c x < #{y | f y ≤ f x} := by
   classical
@@ -181,8 +183,8 @@ theorem exists_injective_lt_card {X : Type*} [Fintype X] (f : X → ℕ) :
       · exact h.1.le
     · exact hirr x (mem_filter.1 (h (mem_filter.2 ⟨mem_univ x, le_rfl⟩))).2
 
-/-- The strings that have at most as many permutations as `x` are at most `(N + 1) ^ n` times as many
-as the permutations of `x`. -/
+/-- The strings that have at most as many permutations as `x` are at most `(N + 1) ^ n` times as
+many as the permutations of `x`. -/
 theorem card_le_card_stringsWith (N : ℕ) (x : Fin N → Fin n) :
     #{y : Fin N → Fin n | #(stringsWith N (symbolCount y)) ≤ #(stringsWith N (symbolCount x))} ≤
       (N + 1) ^ n * #(stringsWith N (symbolCount x)) := by
@@ -198,7 +200,8 @@ theorem card_le_card_stringsWith (N : ℕ) (x : Fin N → Fin n) :
   have h2 := card_eq_sum_card_fiberwise h1
   rw [h2]
   calc ∑ k ∈ Fintype.piFinset fun _ : Fin n ↦ range (N + 1), #{y ∈ B | symbolCount y = k} ≤
-        ∑ _k ∈ Fintype.piFinset fun _ : Fin n ↦ range (N + 1), #(stringsWith N (symbolCount x)) := by
+        ∑ _k ∈ Fintype.piFinset fun _ : Fin n ↦ range (N + 1),
+          #(stringsWith N (symbolCount x)) := by
         refine sum_le_sum fun k _ ↦ ?_
         rcases ({y ∈ B | symbolCount y = k}).eq_empty_or_nonempty with h | ⟨z, hz⟩
         · rw [h]; exact Nat.zero_le _
@@ -210,9 +213,10 @@ theorem card_le_card_stringsWith (N : ℕ) (x : Fin N → Fin n) :
 
 /-- **A code for all models** (`rem:impossible`). There are one-to-one codes `c_N` of the strings of
 `N` symbols, chosen without knowledge of the source, for which the mean length per symbol of the
-strings with the numbers `kᵢ` of occurrences tends to the minimum `H(p)`, for all `p` and all `kᵢ` with
-`kᵢ / N → pᵢ`. So the conclusion that the strings cannot be described in the minimal way unless the
-model agrees with the true probabilities does not extend to the limit of the length per symbol. -/
+strings with the numbers `kᵢ` of occurrences tends to the minimum `H(p)`, for all `p` and all `kᵢ`
+with `kᵢ / N → pᵢ`. So the conclusion that the strings cannot be described in the minimal way unless
+the model agrees with the true probabilities does not extend to the limit of the length per symbol.
+-/
 theorem universal_code (n : ℕ) :
     ∃ c : (N : ℕ) → (Fin N → Fin n) → ℕ, (∀ N, Function.Injective (c N)) ∧
       ∀ (k : ℕ → Fin n → ℕ) (p : Fin n → ℝ), (∀ N, ∑ i, k N i = N) →

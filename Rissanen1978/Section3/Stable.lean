@@ -7,12 +7,12 @@ public import Mathlib.Analysis.Complex.JensenFormula
 
 /-! # The limit of many observations for stable autoregressive models
 
-For the linear models (4.1) with `m = 0` the stationary noise is the output of a filter applied to the
-data. By Shannon's theorem on the entropy behind a filter, the entropy per value of the noise exceeds that
-of the data by the mean of `log |1 + a₁ z + ⋯ + aₙ zⁿ|` over the unit circle. When the polynomial has
-no zero in the closed unit disc, that is, when the model is stable, this mean is zero. The model with
-the least length is then at most as dependent as the stable model, in the limit of many observations at
-a fixed small precision (`minimizing_parameter_fixed`). -/
+For the linear models (4.1) with `m = 0` the stationary noise is the output of a filter applied to
+the data. By Shannon's theorem on the entropy behind a filter, the entropy per value of the noise
+exceeds that of the data by the mean of `log |1 + a₁ z + ⋯ + aₙ zⁿ|` over the unit circle. When the
+polynomial has no zero in the closed unit disc, that is, when the model is stable, this mean is
+zero. The model with the least length is then at most as dependent as the stable model, in the limit
+of many observations at a fixed small precision (`minimizing_parameter_fixed`). -/
 
 @[expose] public section
 
@@ -38,7 +38,8 @@ theorem finiteLawEntropy_round_of_sq {Ω : Type*} [MeasurableSpace Ω] {P : Meas
       (ae_of_all _ fun ω ↦ ?_)
     have h2 := abs_le.1 (abs_sub_round (z ω))
     simp only [Function.comp_apply, Real.norm_eq_abs, abs_pow, sq_abs, Pi.add_apply]
-    nlinarith [sq_nonneg (z ω + (z ω - round (z ω))), mul_nonneg (sub_nonneg.2 h2.1) (sub_nonneg.2 h2.2)]
+    nlinarith [sq_nonneg (z ω + (z ω - round (z ω))),
+      mul_nonneg (sub_nonneg.2 h2.1) (sub_nonneg.2 h2.2)]
   have h2 := (integrable_iff_summable_measureReal fun k ↦ measure_ne_top ν _).1 h1
   have h3 : Summable fun k : ℤ ↦ 1 / (1 + (k : ℝ) ^ 2) := by
     refine Summable.of_nonneg_of_le (fun k ↦ by positivity) (fun k ↦ ?_)
@@ -109,11 +110,12 @@ theorem analyticOnNhd_arPolynomial (s : Set ℂ) : AnalyticOnNhd ℂ (arPolynomi
   unfold arPolynomial
   fun_prop
 
-/-- For a polynomial without zeros in the closed unit disc, the mean of the logarithm of the frequency
-response is zero. -/
+/-- For a polynomial without zeros in the closed unit disc, the mean of the logarithm of the
+frequency response is zero. -/
 theorem integral_log_freqResponse (h : ∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomial a z ≠ 0) :
     ∫ ν in (-1 / 2 : ℝ)..(1 / 2), log ‖freqResponse (arResponse a) ν‖ = 0 := by
-  have h1 := (analyticOnNhd_arPolynomial a (Metric.closedBall 0 |1|)).circleAverage_log_norm_of_ne_zero
+  have h1 := (analyticOnNhd_arPolynomial a
+      (Metric.closedBall 0 |1|)).circleAverage_log_norm_of_ne_zero
     fun z hz ↦ h z (by simpa using hz)
   have h0 : arPolynomial a 0 = 1 := by simp [arPolynomial]
   rw [h0, norm_one, log_one, circleAverage_def, smul_eq_zero] at h1
@@ -131,7 +133,8 @@ theorem integral_log_freqResponse (h : ∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomi
   refine intervalIntegral.integral_congr fun ν _ ↦ ?_
   simp only [hg, freqResponse_arResponse, neg_mul]
 
-/-- The noise of the model is, from the time `n` on, the output of the filter applied to the data. -/
+/-- The noise of the model is, from the time `n` on, the output of the filter applied to the data.
+-/
 theorem noise_eq_filterSeq (x : ℤ → ℝ) (t : ℕ) :
     (DynamicModel.linear (n := n) (m := 0) (Sum.elim a Fin.elim0)).noise (fun s ↦ x s) (n + t) =
       filterSeq (arResponse a) (fun k x ↦ x k) ((n : ℤ) + t) x := by
@@ -139,7 +142,8 @@ theorem noise_eq_filterSeq (x : ℤ → ℝ) (t : ℕ) :
   rw [filterSeq]
   refine Eq.trans ?_ h.symm
   rw [DynamicModel.noise_linear, residual]
-  simp only [univ_eq_empty, sum_empty, sub_zero, Sum.elim_inl, Algebra.algebraMap_self, RingHom.id_apply]
+  simp only [univ_eq_empty, sum_empty, sub_zero, Sum.elim_inl, Algebra.algebraMap_self,
+    RingHom.id_apply]
   have h1 : ∀ i : Fin n, lag (fun s : ℕ ↦ x s) (n + t) i = x ((n : ℤ) + t - ((i : ℕ) + 1)) :=
     fun i ↦ by
       have hi := i.2
@@ -151,15 +155,16 @@ theorem noise_eq_filterSeq (x : ℤ → ℝ) (t : ℕ) :
 end Filter
 
 /-- The entropy of the stationary noise of a stable autoregressive model: some blocks of it have an
-entropy per value that is not larger than that of the data, up to `η`. This is Shannon's theorem on the
-entropy behind a filter. -/
+entropy per value that is not larger than that of the data, up to `η`. This is Shannon's theorem on
+the entropy behind a filter. -/
 theorem exists_block_entropy_le {μ : Measure (ℤ → ℝ)} [IsProbabilityMeasure μ]
     (hμ : MeasurePreserving sampleShift μ μ) (h₂ : Integrable (fun x : ℤ → ℝ ↦ x 0 ^ 2) μ)
     {f : ∀ N, (Fin N → ℝ) → ℝ} (hf : ∀ N, HasEntropy (fun (x : ℤ → ℝ) (t : Fin N) ↦ x t) (f N) μ)
     {H : ℝ} (hH : Tendsto (fun N : ℕ ↦ diffEntropy (f N) / N) atTop (𝓝 H)) {n : ℕ} {a : Fin n → ℝ}
     (ha : ∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomial a z ≠ 0) {η : ℝ} (hη : 0 < η) :
     ∃ k ≠ 0, ∃ g : (Fin k → ℝ) → ℝ,
-      HasEntropy (fun x (i : Fin k) ↦ (DynamicModel.linear (n := n) (m := 0) (Sum.elim a Fin.elim0)).noise
+      HasEntropy (fun x (i : Fin k) ↦
+        (DynamicModel.linear (n := n) (m := 0) (Sum.elim a Fin.elim0)).noise
         (fun s ↦ x s) (n + i)) g μ ∧
         ∀ᶠ N : ℕ in atTop, diffEntropy g / k ≤ diffEntropy (f N) / N + 0 + η := by
   set X : ℤ → (ℤ → ℝ) → ℝ := fun k x ↦ x k with hX
@@ -185,7 +190,8 @@ theorem exists_block_entropy_le {μ : Measure (ℤ → ℝ)} [IsProbabilityMeasu
     rw [h1]
     exact isFilterOutput_filterSeq hXm hstat h₂ hsum
   obtain ⟨q, hq, hqi, hqH⟩ := HasDiffEntropyRate.exists_of_isFilterOutput (p := f) hH hXm hstat h₂
-    (fun N ↦ ⟨(hf N).isDensityOf.nonneg, (hf N).isDensityOf.aemeasurable, (hf N).isDensityOf.map_eq⟩)
+    (fun N ↦ ⟨(hf N).isDensityOf.nonneg, (hf N).isDensityOf.aemeasurable,
+      (hf N).isDensityOf.map_eq⟩)
     (fun N ↦ (hf N).integrable) hR (freqResponse_neg _) hlog (ae_of_all _ hne) hZ
   rw [integral_log_freqResponse a ha, add_zero] at hqH
   have h1 : ∀ᶠ k : ℕ in atTop, diffEntropy (q k) / k < H + η / 2 :=
@@ -195,7 +201,8 @@ theorem exists_block_entropy_le {μ : Measure (ℤ → ℝ)} [IsProbabilityMeasu
   · refine Measurable.of_eval fun i ↦ ?_
     exact ((DynamicModel.volumePreserving_linear _).measurable_noise _).comp
       (Measurable.of_eval fun s ↦ measurable_pi_apply _)
-  · have h2 : (fun x (i : Fin k) ↦ (DynamicModel.linear (n := n) (m := 0) (Sum.elim a Fin.elim0)).noise
+  · have h2 : (fun x (i : Fin k) ↦
+      (DynamicModel.linear (n := n) (m := 0) (Sum.elim a Fin.elim0)).noise
         (fun s ↦ x s) (n + i)) =
         sampleBlock (filterSeq (arResponse a) X) k ∘ sampleShift^[n] := by
       funext x i
@@ -219,21 +226,21 @@ theorem exists_block_entropy_le {μ : Measure (ℤ → ℝ)} [IsProbabilityMeasu
   · filter_upwards [hH.eventually (lt_mem_nhds (show H - η / 2 < H by linarith))] with N hN
     linarith
 
-/-- **The minimizing parameters in the limit, for linear models** (`rem:limit-minimizer`). Let the data
-be a stationary ergodic sequence with a finite second moment, whose first `N` values have a density `f N`
-with an entropy `h(f N)` such that `h(f N) / N` has a finite limit. Let `θ` range over finitely many
-models (4.1) with `m = 0`, each used with the density `p θ` of its stationary noise, and let the second
-term `ℓ` of the length be small compared with `N`. Then, for every `η > 0` and all small `ε`, almost surely
-for all large `N` a model with the least length (3.3) has a measure of independence
-`(1/N) R_ε(e₁, …, e_N)` at most that of each stable model `θ'` plus `η`: a model is stable when
-`1 + a₁ z + ⋯ + aₙ zⁿ` has no zero in the closed unit disc.
+/-- **The minimizing parameters in the limit, for linear models** (`rem:limit-minimizer`). Let the
+data be a stationary ergodic sequence with a finite second moment, whose first `N` values have a
+density `f N` with an entropy `h(f N)` such that `h(f N) / N` has a finite limit. Let `θ` range over
+finitely many models (4.1) with `m = 0`, each used with the density `p θ` of its stationary noise,
+and let the second term `ℓ` of the length be small compared with `N`. Then, for every `η > 0` and
+all small `ε`, almost surely for all large `N` a model with the least length (3.3) has a measure of
+independence `(1/N) R_ε(e₁, …, e_N)` at most that of each stable model `θ'` plus `η`: a model is
+stable when `1 + a₁ z + ⋯ + aₙ zⁿ` has no zero in the closed unit disc.
 
 The print has no condition on the models. Without stability of `θ'` the claim is false:
 `minimizing_parameter_fixed_counterexample`.
 
-Departure from the paper: the paper passes from one `N` to the limit without an argument. For a fixed
-precision this needs that the stationary noise of `θ'` has no more entropy per value than the data,
-which Shannon's theorem on the entropy behind a filter gives for a stable model. -/
+Departure from the paper: the paper passes from one `N` to the limit without an argument. For a
+fixed precision this needs that the stationary noise of `θ'` has no more entropy per value than the
+data, which Shannon's theorem on the entropy behind a filter gives for a stable model. -/
 theorem minimizing_parameter_stable {μ : Measure (ℤ → ℝ)} [IsProbabilityMeasure μ]
     (hμ : Ergodic sampleShift μ) (h₂ : Integrable (fun x : ℤ → ℝ ↦ x 0 ^ 2) μ)
     {f : ∀ N, (Fin N → ℝ) → ℝ} (hf : ∀ N, HasEntropy (fun (x : ℤ → ℝ) (t : Fin N) ↦ x t) (f N) μ)
@@ -250,7 +257,8 @@ theorem minimizing_parameter_stable {μ : Measure (ℤ → ℝ)} [IsProbabilityM
         truncatedDependence ε (fun x (t : Fin N) ↦ e θ x t) μ / N ≤
           truncatedDependence ε (fun x (t : Fin N) ↦ e θ' x t) μ / N + η := by
   have : Countable Θ := Finite.to_countable
-  set M : ∀ θ, DynamicModel (n θ) 0 := fun θ ↦ DynamicModel.linear (Sum.elim (a θ) Fin.elim0) with hM
+  set M : ∀ θ, DynamicModel (n θ) 0 :=
+      fun θ ↦ DynamicModel.linear (Sum.elim (a θ) Fin.elim0) with hM
   have hv : ∀ θ, (M θ).VolumePreserving := fun θ ↦ DynamicModel.volumePreserving_linear _
   have hshift : ∀ x : ℤ → ℝ, (fun s : ℕ ↦ sampleShift^[s] x 0) = fun s : ℕ ↦ x s := fun x ↦ by
     funext s

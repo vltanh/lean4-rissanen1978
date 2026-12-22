@@ -36,8 +36,8 @@ section
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
-/-- The entropy `H_ε(z)` of the random variable `z` truncated to `±ε/2`, that is, rounded to the nearest
-multiple `ε k` of `ε`, in natural units. -/
+/-- The entropy `H_ε(z)` of the random variable `z` truncated to `±ε/2`, that is, rounded to the
+nearest multiple `ε k` of `ε`, in natural units. -/
 noncomputable def entropyAt (P : Measure Ω) (ε : ℝ) (z : Ω → ℝ) : ℝ :=
   ∑' k : ℤ, negMulLog (P.real {ω | round (z ω / ε) = k})
 
@@ -45,8 +45,8 @@ noncomputable def entropyAt (P : Measure Ω) (ε : ℝ) (z : Ω → ℝ) : ℝ :
 noncomputable def jointEntropyAt (P : Measure Ω) (ε : ℝ) {N : ℕ} (e : Ω → Fin N → ℝ) : ℝ :=
   ∑' k : Fin N → ℤ, negMulLog (P.real {ω | ∀ i, round (e ω i / ε) = k i})
 
-/-- The measure of independence `R_ε(e₁, …, e_N)` of (3.5): Kullback's information (2.2) for the joint
-probabilities of the truncated variables and the products of their marginal probabilities. -/
+/-- The measure of independence `R_ε(e₁, …, e_N)` of (3.5): Kullback's information (2.2) for the
+joint probabilities of the truncated variables and the products of their marginal probabilities. -/
 noncomputable def dependenceAt (P : Measure Ω) (ε : ℝ) {N : ℕ} (e : Ω → Fin N → ℝ) : ℝ :=
   ∑' k : Fin N → ℤ, P.real {ω | ∀ i, round (e ω i / ε) = k i} *
     log (P.real {ω | ∀ i, round (e ω i / ε) = k i} / ∏ i, P.real {ω | round (e ω i / ε) = k i})
@@ -70,9 +70,9 @@ def lag (y : ℕ → ℝ) (t i : ℕ) : ℝ :=
 abbrev ParamIndex (n m : ℕ) : Type :=
   Option (Fin n ⊕ Fin m)
 
-/-- The noise `e` that the linear model (4.1) with coefficients `c = (a, b)` assigns to the data `x`:
-`e_t = x_t + a₁ x_{t-1} + ⋯ + aₙ x_{t-n} - b₁ e_{t-1} - ⋯ - b_m e_{t-m}`, with `x_t = e_t = 0` before
-the first observation. -/
+/-- The noise `e` that the linear model (4.1) with coefficients `c = (a, b)` assigns to the data
+`x`: `e_t = x_t + a₁ x_{t-1} + ⋯ + aₙ x_{t-n} - b₁ e_{t-1} - ⋯ - b_m e_{t-m}`, with `x_t = e_t = 0`
+before the first observation. -/
 noncomputable def residual {n m : ℕ} (c : Fin n ⊕ Fin m → ℝ) (x : ℕ → ℝ) (t : ℕ) : ℝ :=
   x t + ∑ i : Fin n, c (.inl i) * lag x t i -
     ∑ j : Fin m, c (.inr j) * (if _h : (j : ℕ) < t then residual c x (t - 1 - j) else 0)
@@ -80,7 +80,8 @@ termination_by t
 
 /-- The total description length `L(x, θ)` of (4.4), in nats, for `N` observations written with the
 model `θ = (n, m, ξ)`, the noise with precision `ε` and the parameters with precisions `δ`. -/
-noncomputable def totalLength {n m : ℕ} (N : ℕ) (x : ℕ → ℝ) (ε : ℝ) (δ ξ : ParamIndex n m → ℝ) : ℝ :=
+noncomputable def totalLength {n m : ℕ} (N : ℕ) (x : ℕ → ℝ) (ε : ℝ)
+    (δ ξ : ParamIndex n m → ℝ) : ℝ :=
   N / 2 * log (2 * π * (ξ none / ε ^ 2)) +
     1 / 2 * ∑ t ∈ Finset.range N, residual (fun i ↦ ξ (some i)) x t ^ 2 / ξ none +
     ∑ i, log (|ξ i| / δ i) + log ((n + 1) * (m + 1))

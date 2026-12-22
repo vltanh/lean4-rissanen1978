@@ -6,9 +6,9 @@ public import Rissanen1978.Section4.Criterion
 
 The paper minimizes the length (4.4) first over the variance, which gives (4.6), and then over the
 coefficients. This file proves that the result is a local minimizer of the length in all the
-parameters, computes an example with one autoregressive coefficient, and shows that neither (4.6) nor
-(4.10) has a least value when a parameter may tend to zero, so that the minimizing parameters `ξ̂` of
-the paper are local minimizers. -/
+parameters, computes an example with one autoregressive coefficient, and shows that neither (4.6)
+nor (4.10) has a least value when a parameter may tend to zero, so that the minimizing parameters
+`ξ̂` of the paper are local minimizers. -/
 
 @[expose] public section
 
@@ -78,8 +78,8 @@ theorem isLocalMin_totalLength_withBestVar_iff (N : ℕ) (x : ℕ → ℝ) {ε :
 
 /-! ### The length (4.6) has no least value -/
 
-/-- When there is a coefficient, the length (4.6) takes arbitrarily small values: it tends to `-∞` as
-the coefficients tend to `0`, through the terms `ln |ξᵢ| / δᵢ`. The minimizing parameters of the
+/-- When there is a coefficient, the length (4.6) takes arbitrarily small values: it tends to `-∞`
+as the coefficients tend to `0`, through the terms `ln |ξᵢ| / δᵢ`. The minimizing parameters of the
 paper are therefore local minimizers. -/
 theorem totalLength_withBestVar_not_bddBelow [Nonempty (Fin n ⊕ Fin m)] (N : ℕ) (x : ℕ → ℝ) {ε : ℝ}
     (hε : 0 < ε) {δ : ParamIndex n m → ℝ} (hδ : ∀ i, 0 < δ i)
@@ -187,8 +187,8 @@ noncomputable def exampleData : ℕ → ℝ
   | _ => 0
 
 /-- The hypotheses of the results of this section can be met: for the data `1, 3/2` and one
-autoregressive coefficient, `a = -13/10` with `r̂ = 26/100` is a local minimizer of the length (4.4),
-for all precisions. -/
+autoregressive coefficient, `a = -13/10` with `r̂ = 26/100` is a local minimizer of the length
+(4.4), for all precisions. -/
 theorem isLocalMin_totalLength_example {ε : ℝ} (hε : 0 < ε) {δ : ParamIndex 1 0 → ℝ}
     (hδ : ∀ i, 0 < δ i) :
     IsLocalMin (totalLength 2 exampleData ε δ) (withBestVar 2 exampleData fun _ ↦ -13 / 10) ∧
@@ -222,7 +222,8 @@ theorem isLocalMin_totalLength_example {ε : ℝ} (hε : 0 < ε) {δ : ParamInde
     ring
   have h1 : ∀ᶠ c : Fin 1 ⊕ Fin 0 → ℝ in 𝓝 fun _ ↦ -13 / 10,
       c (.inl 0) ∈ Set.Ioo (-14 / 10 : ℝ) (-12 / 10) :=
-    (continuous_apply (Sum.inl 0)).continuousAt.eventually (Ioo_mem_nhds (by norm_num) (by norm_num))
+    (continuous_apply (Sum.inl 0)).continuousAt.eventually
+    (Ioo_mem_nhds (by norm_num) (by norm_num))
   filter_upwards [h1] with c hc
   obtain ⟨hc1, hc2⟩ := hc
   rw [hL c (by linarith), hL (fun _ ↦ -13 / 10) (by norm_num)]
@@ -252,8 +253,8 @@ theorem example_ratio_lt_one :
   norm_num
 
 /-- The criterion (4.10), as a function of all the parameters, has no least value either: for the
-data `1, 0` and one autoregressive coefficient it takes arbitrarily small values at coefficients that
-tend to `0`. -/
+data `1, 0` and one autoregressive coefficient it takes arbitrarily small values at coefficients
+that tend to `0`. -/
 theorem criterionU_not_bddBelow (B : ℝ) :
     ∃ a : ℝ, 0 < a ∧ (0 < partial₂ (fun c ↦ log (varHat 2 (fun t ↦ if t = 0 then 1 else 0) c))
         (fun _ ↦ a : Fin 1 ⊕ Fin 0 → ℝ) (.inl 0) (.inl 0)) ∧
@@ -280,7 +281,8 @@ theorem criterionU_not_bddBelow (B : ℝ) :
   refine ⟨a, ha0, by rw [hp]; positivity, ?_⟩
   rw [criterionU, Fintype.sum_sum_type, Fin.sum_univ_one, Fin.sum_univ_zero, hp, hv]
   have h1 : log ((1 + a ^ 2) / 4) ≤ log (1 / 2) := log_le_log (by positivity) (by linarith)
-  have h2 : log (a ^ 2 * ((2 * (1 + a ^ 2) - (2 * a) ^ 2) / (1 + a ^ 2) ^ 2)) ≤ 2 * log a + log 2 := by
+  have h2 : log (a ^ 2 * ((2 * (1 + a ^ 2) - (2 * a) ^ 2) / (1 + a ^ 2) ^ 2)) ≤
+      2 * log a + log 2 := by
     rw [log_mul (by positivity) (by positivity), log_pow]
     push_cast
     gcongr

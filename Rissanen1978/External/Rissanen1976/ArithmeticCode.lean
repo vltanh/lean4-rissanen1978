@@ -16,9 +16,10 @@ The first is the Kraft-McMillan inequality, which Mathlib has. This file proves 
 `C(x) = ∑ₜ 2 ^ (-(l_{x₁} + ⋯ + l_{x_{t-1}})) Q_{xₜ}`, in which the term of the symbol `xₜ` is the
 number `Q_{xₜ}` shifted by the length of the string before it. By the inequality, the intervals
 `[C(x), C(x) + 2 ^ (-l(x)))` with `l(x) = l_{x₁} + ⋯ + l_{x_N}` of different strings are disjoint
-subintervals of `[0, 1)`, and the codeword of `x` is the first `⌈l(x)⌉ + 1` binary digits of a number
-of its interval. This argument is that of the Shannon-Fano-Elias code (T. M. Cover and J. A. Thomas,
-Elements of Information Theory, Section 5.9) applied to the intervals of the arithmetic code. -/
+subintervals of `[0, 1)`, and the codeword of `x` is the first `⌈l(x)⌉ + 1` binary digits of a
+number of its interval. This argument is that of the Shannon-Fano-Elias code (T. M. Cover and J. A.
+Thomas, Elements of Information Theory, Section 5.9) applied to the intervals of the arithmetic
+code. -/
 
 @[expose] public section
 
@@ -41,8 +42,8 @@ noncomputable def arithmeticValue (l : Fin n → ℝ) {N : ℕ} (x : Fin N → F
 noncomputable def arithmeticDigits (l : Fin n → ℝ) {N : ℕ} (x : Fin N → Fin n) : ℕ :=
   ⌈stringLength l x⌉₊ + 1
 
-/-- The arithmetic code of the string `x`: the first `⌈l(x)⌉ + 1` binary digits of the least multiple
-of `2 ^ (-⌈l(x)⌉ - 1)` that is at least `C(x)`. -/
+/-- The arithmetic code of the string `x`: the first `⌈l(x)⌉ + 1` binary digits of the least
+multiple of `2 ^ (-⌈l(x)⌉ - 1)` that is at least `C(x)`. -/
 noncomputable def arithmeticCode (l : Fin n → ℝ) {N : ℕ} (x : Fin N → Fin n) : List Bool :=
   binaryWord (arithmeticDigits l x) ⌈arithmeticValue l x * 2 ^ arithmeticDigits l x⌉₊
 

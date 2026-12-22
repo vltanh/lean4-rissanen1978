@@ -4,8 +4,8 @@ public import Mathlib
 
 /-! # Averages over a box
 
-For independent `Δᵢ`, each uniform on `[-δᵢ/2, δᵢ/2]`, the mean of `Δᵢ Δⱼ` is `δᵢ² / 12` if `i = j` and
-`0` otherwise. -/
+For independent `Δᵢ`, each uniform on `[-δᵢ/2, δᵢ/2]`, the mean of `Δᵢ Δⱼ` is `δᵢ² / 12` if `i = j`
+and `0` otherwise. -/
 
 @[expose] public section
 

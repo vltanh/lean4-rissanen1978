@@ -5,9 +5,9 @@ public import Rissanen1978.Basic.Analysis.SecondOrderTaylor
 
 /-! # Derivatives of the length (4.4)
 
-Where the variance `ξ₀` is positive and the coefficients `ξᵢ` do not vanish, the length (4.4) is, up to
-a constant, `(N + 2) / 2 * ln ξ₀ + S(ξ₁, …) / (2 ξ₀) + ∑ᵢ ln |ξᵢ|`, with `S` the sum of the squares
-`e_t²`. This module computes its first and second derivatives, and those of `ln S`. -/
+Where the variance `ξ₀` is positive and the coefficients `ξᵢ` do not vanish, the length (4.4) is, up
+to a constant, `(N + 2) / 2 * ln ξ₀ + S(ξ₁, …) / (2 ξ₀) + ∑ᵢ ln |ξᵢ|`, with `S` the sum of the
+squares `e_t²`. This module computes its first and second derivatives, and those of `ln S`. -/
 
 @[expose] public section
 
@@ -67,7 +67,8 @@ theorem fderiv_lengthForm (hS : ContDiff ℝ 1 S) (h0 : ξ none ≠ 0) (hi : ∀
     exact this.comp_hasDerivAt (0 : ℝ) (hasDerivAt_lineSome ξ v)
   have h2 := ((((hasDerivAt_line none ξ v).log (by simpa using h0)).const_mul (M / 2)).add
     (hS'.div ((hasDerivAt_line none ξ v).const_mul 2) (by simpa using h0))).add
-    (HasDerivAt.fun_sum fun i (_ : i ∈ univ) ↦ (hasDerivAt_line (some i) ξ v).log (by simpa using hi i))
+    (HasDerivAt.fun_sum fun i (_ : i ∈ univ) ↦ (hasDerivAt_line (some i) ξ v).log
+      (by simpa using hi i))
   have h3 := h1.unique (h2.add_const K)
   rw [h3, lengthGrad]
   simp
@@ -119,7 +120,8 @@ theorem iteratedFDeriv_two_lengthForm (hS : ContDiff ℝ 2 S) (h0 : ξ none ≠ 
     ((hDS.div (hn.const_mul 2) (by simpa using h0)).sub ((hSu.mul_const (v none)).div
       ((hn.pow 2).const_mul 2) (by simpa using h0)))).add
     (HasDerivAt.fun_sum fun i (_ : i ∈ univ) ↦
-      (hasDerivAt_const (0 : ℝ) (v (some i))).div (hasDerivAt_line (some i) ξ u) (by simpa using hi i))
+      (hasDerivAt_const (0 : ℝ) (v (some i))).div (hasDerivAt_line (some i) ξ u)
+      (by simpa using hi i))
   refine key.congr_deriv ?_
   simp only [Pi.pow_apply, zero_smul, add_zero, zero_mul, zero_sub, ← hc]
   have hs : ∑ i, -(v (some i) * u (some i)) / ξ (some i) ^ 2 =

@@ -6,10 +6,10 @@ public import Rissanen1978.Section3.Truncation
 /-! # The ratio (3.6)
 
 The function `f_α` of the model (3.2) is one-to-one, so that the data `x₁, …, x_N` and the noise
-`e₁, …, e_N` determine each other. The entropy of the truncated noise can therefore be matched by that
-of the data truncated to a suitable precision `±μ/2`: the ratio (3.6) of the two entropies goes to one
-as `ε → 0` when `μ` is determined so that the ratio is as near to one as possible. For variables with
-densities, `μ = ε` will do. -/
+`e₁, …, e_N` determine each other. The entropy of the truncated noise can therefore be matched by
+that of the data truncated to a suitable precision `±μ/2`: the ratio (3.6) of the two entropies goes
+to one as `ε → 0` when `μ` is determined so that the ratio is as near to one as possible. For
+variables with densities, `μ = ε` will do. -/
 
 @[expose] public section
 
@@ -17,10 +17,10 @@ open MeasureTheory Real Filter Topology InformationTheory
 
 namespace Rissanen1978
 
-/-- The choice of the precision. Let `a` and `b` be functions of the precision, each of which is, for
-small `ε`, at least about every value of both, and let `b` increase by at most `C` when the precision is
-divided by `3`. Unless `b` is never positive, every `a ε` with small `ε` is matched by some `b μ` up to a
-factor near one. -/
+/-- The choice of the precision. Let `a` and `b` be functions of the precision, each of which is,
+for small `ε`, at least about every value of both, and let `b` increase by at most `C` when the
+precision is divided by `3`. Unless `b` is never positive, every `a ε` with small `ε` is matched by
+some `b μ` up to a factor near one. -/
 theorem eventually_exists_ratio {a b : ℝ → ℝ} {C : ℝ}
     (hab : ∀ δ > 0, ∀ η > 0, ∀ᶠ ε in 𝓝[>] 0, b δ - η ≤ a ε)
     (hba : ∀ δ > 0, ∀ η > 0, ∀ᶠ ε in 𝓝[>] 0, a δ - η ≤ b ε)
@@ -38,7 +38,8 @@ theorem eventually_exists_ratio {a b : ℝ → ℝ} {C : ℝ}
       linarith [hle ν h2]
     set σ := min (B / 2) (τ * B / 4) with hσ
     have hσ0 : 0 < σ := lt_min (by positivity) (by positivity)
-    obtain ⟨_, ⟨δ, hδ, rfl⟩, hδB⟩ := exists_lt_of_lt_csSup (⟨_, δ₀, hδ₀, rfl⟩ : (b '' Set.Ioi 0).Nonempty)
+    obtain ⟨_, ⟨δ, hδ, rfl⟩, hδB⟩ :=
+        exists_lt_of_lt_csSup (⟨_, δ₀, hδ₀, rfl⟩ : (b '' Set.Ioi 0).Nonempty)
       (show B - σ / 2 < B by linarith)
     filter_upwards [hab δ hδ (σ / 2) (by positivity), hbb δ hδ (σ / 2) (by positivity),
       self_mem_nhdsWithin] with ε h1 h2 hε
@@ -138,12 +139,13 @@ theorem exists_truncatedEntropy_pos {x : Ω → ι → ℝ} (hx : Measurable x)
     exact (prob_compl_eq_zero_iff (hx hU)).2
       ((ENNReal.toReal_eq_one_iff _).1 h6)
 
-/-- **Equation (3.6)** (`eq:3.6`). Let the noise `(e₁, …, e_N)` be a one-to-one function `φ` of the data
-`(x₁, …, x_N)`, all the truncated vectors having finite entropies, and let the data not be constant.
-When `μ` is determined for each `ε` so that the ratio `ρ_ε = H_ε(e₁, …, e_N) / H_μ(x₁, …, x_N)` of the
-entropies of the truncated variables is as near to one as possible, the ratio goes to one as `ε` goes to
-zero: every deviation from one is undercut by some `μ` for all small `ε`, and so by the best choices of
-`μ`, exact or up to an error `r ε` that goes to zero. -/
+/-- **Equation (3.6)** (`eq:3.6`). Let the noise `(e₁, …, e_N)` be a one-to-one function `φ` of the
+data `(x₁, …, x_N)`, all the truncated vectors having finite entropies, and let the data not be
+constant. When `μ` is determined for each `ε` so that the ratio
+`ρ_ε = H_ε(e₁, …, e_N) / H_μ(x₁, …, x_N)` of the entropies of the truncated variables is as near to
+one as possible, the ratio goes to one as `ε` goes to zero: every deviation from one is undercut by
+some `μ` for all small `ε`, and so by the best choices of `μ`, exact or up to an error `r ε` that
+goes to zero. -/
 theorem equation3_6 {x : Ω → ι → ℝ} (hx : Measurable x) {φ : (ι → ℝ) → ι → ℝ} (hφ : Measurable φ)
     (hinj : Function.Injective φ)
     (hxf : ∀ ε > 0, FiniteLawEntropy (P.map fun ω ↦ truncate ε (x ω)))
@@ -205,8 +207,8 @@ theorem equation3_6 {x : Ω → ι → ℝ} (hx : Measurable x) {φ : (ι → �
   rw [Real.dist_eq]
   linarith [h3 ν hν]
 
-/-- **Equation (3.6)** (`eq:3.6`) for the models (3.2): the correspondence between the first `N` data and
-the first `N` values of the noise is one-to-one, because `f_α` is invertible in `e_t`
+/-- **Equation (3.6)** (`eq:3.6`) for the models (3.2): the correspondence between the first `N`
+data and the first `N` values of the noise is one-to-one, because `f_α` is invertible in `e_t`
 (`equation3_2`). -/
 theorem equation3_6_model {n m : ℕ} (M : DynamicModel n m) {N : ℕ}
     (hM : Measurable (M.noiseEquiv N)) {x : Ω → ℕ → ℝ} (hx : Measurable x)

@@ -8,12 +8,12 @@ The size inequality behind the paper's second interpretation of (2.1). A set `A`
 coded by assigning to its members different binary numbers; the codeword of a string is its number,
 written in binary, of `Nat.size` digits (`0` counts as having no digit, which only makes the lower
 bounds stronger). Then some codeword has at least `log₂ S` bits, at least half of the codewords have
-at least `log₂ S - 1` bits, all but a quarter at least `log₂ S - 2` bits, and so on, and the mean is at
-least `log₂ S - 2`.
+at least `log₂ S - 1` bits, all but a quarter at least `log₂ S - 2` bits, and so on, and the mean is
+at least `log₂ S - 2`.
 
-If the codewords are arbitrary words of binary digits, in which leading zeros count, one bit less can
-be enough: the three words `∅`, `0`, `1` have at most one bit and `log₂ 3 > 1`. The bounds hold with
-one bit less (`oneToOne_words`). -/
+If the codewords are arbitrary words of binary digits, in which leading zeros count, one bit less
+can be enough: the three words `∅`, `0`, `1` have at most one bit and `log₂ 3 > 1`. The bounds hold
+with one bit less (`oneToOne_words`). -/
 
 @[expose] public section
 
@@ -50,9 +50,9 @@ theorem two_rpow_logb_card_sub {A : Finset α} (hA : A.Nonempty) (j : ℕ) :
   rw [rpow_sub two_pos, rpow_logb two_pos (by norm_num) this, rpow_natCast]
 
 /-- **Lengths of a one-to-one code** (`rem:one-to-one`). Let the `S` members of `A` be assigned
-different binary numbers. Then at least one of them has `log₂ S` bits or more; for each `j`, at least
-the fraction `1 - 2 ^ (-j)` of them (half of them for `j = 1`) have `log₂ S - j` bits or more; and
-the average number of bits is at least `log₂ S - 2`. -/
+different binary numbers. Then at least one of them has `log₂ S` bits or more; for each `j`, at
+least the fraction `1 - 2 ^ (-j)` of them (half of them for `j = 1`) have `log₂ S - j` bits or more;
+and the average number of bits is at least `log₂ S - 2`. -/
 theorem oneToOne_numbers {A : Finset α} (hA : A.Nonempty) {c : α → ℕ} (hc : Set.InjOn c A) :
     (∃ x ∈ A, logb 2 #A ≤ Nat.size (c x)) ∧
       (∀ j : ℕ, (1 - 1 / 2 ^ j) * (#A : ℝ) ≤ #{x ∈ A | logb 2 #A - j ≤ Nat.size (c x)}) ∧
@@ -106,7 +106,8 @@ theorem oneToOne_numbers {A : Finset α} (hA : A.Nonempty) {c : α → ℕ} (hc 
         _ = _ := by rw [card_filter]; push_cast; rfl
     have h2 := sum_le_sum h1
     rw [sum_comm, sum_sub_distrib, sum_const, nsmul_eq_mul] at h2
-    have h3 : ∀ j ∈ range J, ∑ x ∈ A, (if (Nat.size (c x) : ℝ) < logb 2 #A - j then (1 : ℝ) else 0) ≤
+    have h3 : ∀ j ∈ range J, ∑ x ∈ A,
+        (if (Nat.size (c x) : ℝ) < logb 2 #A - j then (1 : ℝ) else 0) ≤
         #A * (1 / 2) ^ j := fun j _ ↦ by
       have h4 := card_size_lt_le A hc (logb 2 #A - j)
       rw [two_rpow_logb_card_sub hA] at h4
@@ -179,9 +180,9 @@ theorem oneToOne_words {A : Finset α} (hA : A.Nonempty) {c : α → List Bool} 
   · rw [sum_add_distrib, sum_const, nsmul_eq_mul, mul_one, add_div, div_self hS.ne'] at h3
     linarith
 
-/-- With words of binary digits, the first bound of `oneToOne_numbers` can fail: the three words of at
-most one bit all have fewer than `log₂ 3` bits, and the six nonempty words of at most two bits all have
-fewer than `log₂ 6` bits. -/
+/-- With words of binary digits, the first bound of `oneToOne_numbers` can fail: the three words of
+at most one bit all have fewer than `log₂ 3` bits, and the six nonempty words of at most two bits
+all have fewer than `log₂ 6` bits. -/
 theorem oneToOne_words_example :
     (∀ w ∈ ({[], [false], [true]} : Finset (List Bool)), (w.length : ℝ) < logb 2 3) ∧
       ∀ w ∈ ({[false], [true], [false, false], [false, true], [true, false], [true, true]} :
@@ -230,9 +231,9 @@ theorem logb_le_size (S : ℕ) (hS : 0 < S) : logb 2 S ≤ Nat.size S := by
   rw [logb_le_iff_le_rpow one_lt_two (by exact_mod_cast hS), rpow_natCast]
   exact_mod_cast (Nat.lt_size_self S).le
 
-/-- **The first `S` binary numbers** (`rem:first-S`). If the `S` members of `A` are assigned the first
-`S` binary numbers, no codeword has more than `log₂ S + 1` bits. With `oneToOne_numbers`, the average
-is between `log₂ S - 2` and `log₂ S + 1`. -/
+/-- **The first `S` binary numbers** (`rem:first-S`). If the `S` members of `A` are assigned the
+first `S` binary numbers, no codeword has more than `log₂ S + 1` bits. With `oneToOne_numbers`, the
+average is between `log₂ S - 2` and `log₂ S + 1`. -/
 theorem firstNumbers_mean_le {A : Finset α} (hA : A.Nonempty) {c : α → ℕ} (hc : ∀ x ∈ A, c x < #A) :
     (∑ x ∈ A, (Nat.size (c x) : ℝ)) / #A ≤ logb 2 #A + 1 := by
   have hS : (0 : ℝ) < #A := by exact_mod_cast hA.card_pos
@@ -261,8 +262,8 @@ theorem sum_size_add_le (B : Finset ℕ) (s : ℕ) (hB : ∀ b ∈ B, s ≤ b) :
     rw [sum_range_succ, ← sum_erase_add B _ hMB]
     exact Nat.add_le_add h1 (Nat.size_le_size h2)
 
-/-- Any `S` distinct binary numbers other than `0` have a larger mean length than the first `S` binary
-numbers, `0` included. -/
+/-- Any `S` distinct binary numbers other than `0` have a larger mean length than the first `S`
+binary numbers, `0` included. -/
 theorem sum_size_range_lt {A : Finset α} (hA : A.Nonempty) {c : α → ℕ} (hc : Set.InjOn c A)
     (h0 : ∀ x ∈ A, c x ≠ 0) :
     ∑ j ∈ range #A, Nat.size j < ∑ x ∈ A, Nat.size (c x) := by

@@ -44,11 +44,12 @@ theorem isProbDensity_histogram (hz : Measurable z) {ε : ℝ} (hε : 0 < ε) :
   rw [mul_one_div_cancel hε.ne'] at h6
   simpa using h6
 
-/-- **The first term of the length for models with more parameters** (`rem:overfit`). Let the noise have
-the density `p`, with the entropy `h(p)`, and let the model be a histogram, whose parameters are the
-probabilities of the cells of length `ε`; for bounded noise they are finite in number. The mean
-`-∫ p log q_ε` of the first term of (3.3) is, up to the constant `-log` of the precision, at least the
-entropy `h(p)` by (2.1), and it tends to `h(p)` as the number of parameters increases, `ε → 0`. -/
+/-- **The first term of the length for models with more parameters** (`rem:overfit`). Let the noise
+have the density `p`, with the entropy `h(p)`, and let the model be a histogram, whose parameters
+are the probabilities of the cells of length `ε`; for bounded noise they are finite in number. The
+mean `-∫ p log q_ε` of the first term of (3.3) is, up to the constant `-log` of the precision, at
+least the entropy `h(p)` by (2.1), and it tends to `h(p)` as the number of parameters increases,
+`ε → 0`. -/
 theorem histogram_limit (hz : Measurable z) (hp : IsDensityOf p z P volume)
     (hpi : Integrable fun x ↦ negMulLog (p x))
     (hfin : FiniteLawEntropy (P.map fun ω ↦ round (z ω))) :
@@ -73,7 +74,8 @@ theorem histogram_limit (hz : Measurable z) (hp : IsDensityOf p z P volume)
       refine integral_congr_ae ?_
       have h4 : ∀ᵐ k ∂μ, μ.real {k} ≠ 0 := by
         rw [ae_iff_of_countable]
-        exact fun k hk ↦ by rwa [measureReal_def, ENNReal.toReal_ne_zero, and_iff_left (measure_ne_top _ _)]
+        exact fun k hk ↦ by rwa [measureReal_def, ENNReal.toReal_ne_zero,
+          and_iff_left (measure_ne_top _ _)]
       filter_upwards [h4] with k hk
       rw [log_div hk hε.ne']
     rw [← hp.integral_comp hz hq.aemeasurable, h2, h3, integral_sub hi (integrable_const _),

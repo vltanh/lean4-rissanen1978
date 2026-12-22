@@ -5,8 +5,8 @@ public import InformationTheory.Differential.Basic
 
 /-! # The entropy of truncated variables
 
-Let a random vector of `ℝ^N` have the density `f`, of finite entropy `h(f) = -∫ f log f`, and let its
-components be rounded to the nearest multiples of `ε`. If the entropy of the vector rounded to
+Let a random vector of `ℝ^N` have the density `f`, of finite entropy `h(f) = -∫ f log f`, and let
+its components be rounded to the nearest multiples of `ε`. If the entropy of the vector rounded to
 integers is finite, then the entropy `H_ε` of the rounded vector is finite for every `ε > 0`,
 `H_ε + N log ε ≥ h(f)`, and `H_ε + N log ε → h(f)` as `ε → 0`.
 
@@ -19,13 +19,14 @@ Lipschitz (`latticeMixture`).
 
 ## Main definitions
 
-* `InformationTheory.truncate ε x`: the integers `round (xᵢ / ε)`, so that the numbers `xᵢ` are written
-  as multiples of `ε` with errors at most `ε / 2`.
+* `InformationTheory.truncate ε x`: the integers `round (xᵢ / ε)`, so that the numbers `xᵢ` are
+  written as multiples of `ε` with errors at most `ε / 2`.
 * `InformationTheory.densityLaw f`: the law with density `f`.
 
 ## Main results
 
-* `InformationTheory.finiteLawEntropy_truncate`, `InformationTheory.diffEntropy_le_lawEntropy_truncate`
+* `InformationTheory.finiteLawEntropy_truncate`,
+  `InformationTheory.diffEntropy_le_lawEntropy_truncate`
 * `InformationTheory.tendsto_lawEntropy_truncate`
 -/
 
@@ -163,7 +164,8 @@ theorem isProbabilityMeasure_map_truncate (ε : ℝ) :
   (Measure.isProbabilityMeasure_map_iff (measurable_truncate ε).aemeasurable).2 this
 
 omit hf in
-theorem cellProb_nonneg (f : (ι → ℝ) → ℝ) (ε : ℝ) (k : ι → ℤ) : 0 ≤ cellProb f ε k := measureReal_nonneg
+theorem cellProb_nonneg (f : (ι → ℝ) → ℝ) (ε : ℝ) (k : ι → ℤ) : 0 ≤ cellProb f ε k :=
+    measureReal_nonneg
 
 theorem cellProb_le_one (ε : ℝ) (k : ι → ℤ) : cellProb f ε k ≤ 1 :=
   have := isProbabilityMeasure_map_truncate hf ε
@@ -205,7 +207,8 @@ theorem hasSum_comp_truncate_densityLaw {F : (ι → ℤ) → ℝ}
   have := isProbabilityMeasure_map_truncate hf ε
   have hm := (measurable_of_countable F).aestronglyMeasurable (μ := (densityLaw f).map (truncate ε))
   have h1 := hasSum_integral_measureReal (μ := (densityLaw f).map (truncate ε))
-    (fun k ↦ measure_ne_top _ _) ((integrable_map_measure hm (measurable_truncate ε).aemeasurable).2 hF)
+    (fun k ↦ measure_ne_top _ _)
+    ((integrable_map_measure hm (measurable_truncate ε).aemeasurable).2 hF)
   rwa [integral_map (measurable_truncate ε).aemeasurable hm] at h1
 
 include hε
@@ -252,8 +255,8 @@ theorem average_cell (k : ι → ℤ) :
 
 end
 
-/-- **Lebesgue's differentiation theorem on the cells**: the mean of `f` over the cell of `x` tends to
-`f(x)` as `ε → 0`, for almost all `x`. -/
+/-- **Lebesgue's differentiation theorem on the cells**: the mean of `f` over the cell of `x` tends
+to `f(x)` as `ε → 0`, for almost all `x`. -/
 theorem ae_tendsto_cellMean {f : (ι → ℝ) → ℝ} (hf : IsProbDensity f) :
     ∀ᵐ x, Tendsto (fun ε ↦ cellProb f ε (truncate ε x) / ε ^ Fintype.card ι) (𝓝[>] 0)
       (𝓝 (f x)) := by
@@ -338,8 +341,8 @@ theorem negMulLog_cell {v P : ℝ} (hv : 0 < v) (hP : 0 ≤ P) :
     ring
 
 /-- The entropy of the truncated vector is finite, and the sum of the nonnegative terms
-`a log (a / b) - a + b` over the cells, with `a` the mean of `f` over the cell and `b` the exponential
-of `l` at its center, in terms of it. -/
+`a log (a / b) - a + b` over the cells, with `a` the mean of `f` over the cell and `b` the
+exponential of `l` at its center, in terms of it. -/
 theorem hasSum_cells {l : (ι → ℝ) → ℝ}
     (hl : ∀ x y, |l x - l y| ≤ ∑ i, |x i - y i|)
     (hg : Integrable fun x ↦ exp (l x)) (hlf : Integrable l (densityLaw f)) {ε : ℝ} (hε : 0 < ε) :
@@ -386,7 +389,8 @@ theorem hasSum_cells {l : (ι → ℝ) → ℝ}
   have S2 : HasSum (fun k ↦ v * exp (l (r k))) (∫ x : ι → ℝ, exp (l (r (truncate ε x)))) :=
     hasSum_comp_truncate hε (F := fun k ↦ exp (l (r k))) I2
   -- the nonnegative terms
-  have hE : ∀ k, 0 ≤ -negMulLog (P k / v) - P k / v * l (r k) - P k / v + exp (l (r k)) := fun k ↦ by
+  have hE : ∀ k, 0 ≤ -negMulLog (P k / v) - P k / v * l (r k) - P k / v + exp (l (r k)) :=
+      fun k ↦ by
     have := negMulLog_add_mul_log_le (a := P k / v) (b := exp (l (r k)))
       (div_nonneg (hP0 k) hv.le) (exp_pos _).le fun h ↦ absurd h (exp_ne_zero _)
     rw [log_exp] at this
@@ -468,7 +472,8 @@ theorem diffEntropy_le_lawEntropy_truncate (hh : Integrable fun x ↦ negMulLog 
     rw [← hvdef]
     field_simp
   have I3 : Integrable fun x : ι → ℝ ↦ P (truncate ε x) / v - f x := I2.sub hf.2.1
-  have key : diffEntropy f ≤ ∫ x, (P (truncate ε x) / v - f x - f x * log (P (truncate ε x) / v)) := by
+  have key : diffEntropy f ≤
+      ∫ x, (P (truncate ε x) / v - f x - f x * log (P (truncate ε x) / v)) := by
     refine integral_mono_ae hh (I3.sub I1') ?_
     filter_upwards [(ae_densityLaw_iff hf).1 (ae_cellProb_ne_zero hf ε)] with x hx
     have h2 := negMulLog_add_mul_log_le (a := f x) (b := P (truncate ε x) / v) (hf.1 x)
@@ -479,9 +484,9 @@ theorem diffEntropy_le_lawEntropy_truncate (hh : Integrable fun x ↦ negMulLog 
   rw [integral_sub I3 I1', integral_sub I2 hf.2.1, E1, E2, hf.2.2] at key
   linarith
 
-/-- **Rényi's theorem on the entropy of truncated variables**: `H_ε + N log ε → h(f)` as `ε → 0`, for a
-random vector of `ℝ^N` whose density has the finite entropy `h(f)`, when the entropy of its integer
-parts is finite. -/
+/-- **Rényi's theorem on the entropy of truncated variables**: `H_ε + N log ε → h(f)` as `ε → 0`,
+for a random vector of `ℝ^N` whose density has the finite entropy `h(f)`, when the entropy of its
+integer parts is finite. -/
 theorem tendsto_lawEntropy_truncate (hh : Integrable fun x ↦ negMulLog (f x)) :
     Tendsto (fun ε ↦ lawEntropy ((densityLaw f).map (truncate ε)) + Fintype.card ι * log ε)
       (𝓝[>] 0) (𝓝 (diffEntropy f)) := by
@@ -606,7 +611,8 @@ theorem tendsto_lawEntropy_truncate (hh : Integrable fun x ↦ negMulLog (f x)) 
     filter_upwards [self_mem_nhdsWithin] with ε hε
     exact ha.trans_le (diffEntropy_le_lawEntropy_truncate hf h1 hh hε)
   · intro a ha
-    have h5 : (∫ x, E x) + diffEntropy f < (∫ x, E x) + diffEntropy f + (a - diffEntropy f) / 2 := by
+    have h5 : (∫ x, E x) + diffEntropy f <
+        (∫ x, E x) + diffEntropy f + (a - diffEntropy f) / 2 := by
       linarith
     filter_upwards [hgt ((∫ x, E x) - (a - diffEntropy f) / 2) (by linarith),
       hTlim.eventually (gt_mem_nhds h5), self_mem_nhdsWithin] with ε h3 h4 hε

@@ -20,10 +20,10 @@ namespace Rissanen1978
 variable {ι : Type*} [Fintype ι] {K : Type*} [Countable K] [MeasurableSpace K]
   [MeasurableSingletonClass K]
 
-/-- The number `R(e₁, …, e_N) = ∑ P(e₁, …, e_N) log (P(e₁, …, e_N) / ∏ᵢ P(eᵢ))` of (3.5) for the joint
-law `P` of `e₁, …, e_N`: Kullback's information (2.2) for `P` and the product of its marginals. The
-values are in a countable set `K`: the integers for a truncated scalar process, vectors of integers
-for a truncated vector process. -/
+/-- The number `R(e₁, …, e_N) = ∑ P(e₁, …, e_N) log (P(e₁, …, e_N) / ∏ᵢ P(eᵢ))` of (3.5) for the
+joint law `P` of `e₁, …, e_N`: Kullback's information (2.2) for `P` and the product of its
+marginals. The values are in a countable set `K`: the integers for a truncated scalar process,
+vectors of integers for a truncated vector process. -/
 noncomputable def dependence (P : Measure (ι → K)) : ℝ :=
   ∑' k, P.real {k} * log (P.real {k} / ∏ i, (P.map fun l ↦ l i).real {k i})
 
@@ -87,9 +87,9 @@ theorem finiteLawEntropy_of_marginal (h : ∀ i, FiniteLawEntropy (P.map fun l �
       exact (prod_marginal_pos P (measureReal_nonneg.lt_of_ne' h3)).ne' h2
   linarith
 
-/-- **Equation (3.5)** (`eq:3.5`). For `e₁, …, e_N` with countably many values and finite entropies, Kullback's
-information of their joint distribution relative to the product of their marginal distributions is
-`R(e₁, …, e_N) = ∑ᵢ H(eᵢ) - H(e₁, …, e_N)`, all the sums being convergent. -/
+/-- **Equation (3.5)** (`eq:3.5`). For `e₁, …, e_N` with countably many values and finite entropies,
+Kullback's information of their joint distribution relative to the product of their marginal
+distributions is `R(e₁, …, e_N) = ∑ᵢ H(eᵢ) - H(e₁, …, e_N)`, all the sums being convergent. -/
 theorem equation3_5 (h : ∀ i, FiniteLawEntropy (P.map fun l ↦ l i)) :
     FiniteLawEntropy P ∧
       HasSum (fun k ↦ P.real {k} * log (P.real {k} / ∏ i, (P.map fun l ↦ l i).real {k i}))
@@ -147,10 +147,10 @@ theorem dependence_nonneg_and_eq_zero_iff (h : ∀ i, FiniteLawEntropy (P.map fu
   rw [h5]
   exact ⟨by exact_mod_cast h2, by rw [← h3]; norm_cast⟩
 
-/-- The first and the last member of (3.5) in terms of densities, as in the print: `p(e₁, …, e_N)` is
-the density for which `ε^N p(e₁, …, e_N)` is the probability of the truncated values, and `p(eᵢ)` the
-one for which `ε p(eᵢ)` is the marginal probability. For values `eᵢ` with `q` components, `ε` is replaced
-by `ε^q`. The line of the print before the last member has the sum
+/-- The first and the last member of (3.5) in terms of densities, as in the print: `p(e₁, …, e_N)`
+is the density for which `ε^N p(e₁, …, e_N)` is the probability of the truncated values, and `p(eᵢ)`
+the one for which `ε p(eᵢ)` is the marginal probability. For values `eᵢ` with `q` components, `ε` is
+replaced by `ε^q`. The line of the print before the last member has the sum
 `∑ ε^N p(e₁, …, e_N) log ε^N p(e₁, …, e_N)` with the sign `-` instead of `+`. -/
 theorem equation3_5_density (h : ∀ i, FiniteLawEntropy (P.map fun l ↦ l i)) {ε : ℝ} (hε : 0 < ε)
     (q : ℕ) {p : (ι → K) → ℝ} {p₁ : ι → K → ℝ}

@@ -43,9 +43,9 @@ theorem stringLength_eq_sum_symbolCount (l : Fin n → ℝ) {N : ℕ} (x : Fin N
 
 /-! ### The length per symbol -/
 
-/-- If the frequencies `kᵢ / N` of the symbols in the first `N` terms of `x` tend to `pᵢ`, the length
-per symbol of the code of `x₁ … x_N` tends to `∑ᵢ pᵢ lᵢ`, for all lengths `lᵢ` that satisfy Kraft's
-inequality. -/
+/-- If the frequencies `kᵢ / N` of the symbols in the first `N` terms of `x` tend to `pᵢ`, the
+length per symbol of the code of `x₁ … x_N` tends to `∑ᵢ pᵢ lᵢ`, for all lengths `lᵢ` that satisfy
+Kraft's inequality. -/
 theorem perSymbolLength_tendsto {l : Fin n → ℝ} (hl : ∑ i, (2 : ℝ) ^ (-l i) ≤ 1) {x : ℕ → Fin n}
     {p : Fin n → ℝ}
     (hx : ∀ i, Tendsto (fun N ↦ (symbolCount (firstSymbols x N) i : ℝ) / N) atTop (𝓝 (p i))) :
@@ -162,9 +162,9 @@ theorem kraft_eq_of_best {p l : Fin n → ℝ} (hp1 : ∑ i, p i = 1) (hl : ∑ 
   by_contra h
   exact absurd (logb_neg one_lt_two hK0 (not_le.1 h)) (not_lt.2 h3)
 
-/-- **Lengths of a decodable code** (`rem:kraft`). If the symbol `i` is allotted the codeword `c i` of
-`lᵢ` bits and strings can be decoded, then `∑ᵢ 2 ^ (-lᵢ) ≤ 1`, and by (2.1) the mean length per symbol
-is at least the entropy, with equality only if `2 ^ (-lᵢ) = pᵢ`. -/
+/-- **Lengths of a decodable code** (`rem:kraft`). If the symbol `i` is allotted the codeword `c i`
+of `lᵢ` bits and strings can be decoded, then `∑ᵢ 2 ^ (-lᵢ) ≤ 1`, and by (2.1) the mean length per
+symbol is at least the entropy, with equality only if `2 ^ (-lᵢ) = pᵢ`. -/
 theorem entropyBits_le_of_decodable {p : Fin n → ℝ} (hp : ∀ i, 0 ≤ p i) (hp1 : ∑ i, p i = 1)
     (c : Fin n → List Bool) (hc : Function.Injective c)
     (hdec : InformationTheory.IsUniquelyDecodable (Set.range c)) :
@@ -178,7 +178,8 @@ theorem entropyBits_le_of_decodable {p : Fin n → ℝ} (hp : ∀ i, 0 ≤ p i) 
 
 theorem symbolCount_firstSymbols (x : ℕ → Fin n) (N : ℕ) (i : Fin n) :
     (symbolCount (firstSymbols x N) i : ℝ) = ∑ t ∈ range N, if x t = i then (1 : ℝ) else 0 := by
-  rw [symbolCount, card_filter, ← Fin.sum_univ_eq_sum_range (fun t ↦ if x t = i then (1 : ℝ) else 0)]
+  rw [symbolCount, card_filter,
+    ← Fin.sum_univ_eq_sum_range (fun t ↦ if x t = i then (1 : ℝ) else 0)]
   push_cast
   rfl
 

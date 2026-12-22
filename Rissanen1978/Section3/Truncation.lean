@@ -6,10 +6,10 @@ public import Rissanen1978.Basic.InformationTheory.Truncation
 
 /-! # Truncated variables and the choice of the model
 
-For the variables `e₁, …, e_N` truncated to `±ε/2`, `R_ε(e₁, …, e_N) = ∑ᵢ H_ε(eᵢ) - H_ε(e₁, …, e_N)`.
-For the models that preserve volumes, the entropies of the truncated noise of two models
-agree up to a term that tends to zero, so that `R_ε` and the sum `∑ᵢ H_ε(eᵢ)` are minimized by the
-same parameters up to such a term. -/
+For the variables `e₁, …, e_N` truncated to `±ε/2`,
+`R_ε(e₁, …, e_N) = ∑ᵢ H_ε(eᵢ) - H_ε(e₁, …, e_N)`. For the models that preserve volumes, the
+entropies of the truncated noise of two models agree up to a term that tends to zero, so that `R_ε`
+and the sum `∑ᵢ H_ε(eᵢ)` are minimized by the same parameters up to such a term. -/
 
 @[expose] public section
 
@@ -39,7 +39,8 @@ variable [IsProbabilityMeasure P]
 omit [Fintype ι] in
 theorem isProbabilityMeasure_map_truncate_comp {e : Ω → ι → ℝ} (he : Measurable e) (ε : ℝ) :
     IsProbabilityMeasure (P.map fun ω ↦ truncate ε (e ω)) :=
-  (Measure.isProbabilityMeasure_map_iff (measurable_truncate_comp he ε).aemeasurable).2 inferInstance
+  (Measure.isProbabilityMeasure_map_iff
+    (measurable_truncate_comp he ε).aemeasurable).2 inferInstance
 
 /-- Equation (3.5) for the truncated variables: `R_ε(e₁, …, e_N) = ∑ᵢ H_ε(eᵢ) - H_ε(e₁, …, e_N)`. -/
 theorem truncatedDependence_eq {e : Ω → ι → ℝ} (he : Measurable e) {ε : ℝ}
@@ -160,22 +161,23 @@ theorem HasEntropy.comp {x : Ω → ι → ℝ} {f : (ι → ℝ) → ℝ} (hx :
     hφ.symm.integrable_comp_emb φ.symm.measurableEmbedding |>.2 hx.integrable⟩, h⟩,
     hφ.symm.integral_comp' fun x ↦ negMulLog (f x)⟩
 
-/-- **The minimization of `R_ε`** (`rem:min`). Let `θ` range over models that preserve volumes, `φ θ`
-being the correspondence between the data and the noise, and let `e^θ = φ θ (x)`. Then for small `ε`
-the function `θ ↦ R_ε(e^θ)` is, up to a constant and a term that tends to zero, the sum
-`θ ↦ ∑ᵢ H_ε(eᵢ^θ)`. For every model `θ'` and every `η > 0`, all `ε` below a bound that depends on them have
-the property that each model whose sum is at most that of `θ'`, such as one that minimizes the sum, has
-a measure `R_ε` that is at most that of `θ'`, up to `η`. Among finitely many models one bound serves for
-all `θ'`, and conversely, for all small `ε`, a model minimizing `R_ε` minimizes the sum up to `η`.
+/-- **The minimization of `R_ε`** (`rem:min`). Let `θ` range over models that preserve volumes,
+`φ θ` being the correspondence between the data and the noise, and let `e^θ = φ θ (x)`. Then for
+small `ε` the function `θ ↦ R_ε(e^θ)` is, up to a constant and a term that tends to zero, the sum
+`θ ↦ ∑ᵢ H_ε(eᵢ^θ)`. For every model `θ'` and every `η > 0`, all `ε` below a bound that depends on
+them have the property that each model whose sum is at most that of `θ'`, such as one that minimizes
+the sum, has a measure `R_ε` that is at most that of `θ'`, up to `η`. Among finitely many models one
+bound serves for all `θ'`, and conversely, for all small `ε`, a model minimizing `R_ε` minimizes the
+sum up to `η`.
 
 The print concludes this for all invertible models. For those it is false:
 `minimization_counterexample`.
 
-Departure from the paper: the print infers the claim from the ratio (3.6), which tends to one, and from
-`H_μ(x₁, …, x_N)`, which it takes not to depend on the model. But the `μ` of (3.6) is chosen for each
-model, and as these entropies tend to infinity, a ratio near one does not control the difference
-`H_ε(e₁, …, e_N) = ∑ᵢ H_ε(eᵢ) - R_ε(e₁, …, e_N)`. Here the difference of these entropies for two models
-tends to zero, by Rényi's theorem and because the models preserve volumes. -/
+Departure from the paper: the print infers the claim from the ratio (3.6), which tends to one, and
+from `H_μ(x₁, …, x_N)`, which it takes not to depend on the model. But the `μ` of (3.6) is chosen
+for each model, and as these entropies tend to infinity, a ratio near one does not control the
+difference `H_ε(e₁, …, e_N) = ∑ᵢ H_ε(eᵢ) - R_ε(e₁, …, e_N)`. Here the difference of these entropies
+for two models tends to zero, by Rényi's theorem and because the models preserve volumes. -/
 theorem minimization {Θ : Type*} {x : Ω → ι → ℝ} {f : (ι → ℝ) → ℝ} (hx : HasEntropy x f P)
     {φ : Θ → (ι → ℝ) ≃ᵐ (ι → ℝ)} (hφ : ∀ θ, MeasurePreserving (φ θ))
     (h : ∀ θ i, FiniteLawEntropy (P.map fun ω ↦ round (φ θ (x ω) i))) :
@@ -223,8 +225,8 @@ theorem minimization {Θ : Type*} {x : Ω → ι → ℝ} {f : (ι → ℝ) → 
     have h5 := abs_lt.1 (h3 θ θ')
     linarith
 
-/-- The minimization of `R_ε` over models (3.2) that preserve volumes, such as the linear ones (4.1),
-with the noise `e^θ` that the model `θ` assigns to the data `x₁, …, x_N`. -/
+/-- The minimization of `R_ε` over models (3.2) that preserve volumes, such as the linear ones
+(4.1), with the noise `e^θ` that the model `θ` assigns to the data `x₁, …, x_N`. -/
 theorem minimization_models {Θ : Type*} {N : ℕ} {x : Ω → ℕ → ℝ} {f : (Fin N → ℝ) → ℝ}
     (hx : HasEntropy (fun ω (t : Fin N) ↦ x ω t) f P) {n m : Θ → ℕ}
     {M : ∀ θ, DynamicModel (n θ) (m θ)} (hM : ∀ θ, (M θ).VolumePreserving)
@@ -244,8 +246,8 @@ theorem minimization_models {Θ : Type*} {N : ℕ} {x : Ω → ℕ → ℝ} {f :
   simpa only [h1] using h2
 
 /-- As `ε → 0`, the sum `∑ᵢ H_ε(eᵢ) + N log ε` tends to `∑ᵢ h(eᵢ)`, and `R_ε(e₁, …, e_N)` tends to
-`∑ᵢ h(eᵢ) - h(e₁, …, e_N)`, where `h` denotes the entropy of a density. For the noise of a model that
-preserves volumes, `h(e₁, …, e_N) = h(x₁, …, x_N)` (`HasEntropy.comp`). -/
+`∑ᵢ h(eᵢ) - h(e₁, …, e_N)`, where `h` denotes the entropy of a density. For the noise of a model
+that preserves volumes, `h(e₁, …, e_N) = h(x₁, …, x_N)` (`HasEntropy.comp`). -/
 theorem tendsto_truncatedDependence {e : Ω → ι → ℝ} {g : (ι → ℝ) → ℝ} (he : IsRegular e g P)
     {g₁ : ι → ℝ → ℝ} (hg : ∀ i, IsDensityOf (g₁ i) (fun ω ↦ e ω i) P volume)
     (hgi : ∀ i, Integrable fun x ↦ negMulLog (g₁ i x)) :

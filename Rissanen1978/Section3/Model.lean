@@ -6,9 +6,9 @@ public import Rissanen1978.Section4.Residual
 
 The models (3.2), `x_t = f_α(x_{t-1}, …, x_{t-n}, e_t, …, e_{t-m})` with `x_i = e_i = 0` before the
 first observation, where `f_α` is invertible in `e_t`. Such a model is a one-to-one correspondence
-between the data `x` and the noise `e`, so that to describe the data it is enough to describe the noise
-and the model. The linear models (4.1) are of this type. For them, and for every model in which `x_t`
-is `e_t` plus a function of the past, the correspondence preserves volumes. -/
+between the data `x` and the noise `e`, so that to describe the data it is enough to describe the
+noise and the model. The linear models (4.1) are of this type. For them, and for every model in
+which `x_t` is `e_t` plus a function of the past, the correspondence preserves volumes. -/
 
 @[expose] public section
 
@@ -18,8 +18,8 @@ open Real MeasureTheory
 
 variable {n m : ℕ}
 
-/-- A model (3.2), `x_t = f_α(x_{t-1}, …, x_{t-n}, e_t, e_{t-1}, …, e_{t-m})`: for all past values, `f_α`
-is an invertible function of `e_t`. -/
+/-- A model (3.2), `x_t = f_α(x_{t-1}, …, x_{t-n}, e_t, e_{t-1}, …, e_{t-m})`: for all past values,
+`f_α` is an invertible function of `e_t`. -/
 structure DynamicModel (n m : ℕ) where
   /-- The function `f_α`, as a function of `e_t` for given `x_{t-1}, …, x_{t-n}` and
   `e_{t-1}, …, e_{t-m}`. -/
@@ -66,8 +66,9 @@ theorem _root_.Rissanen1978.measurable_lag {α : Type*} [MeasurableSpace α] {y 
   · exact measurable_const
 
 /-- **Equation (3.2)** (`eq:3.2`). For an invertible `f_α`, the equations
-`x_t = f_α(x_{t-1}, …, x_{t-n}, e_t, …, e_{t-m})`, with `x_i = e_i = 0` before the first observation,
-have exactly one solution `e` for given data `x`, and exactly one solution `x` for given noise `e`. -/
+`x_t = f_α(x_{t-1}, …, x_{t-n}, e_t, …, e_{t-m})`, with `x_i = e_i = 0` before the first
+observation, have exactly one solution `e` for given data `x`, and exactly one solution `x` for
+given noise `e`. -/
 theorem _root_.Rissanen1978.equation3_2 (x e : ℕ → ℝ) :
     ((∀ t, x t = M.f (fun i ↦ lag x t i) (fun j ↦ lag e t j) (e t)) ↔ e = M.noise x) ∧
       ((∀ t, x t = M.f (fun i ↦ lag x t i) (fun j ↦ lag e t j) (e t)) ↔ x = M.output e) := by

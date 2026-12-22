@@ -9,9 +9,9 @@ Theorem 1 of the paper, its extension to countably many numbers, and the minimiz
 
 The proof is the paper's: minimize `-∑ pᵢ log qᵢ` over the `qᵢ` subject to `∑ qᵢ = ∑ pᵢ` with the
 Lagrangian `-∑ pᵢ log qᵢ + λ (∑ qᵢ - ∑ pᵢ)`. Its derivatives vanish, and the constraint holds, only
-for `λ = 1` and `q = p`: this is how the multiplier is found (`lagrangian_stationary`). That the point
-is the minimum is then proved with this multiplier: for `λ = 1` the Lagrangian is a sum of the terms
-`-pᵢ log qᵢ + qᵢ`, each of which is least for `qᵢ = pᵢ` and for no other `qᵢ`
+for `λ = 1` and `q = p`: this is how the multiplier is found (`lagrangian_stationary`). That the
+point is the minimum is then proved with this multiplier: for `λ = 1` the Lagrangian is a sum of the
+terms `-pᵢ log qᵢ + qᵢ`, each of which is least for `qᵢ = pᵢ` and for no other `qᵢ`
 (`neg_mul_elog_eq_add_gap`, `lagrangeGap_eq_zero_iff`). Terms with `pᵢ > 0 = qᵢ` are `+∞`. -/
 
 @[expose] public section
@@ -36,8 +36,9 @@ theorem elogDiv_zero_right {p : ℝ} (hp : 0 < p) : elogDiv p 0 = ⊤ := by
 
 /-! ### The Lagrangian -/
 
-/-- The derivatives of the Lagrangian `-∑ pᵢ log qᵢ + λ (∑ qᵢ - ∑ pᵢ)` in the `qᵢ` are `-pᵢ / qᵢ + λ`.
-They all vanish at a point that satisfies the constraint only if `λ = 1` and `q = p`. -/
+/-- The derivatives of the Lagrangian `-∑ pᵢ log qᵢ + λ (∑ qᵢ - ∑ pᵢ)` in the `qᵢ` are
+`-pᵢ / qᵢ + λ`. They all vanish at a point that satisfies the constraint only if `λ = 1` and
+`q = p`. -/
 theorem lagrangian_stationary {ι : Type*} [Fintype ι] {p q : ι → ℝ} (hq : ∀ i, 0 < q i)
     (h : ∑ i, p i = ∑ i, q i) (hs : 0 < ∑ i, p i) {l : ℝ} :
     (∀ i, HasDerivAt (fun y ↦ -(p i * log y) + l * y) (-(p i / q i) + l) (q i)) ∧
@@ -96,8 +97,8 @@ theorem lagrangeGap_eq_zero_iff {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     rw [ENNReal.ofReal_eq_zero, ← h1.2]
     exact ⟨fun h2 ↦ le_antisymm h2 h1.1, fun h2 ↦ h2.le⟩
 
-/-- `-a log b + b = (-a log a + a) + gap`: each term of the Lagrangian exceeds its value at `b = a` by
-the gap. -/
+/-- `-a log b + b = (-a log a + a) + gap`: each term of the Lagrangian exceeds its value at `b = a`
+by the gap. -/
 theorem neg_mul_elog_eq_add_gap {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     -((a : EReal) * elog b) = ((-(a * log a) + (a - b) : ℝ) : EReal) + lagrangeGap a b := by
   rcases ha.eq_or_lt with rfl | ha
@@ -192,11 +193,11 @@ theorem tsum_lagrangeGap_eq_zero_iff (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ 
   rw [tsum_eq_zero_iff, funext_iff]
   exact forall_congr' fun i ↦ lagrangeGap_eq_zero_iff (hp i) (hq i)
 
-/-- **The extension of Theorem 1 to countably many numbers** (`rem:countable`). For summable families
-of nonnegative numbers with the same sum, the sums of (2.1) and (2.2) exist in `(-∞, ∞]` and the
-inequalities hold. Equality holds in (2.2) only for `p = q`, and in (2.1) only for `p = q` provided
-that the entropy `-∑ pᵢ log pᵢ` is finite. The print does not state this condition, which is
-necessary: `theorem1_countable_counterexample`. -/
+/-- **The extension of Theorem 1 to countably many numbers** (`rem:countable`). For summable
+families of nonnegative numbers with the same sum, the sums of (2.1) and (2.2) exist in `(-∞, ∞]`
+and the inequalities hold. Equality holds in (2.2) only for `p = q`, and in (2.1) only for `p = q`
+provided that the entropy `-∑ pᵢ log pᵢ` is finite. The print does not state this condition, which
+is necessary: `theorem1_countable_counterexample`. -/
 theorem theorem1_countable (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i) (hps : Summable p)
     (hqs : Summable q) (h : ∑' i, p i = ∑' i, q i) :
     (Summable (fun i ↦ -((p i : EReal) * elog (p i))) ∧
@@ -270,8 +271,8 @@ theorem theorem1 {n : ℕ} (p q : Fin n → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : �
   rw [neg_sum_mul_elog _ p p hp, neg_sum_mul_elog _ p q hp]
   exact ⟨h1.2.1, h1.2.2.1, h1.2.2.2.1 hfin, h1.2.2.2.2⟩
 
-/-- **Equation (2.3)** (`eq:2.3`). Among all probability distributions `q`, the sum `-∑ pᵢ log qᵢ` is
-least for the true distribution `p`, and only for it. -/
+/-- **Equation (2.3)** (`eq:2.3`). Among all probability distributions `q`, the sum `-∑ pᵢ log qᵢ`
+is least for the true distribution `p`, and only for it. -/
 theorem equation2_3 {n : ℕ} (p q : Fin n → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i)
     (hp1 : ∑ i, p i = 1) (hq1 : ∑ i, q i = 1) (hne : q ≠ p) :
     -∑ i, (p i : EReal) * elog (p i) < -∑ i, (p i : EReal) * elog (q i) := by
@@ -294,7 +295,8 @@ theorem entropyBits_le {n : ℕ} {p q : Fin n → ℝ} (hp : ∀ i, 0 ≤ p i) (
   rw [EReal.coe_le_coe_iff] at h1
   rw [EReal.coe_eq_coe_iff] at h2
   have h3 : 0 < log 2 := log_pos (by norm_num)
-  have h4 : ∀ r : Fin n → ℝ, -∑ i, p i * logb 2 (r i) = (-∑ i, p i * log (r i)) / log 2 := fun r ↦ by
+  have h4 : ∀ r : Fin n → ℝ, -∑ i, p i * logb 2 (r i) = (-∑ i, p i * log (r i)) / log 2 :=
+      fun r ↦ by
     simp only [logb, neg_div, sum_div, mul_div_assoc]
   rw [entropyBits, h4, h4, div_le_div_iff_of_pos_right h3, div_left_inj₀ h3.ne']
   exact ⟨h1, h2⟩

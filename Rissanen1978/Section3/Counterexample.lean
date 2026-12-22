@@ -6,12 +6,12 @@ public import Rissanen1978.Basic.InformationTheory.UniformLaw
 /-! # The minimization of `R_ε` over models that change volumes
 
 Two invertible models of the type (3.2) for the same two observations. In the first one,
-`x_t = 2 e_t`. In the second one, `x_t = e_t + 1` if `x_{t-1} ≥ 1` and `x_t = e_t` otherwise. The data
-are such that the noise `(e₁, e₂)` of the second model is uniform on `[0, 2) × [0, 1)`, hence
+`x_t = 2 e_t`. In the second one, `x_t = e_t + 1` if `x_{t-1} ≥ 1` and `x_t = e_t` otherwise. The
+data are such that the noise `(e₁, e₂)` of the second model is uniform on `[0, 2) × [0, 1)`, hence
 independent. Then `x₁` and `x₂` are uniform on `[0, 2)` and dependent.
 
-As `ε → 0`, the sum of the entropies of the truncated noise is smaller for the first model by `log 2`,
-one bit, while `R_ε` is smaller for the second one by the same amount. -/
+As `ε → 0`, the sum of the entropies of the truncated noise is smaller for the first model by
+`log 2`, one bit, while `R_ε` is smaller for the second one by the same amount. -/
 
 @[expose] public section
 
@@ -27,7 +27,8 @@ theorem IsRegular.const_smul {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {
     IsRegular (fun ω ↦ c • x ω) (fun y ↦ |(c ^ Fintype.card ι)⁻¹| * f (c⁻¹ • y)) P := by
   refine ⟨⟨h.measurable.const_smul c, h.isDensityOf.const_smul h.measurable hc.ne', ?_⟩, fun i ↦ ?_⟩
   · simp only [negMulLog_mul]
-    exact ((((h.isDensityOf.isProbDensity h.measurable).2.1.comp_smul (inv_ne_zero hc.ne')).mul_const
+    exact ((((h.isDensityOf.isProbDensity h.measurable).2.1.comp_smul
+      (inv_ne_zero hc.ne')).mul_const
       _).add ((h.integrable.comp_smul (inv_ne_zero hc.ne')).const_mul _))
   · have h1 := h.finite₁ (inv_pos.2 hc) i
     simp only [div_inv_eq_mul] at h1
@@ -157,7 +158,8 @@ theorem isUniform_data_one : pdf.IsUniform (fun e ↦ data e 1) (Ico 0 2) noiseL
     rw [← measure_preimage_add_right volume 1 (Ico (1 : ℝ) 2 ∩ T), preimage_inter,
       Set.preimage_add_const_Ico]
     norm_num
-  have h5 : volume (Ico (0 : ℝ) 2 ∩ T) = volume (Ico (0 : ℝ) 1 ∩ T) + volume (Ico (1 : ℝ) 2 ∩ T) := by
+  have h5 : volume (Ico (0 : ℝ) 2 ∩ T) =
+      volume (Ico (0 : ℝ) 1 ∩ T) + volume (Ico (1 : ℝ) 2 ∩ T) := by
     rw [← Ico_union_Ico_eq_Ico (zero_le_one' ℝ) one_le_two, union_inter_distrib_right]
     refine measure_union ?_ (measurableSet_Ico.inter hT)
     refine Set.disjoint_left.2 fun y hy hy' ↦ ?_
@@ -242,11 +244,11 @@ open Counterexample
 
 /-- **`R_ε` and the sum of the entropies need not have the same minimizing parameters**
 (`rem:min-counterexample`). There are two invertible models of the type (3.2), and data
-`x = (x₁, x₂)` with a density, for which the noises `e` and `e'` also have densities, all the entropies
-being finite, with the following property. As `ε → 0`, the difference of the sums
-`∑ᵢ H_ε(eᵢ) - ∑ᵢ H_ε(eᵢ')` tends to `-log 2`, but the difference `R_ε(e) - R_ε(e')` tends to `log 2`: for
-small `ε` the sum is minimized by the first model and `R_ε` by the second one. By (3.6) the ratios of
-the entropies tend to one for both models. -/
+`x = (x₁, x₂)` with a density, for which the noises `e` and `e'` also have densities, all the
+entropies being finite, with the following property. As `ε → 0`, the difference of the sums
+`∑ᵢ H_ε(eᵢ) - ∑ᵢ H_ε(eᵢ')` tends to `-log 2`, but the difference `R_ε(e) - R_ε(e')` tends to
+`log 2`: for small `ε` the sum is minimized by the first model and `R_ε` by the second one. By (3.6)
+the ratios of the entropies tend to one for both models. -/
 theorem minimization_counterexample :
     ∃ (M M' : DynamicModel 1 0) (P : Measure (Fin 2 → ℝ)) (x : (Fin 2 → ℝ) → Fin 2 → ℝ)
       (f g g' : (Fin 2 → ℝ) → ℝ), IsProbabilityMeasure P ∧ IsRegular x f P ∧

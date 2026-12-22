@@ -7,8 +7,8 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-! # The structure parameters of the linear models
 
-The length (4.4) is the length (3.3), (3.4) for the model (4.1) with Gaussian noise. For this model the
-claims of the paper on the structure `(n, m)` are the following. A larger structure contains the
+The length (4.4) is the length (3.3), (3.4) for the model (4.1) with Gaussian noise. For this model
+the claims of the paper on the structure `(n, m)` are the following. A larger structure contains the
 smaller ones, so that least squares and maximum likelihood never prefer a smaller one, and they do
 not find the structure of white noise. The length of the parameters is what a larger structure
 costs. -/
@@ -22,8 +22,8 @@ open scoped NNReal
 
 variable {n m n' m' : ℕ}
 
-/-- **Equation (4.4)** (`eq:4.4`). The length (3.3), (3.4) for the model (4.1) with the Gaussian density
-of variance `r = ξ₀` is `totalLength`, when no term of `L(θ)` is dropped. -/
+/-- **Equation (4.4)** (`eq:4.4`). The length (3.3), (3.4) for the model (4.1) with the Gaussian
+density of variance `r = ξ₀` is `totalLength`, when no term of `L(θ)` is dropped. -/
 theorem equation4_4 (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {δ ξ : ParamIndex n m → ℝ}
     (hδ : ∀ i, 0 < δ i) (h0 : 0 < ξ none) (h : ∀ i, δ i ≤ |ξ i|) :
     dataLength (q := 1) N ε (fun v ↦ gaussianPDFReal 0 (ξ none).toNNReal (v 0))
@@ -61,10 +61,10 @@ theorem residual_extendCoef (hn : n ≤ n') (hm : m ≤ m') (c : Fin n ⊕ Fin m
     sum_extend hm (fun j ↦ c (.inr j)) (lag (residual c x) t)]
   exact (equation4_1 c x _).2 rfl t
 
-/-- **The criteria without a cost for the parameters** (`rem:usual-criteria`). The least sum of squares
-`∑ e_t²`, and with it the minimized prediction error and the maximized likelihood, never increases when
-the structure is enlarged: for every parameter of the smaller structure there is one of the larger
-structure with the same noise. -/
+/-- **The criteria without a cost for the parameters** (`rem:usual-criteria`). The least sum of
+squares `∑ e_t²`, and with it the minimized prediction error and the maximized likelihood, never
+increases when the structure is enlarged: for every parameter of the smaller structure there is one
+of the larger structure with the same noise. -/
 theorem iInf_sumSq_le (N : ℕ) (x : ℕ → ℝ) (hn : n ≤ n') (hm : m ≤ m') :
     ⨅ c : Fin n' ⊕ Fin m' → ℝ, sumSq N x c ≤ ⨅ c : Fin n ⊕ Fin m → ℝ, sumSq N x c := by
   refine le_ciInf fun c ↦ ?_
@@ -84,8 +84,8 @@ theorem sumSq_one (N : ℕ) (x : ℕ → ℝ) (c : Fin 1 ⊕ Fin 0 → ℝ) :
     sum_empty, sub_zero, mul_sum, ← sum_add_distrib, Fin.val_zero]
   exact sum_congr rfl fun t _ ↦ by ring
 
-/-- If the first order correlation `∑ x_t x_{t-1}` of the data is not zero, then an autoregressive term
-decreases the sum of squares. -/
+/-- If the first order correlation `∑ x_t x_{t-1}` of the data is not zero, then an autoregressive
+term decreases the sum of squares. -/
 theorem exists_sumSq_lt {N : ℕ} {x : ℕ → ℝ} (h : ∑ t ∈ range N, x t * lag x t 0 ≠ 0)
     (c₀ : Fin 0 ⊕ Fin 0 → ℝ) : ∃ c : Fin 1 ⊕ Fin 0 → ℝ, sumSq N x c < sumSq N x c₀ := by
   set B := ∑ t ∈ range N, x t * lag x t 0 with hB
@@ -135,15 +135,15 @@ theorem volume_correlation_eq_zero (N : ℕ) :
   linarith
 
 /-- **Maximum likelihood does not find the structure** (`rem:overfit-structure`). Let the data be of
-the structure `(0, 0)`, so that `x_t = e_t`, with any noise whose first `N ≥ 2` values have a law that
-is absolutely continuous, such as independent Gaussian values. Then almost surely the structure
+the structure `(0, 0)`, so that `x_t = e_t`, with any noise whose first `N ≥ 2` values have a law
+that is absolutely continuous, such as independent Gaussian values. Then almost surely the structure
 `(1, 0)` has parameters with a smaller sum of squares: the criteria of least squares and of maximum
 likelihood do not select the true structure, for any number of observations.
 
-Departure from the paper: the print gives the reason in general terms, that more parameters bring the
-first term of (3.3) as near to the entropy as one likes (`histogram_limit`). This does not concern a
-single additional parameter. Here one autoregressive term decreases the sum of squares, unless the
-correlation `∑ x_t x_{t-1}` is zero (`exists_sumSq_lt`), which has probability zero. -/
+Departure from the paper: the print gives the reason in general terms, that more parameters bring
+the first term of (3.3) as near to the entropy as one likes (`histogram_limit`). This does not
+concern a single additional parameter. Here one autoregressive term decreases the sum of squares,
+unless the correlation `∑ x_t x_{t-1}` is zero (`exists_sumSq_lt`), which has probability zero. -/
 theorem ae_exists_sumSq_lt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {x : Ω → ℕ → ℝ} {N : ℕ}
     (hm : Measurable fun ω (t : Fin (N + 2)) ↦ x ω t)
     (hx : P.map (fun ω (t : Fin (N + 2)) ↦ x ω t) ≪ volume) (c₀ : Fin 0 ⊕ Fin 0 → ℝ) :
@@ -158,8 +158,8 @@ theorem ae_exists_sumSq_lt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {x
 
 /-! ### Redundant parameters -/
 
-/-- The parameters of the model `x_t + x_{t-1} + x_{t-2} + x_{t-3} = e_t`, of the structure `(3, 0)`, with
-the variance `r`. -/
+/-- The parameters of the model `x_t + x_{t-1} + x_{t-2} + x_{t-3} = e_t`, of the structure
+`(3, 0)`, with the variance `r`. -/
 def fullParams (r : ℝ) : ParamIndex 3 0 → ℝ
   | none => r
   | some _ => 1
@@ -198,12 +198,13 @@ theorem residual_factorParams (r : ℝ) (x : ℕ → ℝ) :
   rw [h2, h1]
   ring
 
-/-- **A redundant parameterization can be the shorter one** (`rem:redundant-counterexample`). The models
-`x_t + x_{t-1} + x_{t-2} + x_{t-3} = e_t` and `x_t - x_{t-4} = e_t - e_{t-1}` assign the same noise to all
-data, the second one having the common factor `1 - B`, so that its structure `(4, 1)` is larger than
-necessary. With the same precision `δ < 2/5` for all the parameters, the length (3.3), (3.4) of the
-data is smaller for the second model, for all data and every density of the noise. The length of the
-description thus need not select the parameterization without redundancy. -/
+/-- **A redundant parameterization can be the shorter one** (`rem:redundant-counterexample`). The
+models `x_t + x_{t-1} + x_{t-2} + x_{t-3} = e_t` and `x_t - x_{t-4} = e_t - e_{t-1}` assign the same
+noise to all data, the second one having the common factor `1 - B`, so that its structure `(4, 1)`
+is larger than necessary. With the same precision `δ < 2/5` for all the parameters, the length
+(3.3), (3.4) of the data is smaller for the second model, for all data and every density of the
+noise. The length of the description thus need not select the parameterization without redundancy.
+-/
 theorem redundant_shorter (N : ℕ) (ε : ℝ) (p : (Fin 1 → ℝ) → ℝ) (x : ℕ → ℝ) {r δ : ℝ} (hδ : 0 < δ)
     (hδ' : δ < 2 / 5) :
     residual (fun i ↦ factorParams r (some i)) x = residual (fun i ↦ fullParams r (some i)) x ∧

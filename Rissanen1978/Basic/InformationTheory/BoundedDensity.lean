@@ -33,7 +33,8 @@ theorem exists_isDensityOf_of_le {Ω E : Type*} [MeasurableSpace Ω] [Measurable
       rw [Measure.setLIntegral_rnDeriv hac, Measure.map_apply hY hK.compl]
       exact hYK
     exact (ae_restrict_iff' hK.compl).1 ((lintegral_eq_zero_iff hrm).1 h3)
-  refine ⟨fun x ↦ (r x).toReal, ⟨fun _ ↦ ENNReal.toReal_nonneg, hrm.ennreal_toReal.aemeasurable, ?_⟩,
+  refine ⟨fun x ↦ (r x).toReal, ⟨fun _ ↦ ENNReal.toReal_nonneg, hrm.ennreal_toReal.aemeasurable,
+      ?_⟩,
     ?_⟩
   · rw [withDensity_congr_ae (g := r), Measure.withDensity_rnDeriv_eq _ _ hac]
     filter_upwards [h1] with x hx

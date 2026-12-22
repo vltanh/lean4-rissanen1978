@@ -5,12 +5,12 @@ public import Rissanen1978.Section3.Limit
 /-! # Vector processes
 
 The discussion of the measure of independence is for scalar processes, and the paper adds that the
-arguments are valid for vector processes as well (p. 469). Here the values `e₁, …, e_N` are vectors, and
-each component is truncated to `±ε/2`. The measure `R_ε(e₁, …, e_N)` compares the joint distribution of
-the truncated vectors with the product of the distributions of the single vectors: the components of one
-vector may depend on each other. The components of all the vectors are the values of one function on
-`ι × κ`, with `ι` the times and `κ` the components, so that Rényi's theorem and (3.6) (`equation3_6`)
-apply to them as they are. -/
+arguments are valid for vector processes as well (p. 469). Here the values `e₁, …, e_N` are vectors,
+and each component is truncated to `±ε/2`. The measure `R_ε(e₁, …, e_N)` compares the joint
+distribution of the truncated vectors with the product of the distributions of the single vectors:
+the components of one vector may depend on each other. The components of all the vectors are the
+values of one function on `ι × κ`, with `ι` the times and `κ` the components, so that Rényi's
+theorem and (3.6) (`equation3_6`) apply to them as they are. -/
 
 @[expose] public section
 
@@ -20,15 +20,16 @@ namespace Rissanen1978
 
 variable {Ω ι κ : Type*} [MeasurableSpace Ω] [Fintype ι] [Fintype κ] {P : Measure Ω}
 
-/-- The measure `R_ε(e₁, …, e_N)` of (3.5) for vectors `e_i`, with the components `e (i, k)` truncated to
-`±ε/2`. -/
+/-- The measure `R_ε(e₁, …, e_N)` of (3.5) for vectors `e_i`, with the components `e (i, k)`
+truncated to `±ε/2`. -/
 noncomputable def vectorDependence (ε : ℝ) (e : Ω → ι × κ → ℝ) (P : Measure Ω) : ℝ :=
   dependence (P.map fun ω i ↦ truncate ε fun k ↦ e ω (i, k))
 
 variable [IsProbabilityMeasure P] {e : Ω → ι × κ → ℝ}
 
-/-- **Equation (3.5)** for vectors (`rem:vector`): `R_ε(e₁, …, e_N) = ∑ᵢ H_ε(eᵢ) - H_ε(e₁, …, e_N) ≥ 0`,
-with equality only when the truncated vectors are independent. -/
+/-- **Equation (3.5)** for vectors (`rem:vector`):
+`R_ε(e₁, …, e_N) = ∑ᵢ H_ε(eᵢ) - H_ε(e₁, …, e_N) ≥ 0`, with equality only when the truncated vectors
+are independent. -/
 theorem vectorDependence_eq (he : Measurable e) {ε : ℝ}
     (h : ∀ i, FiniteLawEntropy (P.map fun ω ↦ round (e ω i / ε))) :
     vectorDependence ε e P =
@@ -65,9 +66,9 @@ theorem IsRegular.vectorDependence_eq {f : (ι × κ → ℝ) → ℝ} (h : IsRe
       ∑ i, truncatedEntropy ε (fun ω k ↦ e ω (i, k)) P - truncatedEntropy ε e P :=
   (Rissanen1978.vectorDependence_eq h.measurable (h.finite₁ hε)).1
 
-/-- **The minimization of `R_ε`** for vectors (`rem:vector`), as in `minimization`: among models that
-preserve volumes, for all small `ε` each model whose sum `∑ᵢ H_ε(eᵢ)` is at most that of `θ'` has a
-measure `R_ε` that is at most that of `θ'`, up to `η`. -/
+/-- **The minimization of `R_ε`** for vectors (`rem:vector`), as in `minimization`: among models
+that preserve volumes, for all small `ε` each model whose sum `∑ᵢ H_ε(eᵢ)` is at most that of `θ'`
+has a measure `R_ε` that is at most that of `θ'`, up to `η`. -/
 theorem minimization_vector {Θ : Type*} {x : Ω → ι × κ → ℝ} {f : (ι × κ → ℝ) → ℝ}
     (hx : HasEntropy x f P) {φ : Θ → (ι × κ → ℝ) ≃ᵐ (ι × κ → ℝ)} (hφ : ∀ θ, MeasurePreserving (φ θ))
     (h : ∀ θ i, FiniteLawEntropy (P.map fun ω ↦ round (φ θ (x ω) i))) (θ' : Θ) {η : ℝ}
@@ -124,11 +125,12 @@ theorem noiseLength_limit_vector {T : Ω → Ω} (hT : Ergodic T P) {z : Ω → 
 
 omit [Fintype ι] in
 /-- **The minimizing parameters in the limit** for vectors with `q` components (`rem:vector`), as in
-`minimizing_parameter_limit`. Here `φ θ N` is the correspondence between the first `N` vectors of the
-data and of the noise `e^θ` in the model `θ`, which preserves volumes, and the precision `δ` is below a
-bound that depends on `N`. -/
+`minimizing_parameter_limit`. Here `φ θ N` is the correspondence between the first `N` vectors of
+the data and of the noise `e^θ` in the model `θ`, which preserves volumes, and the precision `δ` is
+below a bound that depends on `N`. -/
 theorem minimizing_parameter_limit_vector {Θ : Type*} [Finite Θ] {x : Ω → ℕ → κ → ℝ}
-    {f : ∀ N, (Fin N × κ → ℝ) → ℝ} (hx : ∀ N, HasEntropy (fun ω (i : Fin N × κ) ↦ x ω i.1 i.2) (f N) P)
+    {f : ∀ N, (Fin N × κ → ℝ) → ℝ}
+    (hx : ∀ N, HasEntropy (fun ω (i : Fin N × κ) ↦ x ω i.1 i.2) (f N) P)
     {φ : ∀ (_ : Θ) (N : ℕ), (Fin N × κ → ℝ) ≃ᵐ (Fin N × κ → ℝ)}
     (hφ : ∀ θ N, MeasurePreserving (φ θ N)) {e : Θ → Ω → ℕ → κ → ℝ}
     (he : ∀ θ N ω (i : Fin N × κ), φ θ N (fun j ↦ x ω j.1 j.2) i = e θ ω i.1 i.2)
