@@ -97,8 +97,8 @@ For every claim of the paper, this prints the axioms its theorems depend on and 
 prior work that they use. It then checks every declaration of the library, of the modules of the
 package `InformationTheory` that it imports, and the theorems that Palomar's comparator checks. The
 run fails if any of them depends on an axiom other than Lean's standard `propext`,
-`Classical.choice` and `Quot.sound` (a `sorry` shows up as the axiom `sorryAx`). Its table of results
-is the source of the report's dependency table.
+`Classical.choice` and `Quot.sound` (a `sorry` shows up as the axiom `sorryAx`). Its table of
+results is the source of the report's dependency table.
 
 It also writes the *route* of every claim to `.lake/route_deps.tsv`: the other claims that its
 proof uses, found by following the proof through the helper lemmas of the library and stopping at
@@ -122,8 +122,8 @@ open Lean Elab Command
 namespace Audit
 
 /-- The results from prior work, with their labels: the theorems of `External/`, Rényi's theorem of
-`Basic/`, and the ergodic theorem and Shannon's theorem on the entropy behind a filter of the package
-`InformationTheory`. The traversal stops at them. -/
+`Basic/`, and the ergodic theorem and Shannon's theorem on the entropy behind a filter of the
+package `InformationTheory`. The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
   [("ext:arithmetic-code", ``Rissanen1978.External.Rissanen1976.arithmeticCode_spec),
    ("ext:kraft", ``Rissanen1978.External.Rissanen1976.kraft_of_decodable),
