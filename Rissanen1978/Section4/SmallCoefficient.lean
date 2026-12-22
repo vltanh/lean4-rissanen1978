@@ -293,8 +293,7 @@ theorem penalty_lt_gain (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (h0 : 0 < ξ none
     push_cast
     ring
   rw [h2, (length_of_zero_coefficient hε hδ h0 hi hmin i hρ).1, log_mul hr0.ne' (by positivity),
-    mul_add,
-    add_sub_cancel_left]
+    mul_add, add_sub_cancel_left]
   refine (log_ratio_lt hN hρ0).trans_le (mul_le_mul_of_nonneg_left (log_le_log (by positivity) ?_)
     (Nat.cast_nonneg N))
   have : 0 ≤ 2 / ((N : ℝ) + 2) ^ 2 := by positivity

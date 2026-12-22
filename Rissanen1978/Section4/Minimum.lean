@@ -248,7 +248,8 @@ theorem iteratedFDeriv_two_totalLength (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (h
       rw [varHat_eq, log_div hc (by positivity), sub_eq_add_neg]
     rw [(Filter.EventuallyEq.iteratedFDeriv ℝ he 2).eq_of_nhds, iteratedFDeriv_two_apply,
       iteratedFDeriv_two_apply,
-      show fderiv ℝ (fun c ↦ log (sumSq N x c) + -log (N + 2)) = fderiv ℝ fun c ↦ log (sumSq N x c)
+      show fderiv ℝ (fun c ↦ log (sumSq N x c) + -log (N + 2)) =
+          fderiv ℝ fun c ↦ log (sumSq N x c)
         from funext fun c ↦ fderiv_add_const _]
   rw [(Filter.EventuallyEq.iteratedFDeriv ℝ
     (eventually_totalLength_eq N x hε hδ h0 hi) 2).eq_of_nhds,
