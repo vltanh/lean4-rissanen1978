@@ -1,6 +1,10 @@
 module
 
-public import Mathlib
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Dynamics.Ergodic.Ergodic
+public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-! # The definitions of the Challenge
 

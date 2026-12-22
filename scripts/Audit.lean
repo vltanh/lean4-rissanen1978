@@ -182,6 +182,8 @@ meta def paperResults : List (String × Name) :=
    ("rem:akaike", ``Rissanen1978.akaike_penalty_lt),
    ("rem:akaike", ``Rissanen1978.criterionU_corrected_eq_ratio),
    ("rem:akaike", ``Rissanen1978.akaike_penalty_lt_corrected),
+   ("rem:akaike", ``Rissanen1978.penalty_lt_gain),
+   ("rem:akaike", ``Rissanen1978.criterionU_lt_of_isLocalMin),
    ("rem:dominant", ``Rissanen1978.first_term_dominates),
    ("rem:last-term", ``Rissanen1978.last_term_negligible),
    ("rem:schwarz", ``Rissanen1978.schwarz_difference),

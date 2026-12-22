@@ -126,7 +126,8 @@ theorem akaike_lt_criterionU (N : ℕ) (x : ℕ → ℝ) {c : Fin n ⊕ Fin m �
 /-- The third term of (4.10), as printed, alone exceeds the term `2 k` of Akaike's criterion (1.1), with
 `k = n + m + 1` parameters, as soon as `N ≥ 6`, and exceeds any multiple of it for large samples. With
 the term `-k (ln 24 - 1)` that the print omits, it does so from `N = 64` on
-(`akaike_penalty_lt_corrected`). -/
+(`akaike_penalty_lt_corrected`). For a redundant coefficient the second term of (4.10) offsets this growth
+(`penalty_lt_gain`). -/
 theorem akaike_penalty_lt (n m : ℕ) :
     (∀ N : ℕ, 6 ≤ N → 2 * ((n : ℝ) + m + 1) < (n + m + 1) * log (N + 2)) ∧
       Tendsto (fun N : ℕ ↦ ((n : ℝ) + m + 1) * log (N + 2) / (2 * (n + m + 1))) atTop atTop := by
