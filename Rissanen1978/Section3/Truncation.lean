@@ -74,15 +74,15 @@ theorem finite₁ {ε : ℝ} (hε : 0 < ε) (i : ι) :
   obtain ⟨g, hg⟩ := h.isDensityOf.exists_marginal h.measurable i
   exact hg.finiteLawEntropy_round ((measurable_pi_apply i).comp h.measurable) (h.finite i) hε
 
-theorem equation3_5 {ε : ℝ} (hε : 0 < ε) :
+theorem truncatedDependence_eq {ε : ℝ} (hε : 0 < ε) :
     truncatedDependence ε e P =
       ∑ i, truncatedEntropy₁ ε (fun ω ↦ e ω i) P - truncatedEntropy ε e P :=
-  (truncatedDependence_eq h.measurable (h.finite₁ hε)).2
+  (Rissanen1978.truncatedDependence_eq h.measurable (h.finite₁ hε)).2
 
 theorem tendsto : Tendsto (fun ε ↦ truncatedEntropy ε e P + Fintype.card ι * log ε) (𝓝[>] 0)
     (𝓝 (diffEntropy f)) :=
   h.isDensityOf.tendsto_truncatedEntropy h.measurable
-    (truncatedDependence_eq h.measurable (h.finite₁ one_pos)).1 h.integrable
+    (Rissanen1978.truncatedDependence_eq h.measurable (h.finite₁ one_pos)).1 h.integrable
 
 /-- The entropy of the truncated variables grows like `N log (1/ε)`. -/
 theorem tendsto_div : Tendsto (fun ε ↦ truncatedEntropy ε e P / -log ε) (𝓝[>] 0)
@@ -129,7 +129,7 @@ theorem truncatedDependence_div {e x : Ω → ι → ℝ} {g : (ι → ℝ) → 
     truncatedDependence ε e P / truncatedEntropy μ x P =
       (∑ i, truncatedEntropy₁ ε (fun ω ↦ e ω i) P) / truncatedEntropy μ x P -
         truncatedEntropy ε e P / truncatedEntropy μ x P := by
-  rw [he.equation3_5 hε, sub_div]
+  rw [he.truncatedDependence_eq hε, sub_div]
 
 omit [Fintype ι] in
 theorem truncate_smul {c : ℝ} (hc : c ≠ 0) (ε : ℝ) (x : ι → ℝ) :
@@ -169,7 +169,7 @@ theorem tendsto_dependence_sub_sum (he : IsRegular e g P) (he' : IsRegular e' g'
   rw [h, sub_self] at h1
   refine h1.congr' ?_
   filter_upwards [self_mem_nhdsWithin] with ε hε
-  rw [he.equation3_5 hε, he'.equation3_5 hε]
+  rw [he.truncatedDependence_eq hε, he'.truncatedDependence_eq hε]
   ring
 
 omit [IsProbabilityMeasure P] in
@@ -232,6 +232,27 @@ theorem minimization {Θ : Type*} {x : Ω → ι → ℝ} {f : (ι → ℝ) → 
   · have h5 := abs_lt.1 (h3 θ θ')
     linarith [h4 θ']
 
+/-- The minimization of `R_ε` over finitely many models (3.2) that preserve volumes, such as the linear
+ones (4.1), with the noise `e^θ` that the model `θ` assigns to the data `x₁, …, x_N`. -/
+theorem minimization_models {Θ : Type*} [Finite Θ] {N : ℕ} {x : Ω → ℕ → ℝ} {f : (Fin N → ℝ) → ℝ}
+    (hx : IsRegular (fun ω (t : Fin N) ↦ x ω t) f P) {n m : Θ → ℕ}
+    {M : ∀ θ, DynamicModel (n θ) (m θ)} (hM : ∀ θ, (M θ).VolumePreserving)
+    (h : ∀ θ (t : Fin N), FiniteLawEntropy (P.map fun ω ↦ round ((M θ).noise (x ω) t))) {η : ℝ}
+    (hη : 0 < η) :
+    ∀ᶠ ε in 𝓝[>] 0, ∀ θ,
+      (∀ θ', ∑ t : Fin N, truncatedEntropy₁ ε (fun ω ↦ (M θ).noise (x ω) t) P ≤
+          ∑ t : Fin N, truncatedEntropy₁ ε (fun ω ↦ (M θ').noise (x ω) t) P) →
+        ∀ θ', truncatedDependence ε (fun ω (t : Fin N) ↦ (M θ).noise (x ω) t) P ≤
+          truncatedDependence ε (fun ω (t : Fin N) ↦ (M θ').noise (x ω) t) P + η := by
+  have h1 : ∀ θ ω, (hM θ).noiseMeasurableEquiv N (fun t : Fin N ↦ x ω t) =
+      fun t : Fin N ↦ (M θ).noise (x ω) t := fun θ ω ↦
+    funext fun t ↦ (M θ).noiseEquiv_apply N (x ω) t
+  have h2 := (minimization hx (φ := fun θ ↦ (hM θ).noiseMeasurableEquiv N)
+    (fun θ ↦ (hM θ).measurePreserving_noiseEquiv N)
+    (fun θ t ↦ by simpa only [h1] using h θ t)).2 inferInstance η hη
+  simp only [h1] at h2
+  exact h2.mono fun ε h3 θ ↦ (h3 θ).1
+
 /-- For a model that preserves volumes, `R_ε(e₁, …, e_N)` tends to
 `∑ᵢ h(eᵢ) - h(x₁, …, x_N)` as `ε → 0`, where `h` denotes the entropy of a density. -/
 theorem tendsto_truncatedDependence {e : Ω → ι → ℝ} {g : (ι → ℝ) → ℝ} (he : IsRegular e g P)
@@ -249,7 +270,7 @@ theorem tendsto_truncatedDependence {e : Ω → ι → ℝ} {g : (ι → ℝ) �
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   refine ⟨h1, (h1.sub he.tendsto).congr' ?_⟩
   filter_upwards [self_mem_nhdsWithin] with ε hε
-  rw [he.equation3_5 hε]
+  rw [he.truncatedDependence_eq hε]
   ring
 
 end Minimization
