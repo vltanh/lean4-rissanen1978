@@ -1,6 +1,7 @@
 module
 
 public import Rissanen1978.External.Rissanen1976.ArithmeticCode
+public import Rissanen1978.Section2.Gibbs
 
 /-! # The length of the data (3.3), (3.4)
 
@@ -33,6 +34,50 @@ determine. -/
 noncomputable def dataLength {q : ℕ} {κ : Type*} [Fintype κ] (N : ℕ) (ε : ℝ) (p : (Fin q → ℝ) → ℝ)
     (e : ℕ → Fin q → ℝ) (n m : ℕ) (δ ξ : κ → ℝ) : ℝ :=
   noiseLength N ε p e + paramLength n m δ ξ
+
+/-- The length `L(e/θ) = -∑ log c p(e_t)` of (3.4), with `c = ε^q`, as an extended number: it is
+`+∞` when the density `p` of the model vanishes at one of the values of the noise. -/
+noncomputable def extNoiseLength {E : Type*} (N : ℕ) (c : ℝ) (p : E → ℝ) (e : ℕ → E) : EReal :=
+  ∑ t ∈ range N, -elog (c * p (e t))
+
+section Extended
+
+variable {E E' : Type*} {N : ℕ} {c : ℝ} {p : E → ℝ} {p' : E' → ℝ} {e : ℕ → E} {e' : ℕ → E'}
+
+theorem extNoiseLength_of_pos (hc : 0 < c) (h : ∀ t < N, 0 < p (e t)) :
+    extNoiseLength N c p e = ((∑ t ∈ range N, -log (c * p (e t)) : ℝ) : EReal) := by
+  rw [extNoiseLength, EReal.coe_finsetSum]
+  refine sum_congr rfl fun t ht ↦ ?_
+  rw [elog_of_pos (mul_pos hc (h t (mem_range.1 ht))), EReal.coe_neg]
+
+theorem extNoiseLength_eq_top (hc : 0 < c) {t : ℕ} (ht : t < N) (h : p (e t) ≤ 0) :
+    extNoiseLength N c p e = ⊤ := by
+  have h1 : ∀ x, -elog x ≠ ⊥ := fun x ↦ by
+    rw [Ne, EReal.neg_eq_bot_iff, elog, ENNReal.log_eq_top_iff]
+    exact ENNReal.ofReal_ne_top
+  have h2 : ∀ s : Finset ℕ, ∑ t ∈ s, -elog (c * p (e t)) ≠ ⊥ := fun s ↦
+    sum_induction _ (· ≠ ⊥) (fun _ _ ha hb ↦ EReal.add_ne_bot_iff.2 ⟨ha, hb⟩) (by simp)
+      fun _ _ ↦ h1 _
+  rw [extNoiseLength, ← add_sum_erase _ _ (mem_range.2 ht), elog,
+    ENNReal.ofReal_of_nonpos (mul_nonpos_of_nonneg_of_nonpos hc.le h), ENNReal.log_zero,
+    EReal.neg_bot, EReal.top_add_of_ne_bot (h2 _)]
+
+/-- When the density of one model is positive at the values of its noise, a model with at most the
+same length has this property too, and the logarithms in both lengths are those of positive numbers.
+-/
+theorem sum_le_of_extNoiseLength_le (hc : 0 < c) (h : ∀ t < N, 0 < p' (e' t)) {ℓ ℓ' : ℝ}
+    (hle : extNoiseLength N c p e + ℓ ≤ extNoiseLength N c p' e' + ℓ') :
+    ∑ t ∈ range N, -log (c * p (e t)) + ℓ ≤ ∑ t ∈ range N, -log (c * p' (e' t)) + ℓ' := by
+  rw [extNoiseLength_of_pos hc h, ← EReal.coe_add] at hle
+  by_cases h1 : ∀ t < N, 0 < p (e t)
+  · rw [extNoiseLength_of_pos hc h1, ← EReal.coe_add] at hle
+    exact_mod_cast hle
+  · push Not at h1
+    obtain ⟨t, ht, h1⟩ := h1
+    rw [extNoiseLength_eq_top hc ht h1, EReal.top_add_coe, top_le_iff] at hle
+    exact absurd hle (EReal.coe_ne_top _)
+
+end Extended
 
 variable {q : ℕ} {κ κ' : Type*} [Fintype κ] [Fintype κ']
 

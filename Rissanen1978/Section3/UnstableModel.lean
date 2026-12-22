@@ -630,8 +630,7 @@ theorem minimizing_parameter_fixed_counterexample :
       ∃ c > 0, ∀ ℓ₁ ℓ₂ : ℕ → ℝ, Tendsto (fun N : ℕ ↦ ℓ₁ N / N) atTop (𝓝 0) →
         Tendsto (fun N : ℕ ↦ ℓ₂ N / N) atTop (𝓝 0) →
           ∀ᶠ ε in 𝓝[>] 0, ∀ᵐ ω ∂P, ∀ᶠ N : ℕ in atTop,
-            ∑ t ∈ range N, -log (ε * p₁ (e₁ ω t)) + ℓ₁ N <
-                ∑ t ∈ range N, -log (ε * p₂ (e₂ ω t)) + ℓ₂ N ∧
+            extNoiseLength N ε p₁ (e₁ ω) + ℓ₁ N < extNoiseLength N ε p₂ (e₂ ω) + ℓ₂ N ∧
               truncatedDependence ε (fun ω (t : Fin N) ↦ e₂ ω t) P / N + c ≤
                 truncatedDependence ε (fun ω (t : Fin N) ↦ e₁ ω t) P / N := by
   choose f hf using exists_hasEntropy
@@ -664,6 +663,13 @@ theorem minimizing_parameter_fixed_counterexample :
   refine ⟨ℤ → ℝ, inferInstance, law, sampleShift, data, f, p₁, p₂, inferInstance, ergodic_shift,
     measurable_data, abs_data_le, hf, hp₁', hpi₁, hp₂, hpi₂, gap / 8, by linarith [gap_pos],
     fun ℓ₁ ℓ₂ hℓ₁ hℓ₂ ↦ ?_⟩
+  have hpos₁ : ∀ᵐ u ∂law, ∀ t, 0 < p₁ ((model 0).noise (process u) t) := ae_all_iff.2 fun t ↦ by
+    simp only [he₁]
+    exact (ergodic_shift.toMeasurePreserving.iterate t).quasiMeasurePreserving.ae
+      (hp₁.ae_pos measurable_data)
+  have hpos₂ : ∀ u t, 0 < p₂ ((model (-2)).noise (process u) t) := fun u t ↦ by
+    rw [hp₂', Set.indicator_of_mem (abs_le.1 (abs_noise_le u t)), hvol]
+    simp
   filter_upwards [Ioc_mem_nhdsGT (show (0 : ℝ) < 1 / 32 by norm_num)] with ε hε
   have hS : ∀ a : ℝ, ∀ p : ℝ → ℝ, IsDensityOf p (fun u ↦ (model a).noise (process u) 1) law volume →
       Integrable (fun y ↦ negMulLog (p y)) → ∀ᵐ u ∂law, Tendsto (fun N : ℕ ↦
@@ -681,14 +687,17 @@ theorem minimizing_parameter_fixed_counterexample :
       eventually_gt_atTop 0] with N h1 hN
     obtain ⟨N, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
     exact (div_le_div_of_nonneg_right (dependence_noise_le hε.1 N) (Nat.cast_nonneg _)).trans h1.le
-  filter_upwards [hS 0 p₁ hp₁' hpi₁, hS (-2) p₂ hp₂ hpi₂] with u h1 h2
+  filter_upwards [hS 0 p₁ hp₁' hpi₁, hS (-2) p₂ hp₂ hpi₂, hpos₁] with u h1 h2 hu
   have h3 := (h1.add hℓ₁).sub (h2.add hℓ₂)
   filter_upwards [h3.eventually (gt_mem_nhds (show _ < (0 : ℝ) by linarith)), hD,
     eventually_gap_le hε.1 hε.2, eventually_gt_atTop 0] with N h4 h5 h6 hN
   have hN' : (0 : ℝ) < N := by exact_mod_cast hN
   refine ⟨?_, ?_⟩
   · rw [← add_div, ← add_div, ← sub_div, div_lt_iff₀ hN', zero_mul, sub_neg] at h4
-    exact h4
+    change extNoiseLength N ε p₁ ((model 0).noise (process u)) + ℓ₁ N <
+      extNoiseLength N ε p₂ ((model (-2)).noise (process u)) + ℓ₂ N
+    rw [extNoiseLength_of_pos hε.1 fun t _ ↦ hu t, extNoiseLength_of_pos hε.1 fun t _ ↦ hpos₂ u t]
+    exact_mod_cast h4
   · have h7 : (fun u (t : Fin N) ↦ (model 0).noise (process u) t) = dataVec N :=
       funext fun u ↦ funext fun t ↦ he₁ u t
     change truncatedDependence ε (fun u (t : Fin N) ↦ (model (-2)).noise (process u) t) law / N +

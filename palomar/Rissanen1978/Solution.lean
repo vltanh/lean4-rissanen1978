@@ -156,11 +156,12 @@ theorem equation3_6 {x : Ω → Fin N → ℝ} (hx : Measurable x) {φ : (Fin N 
   filter_upwards [self_mem_nhdsWithin] with ε hε
   exact hμ ε hε
 
-/-- **The minimization of `R_ε`** (p. 469). Let the data have a joint density of finite entropy, and
-let `φ θ` be the correspondence between the data and the noise in the model `θ`, for models that
-preserve volumes. For every model `θ'` and `η > 0`, all `ε` below a bound that depends on them have
-this property: a model whose sum `∑ᵢ H_ε(eᵢ)` is at most that of `θ'`, such as one that minimizes
-the sum, has a measure `R_ε(e₁, …, e_N)` at most that of `θ'` plus `η`. -/
+/-- **The minimization of `R_ε`** (p. 469). Let the data have a joint density of finite entropy, let
+`φ θ` be the correspondence between the data and the noise in the model `θ`, for models that
+preserve volumes, and let the values of the noise, rounded to integers, have finite entropies. For
+every model `θ'` and `η > 0`, all `ε` below a bound that depends on them have this property: a model
+whose sum `∑ᵢ H_ε(eᵢ)` is at most that of `θ'`, such as one that minimizes the sum, has a measure
+`R_ε(e₁, …, e_N)` at most that of `θ'` plus `η`. -/
 theorem minimization {Θ : Type*} {x : Ω → Fin N → ℝ} (hx : HasFiniteEntropy P x)
     {φ : Θ → (Fin N → ℝ) ≃ᵐ (Fin N → ℝ)} (hφ : ∀ θ, MeasurePreserving (φ θ))
     (h : ∀ θ i, Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (φ θ (x ω) i) = k}))

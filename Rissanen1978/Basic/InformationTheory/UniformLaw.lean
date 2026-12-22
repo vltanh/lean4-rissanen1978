@@ -36,7 +36,7 @@ theorem isDensityOf_of_isUniform {E : Type*} [MeasurableSpace E] {ν : Measure E
     rw [h2]
     exact (integrableOn_const h1).integrable_indicator hs
 
-/-- The integer part of a bounded random variable has a finite entropy. -/
+/-- The nearest integer to a bounded random variable has a finite entropy. -/
 theorem finiteLawEntropy_round_of_bounded {z : Ω → ℝ} (hz : Measurable z) {C : ℝ}
     (h : ∀ᵐ ω ∂P, |z ω| ≤ C) : FiniteLawEntropy (P.map fun ω ↦ round (z ω)) := by
   have hm : Measurable fun ω ↦ round (z ω) := by

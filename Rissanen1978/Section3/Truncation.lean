@@ -62,8 +62,8 @@ structure HasEntropy (e : Ω → ι → ℝ) (f : (ι → ℝ) → ℝ) (P : Mea
   isDensityOf : IsDensityOf f e P volume
   integrable : Integrable fun x ↦ negMulLog (f x)
 
-/-- A random vector with a density of finite entropy whose components have integer parts of finite
-entropy: then all the entropies of (3.5) are finite, for every precision. -/
+/-- A random vector with a density of finite entropy whose components, rounded to integers, have
+finite entropies: then all the entropies of (3.5) are finite, for every precision. -/
 structure IsRegular (e : Ω → ι → ℝ) (f : (ι → ℝ) → ℝ) (P : Measure Ω) : Prop extends
     HasEntropy e f P where
   finite : ∀ i, FiniteLawEntropy (P.map fun ω ↦ round (e ω i))
@@ -161,14 +161,15 @@ theorem HasEntropy.comp {x : Ω → ι → ℝ} {f : (ι → ℝ) → ℝ} (hx :
     hφ.symm.integrable_comp_emb φ.symm.measurableEmbedding |>.2 hx.integrable⟩, h⟩,
     hφ.symm.integral_comp' fun x ↦ negMulLog (f x)⟩
 
-/-- **The minimization of `R_ε`** (`rem:min`). Let `θ` range over models that preserve volumes,
-`φ θ` being the correspondence between the data and the noise, and let `e^θ = φ θ (x)`. Then for
-small `ε` the function `θ ↦ R_ε(e^θ)` is, up to a constant and a term that tends to zero, the sum
-`θ ↦ ∑ᵢ H_ε(eᵢ^θ)`. For every model `θ'` and every `η > 0`, all `ε` below a bound that depends on
-them have the property that each model whose sum is at most that of `θ'`, such as one that minimizes
-the sum, has a measure `R_ε` that is at most that of `θ'`, up to `η`. Among finitely many models one
-bound serves for all `θ'`, and conversely, for all small `ε`, a model minimizing `R_ε` minimizes the
-sum up to `η`.
+/-- **The minimization of `R_ε`** (`rem:min`). Let `θ` range over models that preserve volumes, `φ
+θ` being the correspondence between the data and the noise, and let `e^θ = φ θ (x)`. Let the data
+have a joint density of finite entropy, and let the values of the noise, rounded to integers, have
+finite entropies. Then for small `ε` the function `θ ↦ R_ε(e^θ)` is, up to a constant and a term
+that tends to zero, the sum `θ ↦ ∑ᵢ H_ε(eᵢ^θ)`. For every model `θ'` and every `η > 0`, all `ε`
+below a bound that depends on them have the property that each model whose sum is at most that of
+`θ'`, such as one that minimizes the sum, has a measure `R_ε` that is at most that of `θ'`, up to
+`η`. Hence, among finitely many models, one bound serves for all `θ'`. For finitely many models the
+converse holds too: for all small `ε`, a model minimizing `R_ε` minimizes the sum up to `η`.
 
 The print concludes this for all invertible models. For those it is false:
 `minimization_counterexample`.
@@ -226,7 +227,9 @@ theorem minimization {Θ : Type*} {x : Ω → ι → ℝ} {f : (ι → ℝ) → 
     linarith
 
 /-- The minimization of `R_ε` over models (3.2) that preserve volumes, such as the linear ones
-(4.1), with the noise `e^θ` that the model `θ` assigns to the data `x₁, …, x_N`. -/
+(4.1), with the noise `e^θ` that the model `θ` assigns to the data `x₁, …, x_N`. As in
+`minimization`, the data have a joint density of finite entropy, and the values of the noise,
+rounded to integers, have finite entropies. -/
 theorem minimization_models {Θ : Type*} {N : ℕ} {x : Ω → ℕ → ℝ} {f : (Fin N → ℝ) → ℝ}
     (hx : HasEntropy (fun ω (t : Fin N) ↦ x ω t) f P) {n m : Θ → ℕ}
     {M : ∀ θ, DynamicModel (n θ) (m θ)} (hM : ∀ θ, (M θ).VolumePreserving)

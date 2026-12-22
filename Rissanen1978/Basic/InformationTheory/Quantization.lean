@@ -280,9 +280,9 @@ theorem ae_tendsto_cellMean {f : (ι → ℝ) → ℝ} (hf : IsProbDensity f) :
 
 /-! ### The comparison function -/
 
-/-- When the entropy of the integer parts is finite, there is a function `l` on `ℝ^N`, Lipschitz for
-the norm `∑ᵢ |xᵢ|`, whose exponential is integrable and which is integrable for the law of density
-`f`. -/
+/-- When the entropy of the vector rounded to integers is finite, there is a function `l` on `ℝ^N`,
+Lipschitz for the norm `∑ᵢ |xᵢ|`, whose exponential is integrable and which is integrable for the
+law of density `f`. -/
 theorem exists_lipschitz_comparison {f : (ι → ℝ) → ℝ} (hf : IsProbDensity f)
     (h1 : FiniteLawEntropy ((densityLaw f).map (truncate 1))) :
     ∃ l : (ι → ℝ) → ℝ, Continuous l ∧ (∀ x y, |l x - l y| ≤ ∑ i, |x i - y i|) ∧
@@ -485,8 +485,8 @@ theorem diffEntropy_le_lawEntropy_truncate (hh : Integrable fun x ↦ negMulLog 
   linarith
 
 /-- **Rényi's theorem on the entropy of truncated variables**: `H_ε + N log ε → h(f)` as `ε → 0`,
-for a random vector of `ℝ^N` whose density has the finite entropy `h(f)`, when the entropy of its
-integer parts is finite. -/
+for a random vector of `ℝ^N` whose density has the finite entropy `h(f)`, when the entropy of the
+vector rounded to integers is finite. -/
 theorem tendsto_lawEntropy_truncate (hh : Integrable fun x ↦ negMulLog (f x)) :
     Tendsto (fun ε ↦ lawEntropy ((densityLaw f).map (truncate ε)) + Fintype.card ι * log ε)
       (𝓝[>] 0) (𝓝 (diffEntropy f)) := by

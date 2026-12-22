@@ -45,17 +45,21 @@ theorem tendsto_mean_truncatedEntropy₁ {T : Ω → Ω} (hT : MeasurePreserving
 variable [IsProbabilityMeasure P] {T : Ω → Ω} {ξ : Ω → ℝ}
 
 /-- **The minimizing parameters in the limit, at a fixed precision** (`rem:limit-minimizer`). Let
-the data `x_t = ξ(T^t ω)` be stationary and ergodic, let `θ` range over finitely many models
-`x_t = f(x_{t-1}, …, x_{t-n}, e_t)` that preserve volumes, each used with the density `p θ` of its
-stationary noise, and let the second term `ℓ` of the length be small compared with `N`. Let `θ'` be
-one of the models, and let the entropy per value of its stationary noise exceed that of the data by
-at most `c`: for every `η > 0`, some block of `k` values of the noise has an entropy at most
-`k (h(x₁, …, x_N) / N + c + η)` for all large `N`. Then, for every `η > 0` and all small `ε`, almost
-surely for all large `N` each model `θ` with a length (3.3) at most that of `θ'` has a measure of
-independence `(1/N) R_ε(e₁, …, e_N)` at most that of `θ'` plus `c + η`.
+the data `x_t = ξ(T^t ω)` be stationary and ergodic, let `θ` range over finitely many models `x_t =
+f(x_{t-1}, …, x_{t-n}, e_t)` that preserve volumes, each used with the density `p θ` of its
+stationary noise, and let the second term `ℓ` of the length be small compared with `N`. Let the data
+have joint densities of finite entropy, let the densities `p θ` have finite entropies, and let the
+rounded values of the noise have finite entropies. Let `θ'` be one of the models, whose density is
+positive at the first `n` values of its noise, and let the entropy per value of its stationary noise
+exceed that of the data by at most `c`: for every `η > 0`, some block of `k` values of the noise has
+an entropy at most `k (h(x₁, …, x_N) / N + c + η)` for all large `N`. Then, for every `η > 0` and
+all small `ε`, almost surely for all large `N` each model `θ` with a length (3.3) at most that of
+`θ'` has a measure of independence `(1/N) R_ε(e₁, …, e_N)` at most that of `θ'` plus `c + η`.
 
 With `c = 0` this is the claim of the print for the comparison with `θ'`. The constant cannot be
-left out: `minimizing_parameter_fixed_counterexample`. -/
+left out: `minimizing_parameter_fixed_counterexample`. The first values of the noise, which the
+initial conditions `x_i = 0` give another distribution than the later ones, can lie where `p θ'`
+vanishes. The length of `θ'` is then infinite for every `N`, however independent its noise is. -/
 theorem minimizing_parameter_fixed {Θ : Type*} [Finite Θ] {n : Θ → ℕ}
     {M : ∀ θ, DynamicModel (n θ) 0} (hT : Ergodic T P) (hξ : Measurable ξ)
     (hM : ∀ θ, (M θ).VolumePreserving) {f : ∀ N, (Fin N → ℝ) → ℝ}
@@ -63,13 +67,14 @@ theorem minimizing_parameter_fixed {Θ : Type*} [Finite Θ] {n : Θ → ℕ}
     (hp : ∀ θ, IsDensityOf (p θ) (fun ω ↦ (M θ).noise (fun s ↦ ξ (T^[s] ω)) (n θ)) P volume)
     (hpi : ∀ θ, Integrable fun y ↦ negMulLog (p θ y))
     (hfin : ∀ θ t, FiniteLawEntropy (P.map fun ω ↦ round ((M θ).noise (fun s ↦ ξ (T^[s] ω)) t)))
-    {ℓ : Θ → ℕ → ℝ} (hℓ : ∀ θ, Tendsto (fun N : ℕ ↦ ℓ θ N / N) atTop (𝓝 0)) {θ' : Θ} {c : ℝ}
+    {ℓ : Θ → ℕ → ℝ} (hℓ : ∀ θ, Tendsto (fun N : ℕ ↦ ℓ θ N / N) atTop (𝓝 0)) {θ' : Θ}
+    (hpos : ∀ t < n θ', ∀ᵐ ω ∂P, 0 < p θ' ((M θ').noise (fun s ↦ ξ (T^[s] ω)) t)) {c : ℝ}
     (hc : ∀ η > 0, ∃ k ≠ 0, ∃ g : (Fin k → ℝ) → ℝ,
       HasEntropy (fun ω (i : Fin k) ↦ (M θ').noise (fun s ↦ ξ (T^[s] ω)) (n θ' + i)) g P ∧
         ∀ᶠ N : ℕ in atTop, diffEntropy g / k ≤ diffEntropy (f N) / N + c + η) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ ε in 𝓝[>] 0, ∀ᵐ ω ∂P, ∀ᶠ N : ℕ in atTop, ∀ θ,
-      ∑ t ∈ range N, -log (ε * p θ ((M θ).noise (fun s ↦ ξ (T^[s] ω)) t)) + ℓ θ N ≤
-          ∑ t ∈ range N, -log (ε * p θ' ((M θ').noise (fun s ↦ ξ (T^[s] ω)) t)) + ℓ θ' N →
+      extNoiseLength N ε (p θ) ((M θ).noise fun s ↦ ξ (T^[s] ω)) + ℓ θ N ≤
+          extNoiseLength N ε (p θ') ((M θ').noise fun s ↦ ξ (T^[s] ω)) + ℓ θ' N →
         truncatedDependence ε (fun ω (t : Fin N) ↦ (M θ).noise (fun s ↦ ξ (T^[s] ω)) t) P / N ≤
           truncatedDependence ε (fun ω (t : Fin N) ↦ (M θ').noise (fun s ↦ ξ (T^[s] ω)) t) P / N +
             c + η := by
@@ -108,7 +113,14 @@ theorem minimizing_parameter_fixed {Θ : Type*} [Finite Θ] {n : Θ → ℕ}
   have hS : ∀ᵐ ω ∂P, ∀ θ, Tendsto (fun N : ℕ ↦ (∑ t ∈ range N, -log (ε * p θ (e θ ω t))) / N) atTop
       (𝓝 (diffEntropy (p θ) - log ε)) := ae_all_iff.2 fun θ ↦
     ((noiseLength_limit hT (hem θ _) (hp θ) (hpi θ) (hfin θ _) (hst θ)).1 ε hε).1
-  filter_upwards [hS] with ω hS
+  have hpos' : ∀ᵐ ω ∂P, ∀ t, 0 < p θ' (e θ' ω t) := ae_all_iff.2 fun t ↦ by
+    rcases lt_or_ge t (n θ') with ht | ht
+    · exact hpos t ht
+    · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le ht
+      simp only [hst θ']
+      exact (hT.toMeasurePreserving.iterate k).quasiMeasurePreserving.ae
+        ((hp θ').ae_pos (hem θ' _))
+  filter_upwards [hS, hpos'] with ω hS hpos'
   have hmean : ∀ θ, Tendsto
       (fun N : ℕ ↦ (∑ t ∈ range N, truncatedEntropy₁ ε (fun ω ↦ e θ ω t) P) / N) atTop
       (𝓝 (truncatedEntropy₁ ε (fun ω ↦ e θ ω (n θ)) P)) := fun θ ↦
@@ -125,7 +137,8 @@ theorem minimizing_parameter_fixed {Θ : Type*} [Finite Θ] {n : Θ → ℕ}
     eventually_blockEntropy_div_le (z := fun ω ↦ e θ' ω (n θ')) hT.toMeasurePreserving (hst θ')
       (hem θ') (hfε θ' ε hε) hk (show 0 < η / 12 by positivity)] with N N1 N2 N3 N4 hN N5 θ hθ
   have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
-  have h1 := div_le_div_of_nonneg_right hθ hNpos.le
+  have h1 := div_le_div_of_nonneg_right
+    (sum_le_of_extNoiseLength_le hε (fun t _ ↦ hpos' t) hθ) hNpos.le
   rw [add_div, add_div] at h1
   obtain ⟨g₁, hg₁, hg₁'⟩ := hr θ N
   obtain ⟨g₂, hg₂, hg₂'⟩ := hr θ' N

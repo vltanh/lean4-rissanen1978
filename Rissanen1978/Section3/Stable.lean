@@ -10,9 +10,9 @@ public import Mathlib.Analysis.Complex.JensenFormula
 For the linear models (4.1) with `m = 0` the stationary noise is the output of a filter applied to
 the data. By Shannon's theorem on the entropy behind a filter, the entropy per value of the noise
 exceeds that of the data by the mean of `log |1 + a₁ z + ⋯ + aₙ zⁿ|` over the unit circle. When the
-polynomial has no zero in the closed unit disc, that is, when the model is stable, this mean is
-zero. The model with the least length is then at most as dependent as the stable model, in the limit
-of many observations at a fixed small precision (`minimizing_parameter_fixed`). -/
+polynomial has no zero in the open unit disc, as for a stable model, this mean is zero. The model
+with the least length is then at most as dependent as this model, in the limit of many observations
+at a fixed small precision (`minimizing_parameter_fixed`). -/
 
 @[expose] public section
 
@@ -20,7 +20,7 @@ open MeasureTheory Real Filter Topology InformationTheory Finset
 
 namespace Rissanen1978
 
-/-- The integer part of a square integrable variable has a finite entropy. -/
+/-- The nearest integer to a square integrable variable has a finite entropy. -/
 theorem finiteLawEntropy_round_of_sq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {z : Ω → ℝ} (hz : Measurable z) (h : Integrable (fun ω ↦ z ω ^ 2) P) :
     FiniteLawEntropy (P.map fun ω ↦ round (z ω)) := by
@@ -110,15 +110,28 @@ theorem analyticOnNhd_arPolynomial (s : Set ℂ) : AnalyticOnNhd ℂ (arPolynomi
   unfold arPolynomial
   fun_prop
 
-/-- For a polynomial without zeros in the closed unit disc, the mean of the logarithm of the
-frequency response is zero. -/
-theorem integral_log_freqResponse (h : ∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomial a z ≠ 0) :
+/-- For a polynomial without zeros in the open unit disc, the mean of the logarithm of the frequency
+response is zero. This is Jensen's formula: a zero on the unit circle contributes `log 1 = 0`. -/
+theorem integral_log_freqResponse (h : ∀ z : ℂ, ‖z‖ < 1 → arPolynomial a z ≠ 0) :
     ∫ ν in (-1 / 2 : ℝ)..(1 / 2), log ‖freqResponse (arResponse a) ν‖ = 0 := by
-  have h1 := (analyticOnNhd_arPolynomial a
-      (Metric.closedBall 0 |1|)).circleAverage_log_norm_of_ne_zero
-    fun z hz ↦ h z (by simpa using hz)
   have h0 : arPolynomial a 0 = 1 := by simp [arPolynomial]
-  rw [h0, norm_one, log_one, circleAverage_def, smul_eq_zero] at h1
+  have hA := analyticOnNhd_arPolynomial a (Metric.closedBall 0 |1|)
+  have h1 : circleAverage (fun z ↦ log ‖arPolynomial a z‖) 0 1 = 0 := by
+    rw [hA.circleAverage_log_norm (by rw [h0]; exact one_ne_zero), h0, norm_one, log_one, add_zero]
+    refine finsum_eq_zero_of_forall_eq_zero fun u ↦ ?_
+    by_cases hu : u ∈ Metric.closedBall (0 : ℂ) |1|
+    · by_cases hz : arPolynomial a u = 0
+      · have h1 : ‖u‖ = 1 := le_antisymm (by simpa using hu) (not_lt.1 fun h2 ↦ h u h2 hz)
+        simp [h1]
+      · have h1 : (MeromorphicOn.divisor (arPolynomial a) (Metric.closedBall 0 |1|)) u = 0 := by
+          rw [MeromorphicOn.AnalyticOnNhd.divisor_apply hA hu,
+            (hA u hu).analyticOrderAt_eq_zero.2 hz]
+          simp
+        rw [h1]
+        simp
+    · rw [Function.locallyFinsuppWithin.apply_eq_zero_of_notMem _ hu]
+      simp
+  rw [circleAverage_def, smul_eq_zero] at h1
   have h2 := h1.resolve_left (inv_ne_zero two_pi_pos.ne')
   set g : ℝ → ℝ := fun θ ↦ log ‖arPolynomial a (circleMap 0 1 θ)‖ with hg
   have hper : Function.Periodic g (2 * π) := fun θ ↦ by
@@ -132,6 +145,42 @@ theorem integral_log_freqResponse (h : ∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomi
   rw [← h4]
   refine intervalIntegral.integral_congr fun ν _ ↦ ?_
   simp only [hg, freqResponse_arResponse, neg_mul]
+
+theorem intervalIntegrable_log_freqResponse :
+    IntervalIntegrable (fun ν ↦ log ‖freqResponse (arResponse a) ν‖) volume (-1 / 2) (1 / 2) := by
+  have hf : MeromorphicOn (fun ν : ℝ ↦ freqResponse (arResponse a) ν)
+      (Set.uIcc (-1 / 2) (1 / 2)) := by
+    intro ν _
+    refine AnalyticAt.meromorphicAt ?_
+    simp only [freqResponse_arResponse, arPolynomial, circleMap]
+    have h1 : AnalyticAt ℝ (fun ν : ℝ ↦ Complex.exp (((-(2 * π * ν) : ℝ) : ℂ) * Complex.I)) ν := by
+      have h2 : AnalyticAt ℝ (fun ν : ℝ ↦ -(2 * π * ν)) ν := by fun_prop
+      exact (analyticAt_cexp.restrictScalars (𝕜 := ℝ)).comp
+        (((Complex.ofRealCLM.analyticAt _).comp h2).mul analyticAt_const)
+    refine analyticAt_const.add (Finset.analyticAt_fun_sum _ fun i _ ↦ analyticAt_const.mul ?_)
+    exact (analyticAt_const.add (analyticAt_const.mul h1)).pow _
+  exact hf.intervalIntegrable_log_norm
+
+/-- The frequency response vanishes at countably many points at most. -/
+theorem ae_freqResponse_ne_zero : ∀ᵐ ν : ℝ, freqResponse (arResponse a) ν ≠ 0 := by
+  let p : Polynomial ℂ := 1 + ∑ i : Fin n, Polynomial.C (a i : ℂ) * Polynomial.X ^ ((i : ℕ) + 1)
+  have hp : ∀ z, p.eval z = arPolynomial a z := fun z ↦ by
+    simp [p, arPolynomial, Polynomial.eval_finsetSum]
+  have hp0 : p ≠ 0 := fun h ↦ by
+    have := hp 0
+    rw [h] at this
+    simp [arPolynomial] at this
+  have hfin : {z : ℂ | arPolynomial a z = 0}.Countable :=
+    (p.rootSet_finite ℂ).countable.mono fun z hz ↦ by
+      rw [Polynomial.mem_rootSet]
+      exact ⟨hp0, by simpa [← hp] using hz⟩
+  have h1 := (hfin.preimage_circleMap 0 one_ne_zero).preimage
+    (f := fun ν : ℝ ↦ -(2 * π * ν)) (fun x y h ↦ by
+      have := two_pi_pos.ne'
+      simpa [this, pi_ne_zero] using h)
+  rw [ae_iff]
+  refine measure_mono_null (fun ν hν ↦ ?_) (h1.measure_zero volume)
+  simpa [freqResponse_arResponse] using hν
 
 /-- The noise of the model is, from the time `n` on, the output of the filter applied to the data.
 -/
@@ -154,14 +203,14 @@ theorem noise_eq_filterSeq (x : ℤ → ℝ) (t : ℕ) :
 
 end Filter
 
-/-- The entropy of the stationary noise of a stable autoregressive model: some blocks of it have an
-entropy per value that is not larger than that of the data, up to `η`. This is Shannon's theorem on
-the entropy behind a filter. -/
+/-- The entropy of the stationary noise of an autoregressive model whose polynomial has no zero in
+the open unit disc: some blocks of it have an entropy per value that is not larger than that of the
+data, up to `η`. This is Shannon's theorem on the entropy behind a filter. -/
 theorem exists_block_entropy_le {μ : Measure (ℤ → ℝ)} [IsProbabilityMeasure μ]
     (hμ : MeasurePreserving sampleShift μ μ) (h₂ : Integrable (fun x : ℤ → ℝ ↦ x 0 ^ 2) μ)
     {f : ∀ N, (Fin N → ℝ) → ℝ} (hf : ∀ N, HasEntropy (fun (x : ℤ → ℝ) (t : Fin N) ↦ x t) (f N) μ)
     {H : ℝ} (hH : Tendsto (fun N : ℕ ↦ diffEntropy (f N) / N) atTop (𝓝 H)) {n : ℕ} {a : Fin n → ℝ}
-    (ha : ∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomial a z ≠ 0) {η : ℝ} (hη : 0 < η) :
+    (ha : ∀ z : ℂ, ‖z‖ < 1 → arPolynomial a z ≠ 0) {η : ℝ} (hη : 0 < η) :
     ∃ k ≠ 0, ∃ g : (Fin k → ℝ) → ℝ,
       HasEntropy (fun x (i : Fin k) ↦
         (DynamicModel.linear (n := n) (m := 0) (Sum.elim a Fin.elim0)).noise
@@ -173,15 +222,6 @@ theorem exists_block_entropy_le {μ : Measure (ℤ → ℝ)} [IsProbabilityMeasu
   have hstat : IsStationarySequence X μ := by rwa [IsStationarySequence, hlaw]
   have hsum := summable_arResponse a
   have hR := memLp_freqResponse hsum
-  have hne : ∀ ν, freqResponse (arResponse a) ν ≠ 0 := fun ν ↦ by
-    rw [freqResponse_arResponse]
-    exact ha _ (by rw [norm_circleMap_zero, abs_one])
-  have hcont : Continuous fun ν ↦ freqResponse (arResponse a) ν := by
-    simp only [freqResponse_arResponse]
-    have h1 : Continuous (arPolynomial a) := by unfold arPolynomial; fun_prop
-    exact h1.comp ((continuous_circleMap 0 1).comp (by fun_prop))
-  have hlog : IntervalIntegrable (fun ν ↦ log ‖freqResponse (arResponse a) ν‖) volume (-1 / 2)
-      (1 / 2) := (hcont.norm.log fun ν ↦ norm_ne_zero_iff.2 (hne ν)).intervalIntegrable _ _
   have hZ : IsFilterOutput (fun j ↦ (impulseResponse (freqResponse (arResponse a)) j).re) X
       (filterSeq (arResponse a) X) μ := by
     have h1 : (fun j ↦ (impulseResponse (freqResponse (arResponse a)) j).re) = arResponse a := by
@@ -192,7 +232,8 @@ theorem exists_block_entropy_le {μ : Measure (ℤ → ℝ)} [IsProbabilityMeasu
   obtain ⟨q, hq, hqi, hqH⟩ := HasDiffEntropyRate.exists_of_isFilterOutput (p := f) hH hXm hstat h₂
     (fun N ↦ ⟨(hf N).isDensityOf.nonneg, (hf N).isDensityOf.aemeasurable,
       (hf N).isDensityOf.map_eq⟩)
-    (fun N ↦ (hf N).integrable) hR (freqResponse_neg _) hlog (ae_of_all _ hne) hZ
+    (fun N ↦ (hf N).integrable) hR (freqResponse_neg _)
+    (intervalIntegrable_log_freqResponse a) (ae_restrict_of_ae (ae_freqResponse_ne_zero a)) hZ
   rw [integral_log_freqResponse a ha, add_zero] at hqH
   have h1 : ∀ᶠ k : ℕ in atTop, diffEntropy (q k) / k < H + η / 2 :=
     Tendsto.eventually hqH (gt_mem_nhds (by linarith))
@@ -230,17 +271,23 @@ theorem exists_block_entropy_le {μ : Measure (ℤ → ℝ)} [IsProbabilityMeasu
 data be a stationary ergodic sequence with a finite second moment, whose first `N` values have a
 density `f N` with an entropy `h(f N)` such that `h(f N) / N` has a finite limit. Let `θ` range over
 finitely many models (4.1) with `m = 0`, each used with the density `p θ` of its stationary noise,
-and let the second term `ℓ` of the length be small compared with `N`. Then, for every `η > 0` and
-all small `ε`, almost surely for all large `N` a model with the least length (3.3) has a measure of
-independence `(1/N) R_ε(e₁, …, e_N)` at most that of each stable model `θ'` plus `η`: a model is
-stable when `1 + a₁ z + ⋯ + aₙ zⁿ` has no zero in the closed unit disc.
+which has a finite entropy, and let the second term `ℓ` of the length be small compared with `N`.
+Then, for every `η > 0` and all small `ε`, almost surely for all large `N` a model with the least
+length (3.3) has a measure of independence `(1/N) R_ε(e₁, …, e_N)` at most that of `θ'` plus `η`,
+for each model `θ'` with two properties. The polynomial `1 + a₁ z + ⋯ + aₙ zⁿ` has no zero in the
+open unit disc: this holds for the stable models, which have no zero in the closed disc, and also
+for models such as `x_t = x_{t-1} + e_t`. And the density of `θ'` is positive at the first `n`
+values of the noise, as a Gaussian density is.
 
-The print has no condition on the models. Without stability of `θ'` the claim is false:
-`minimizing_parameter_fixed_counterexample`.
+The print has no condition on the models. A zero in the open disc can make the claim false:
+`minimizing_parameter_fixed_counterexample`. The first `n` values of the noise have another
+distribution than the later ones, by the initial conditions `x_i = 0`. When the density vanishes at
+one of them, the length of `θ'` is infinite for every `N`, however independent its noise is.
 
 Departure from the paper: the paper passes from one `N` to the limit without an argument. For a
 fixed precision this needs that the stationary noise of `θ'` has no more entropy per value than the
-data, which Shannon's theorem on the entropy behind a filter gives for a stable model. -/
+data, which Shannon's theorem on the entropy behind a filter gives when there is no zero in the open
+disc. -/
 theorem minimizing_parameter_stable {μ : Measure (ℤ → ℝ)} [IsProbabilityMeasure μ]
     (hμ : Ergodic sampleShift μ) (h₂ : Integrable (fun x : ℤ → ℝ ↦ x 0 ^ 2) μ)
     {f : ∀ N, (Fin N → ℝ) → ℝ} (hf : ∀ N, HasEntropy (fun (x : ℤ → ℝ) (t : Fin N) ↦ x t) (f N) μ)
@@ -251,9 +298,10 @@ theorem minimizing_parameter_stable {μ : Measure (ℤ → ℝ)} [IsProbabilityM
     (hpi : ∀ θ, Integrable fun y ↦ negMulLog (p θ y)) {ℓ : Θ → ℕ → ℝ}
     (hℓ : ∀ θ, Tendsto (fun N : ℕ ↦ ℓ θ N / N) atTop (𝓝 0)) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ ε in 𝓝[>] 0, ∀ᵐ x ∂μ, ∀ᶠ N : ℕ in atTop, ∀ θ,
-      (∀ θ', ∑ t ∈ range N, -log (ε * p θ (e θ x t)) + ℓ θ N ≤
-        ∑ t ∈ range N, -log (ε * p θ' (e θ' x t)) + ℓ θ' N) →
-      ∀ θ', (∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomial (a θ') z ≠ 0) →
+      (∀ θ', extNoiseLength N ε (p θ) (e θ x) + ℓ θ N ≤
+        extNoiseLength N ε (p θ') (e θ' x) + ℓ θ' N) →
+      ∀ θ', (∀ z : ℂ, ‖z‖ < 1 → arPolynomial (a θ') z ≠ 0) →
+        (∀ t < n θ', ∀ᵐ x ∂μ, 0 < p θ' (e θ' x t)) →
         truncatedDependence ε (fun x (t : Fin N) ↦ e θ x t) μ / N ≤
           truncatedDependence ε (fun x (t : Fin N) ↦ e θ' x t) μ / N + η := by
   have : Countable Θ := Finite.to_countable
@@ -288,15 +336,15 @@ theorem minimizing_parameter_stable {μ : Measure (ℤ → ℝ)} [IsProbabilityM
   have hfin : ∀ θ t, FiniteLawEntropy (μ.map fun x ↦ round (e θ x t)) := fun θ t ↦
     finiteLawEntropy_round_of_sq (hem θ t)
       ((memLp_two_iff_integrable_sq (hem θ t).aestronglyMeasurable).1 (hL2 θ t))
-  have key : ∀ θ', (∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomial (a θ') z ≠ 0) →
-      ∀ᶠ ε in 𝓝[>] 0, ∀ᵐ x ∂μ, ∀ᶠ N : ℕ in atTop, ∀ θ,
-        ∑ t ∈ range N, -log (ε * p θ (e θ x t)) + ℓ θ N ≤
-            ∑ t ∈ range N, -log (ε * p θ' (e θ' x t)) + ℓ θ' N →
+  have key : ∀ θ', ((∀ z : ℂ, ‖z‖ < 1 → arPolynomial (a θ') z ≠ 0) ∧
+      ∀ t < n θ', ∀ᵐ x ∂μ, 0 < p θ' (e θ' x t)) → ∀ᶠ ε in 𝓝[>] 0, ∀ᵐ x ∂μ, ∀ᶠ N : ℕ in atTop, ∀ θ,
+        extNoiseLength N ε (p θ) (e θ x) + ℓ θ N ≤ extNoiseLength N ε (p θ') (e θ' x) + ℓ θ' N →
           truncatedDependence ε (fun x (t : Fin N) ↦ e θ x t) μ / N ≤
-            truncatedDependence ε (fun x (t : Fin N) ↦ e θ' x t) μ / N + 0 + η := fun θ' hθ' ↦ by
-    simp only [he'] at hp hfin ⊢
+            truncatedDependence ε (fun x (t : Fin N) ↦ e θ' x t) μ / N + 0 + η :=
+      fun θ' ⟨hθ', hpos⟩ ↦ by
+    simp only [he'] at hp hfin hpos ⊢
     refine minimizing_parameter_fixed (ξ := fun x : ℤ → ℝ ↦ x 0) (M := M) hμ (measurable_pi_apply 0)
-      hv (f := f) (fun N ↦ ?_) hp hpi hfin hℓ (fun η hη ↦ ?_) hη
+      hv (f := f) (fun N ↦ ?_) hp hpi hfin hℓ hpos (fun η hη ↦ ?_) hη
     · have h1 := hf N
       refine ⟨?_, ?_, h1.integrable⟩
       · have := h1.measurable
@@ -305,42 +353,10 @@ theorem minimizing_parameter_stable {μ : Measure (ℤ → ℝ)} [IsProbabilityM
     · have h1 := exists_block_entropy_le hμ.toMeasurePreserving h₂ hf hH hθ' hη
       simp only [hshift]
       exact h1
-  have key' : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ θ', (∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomial (a θ') z ≠ 0) →
-      ∀ᵐ x ∂μ, ∀ᶠ N : ℕ in atTop, ∀ θ,
-        ∑ t ∈ range N, -log (ε * p θ (e θ x t)) + ℓ θ N ≤
-            ∑ t ∈ range N, -log (ε * p θ' (e θ' x t)) + ℓ θ' N →
-          truncatedDependence ε (fun x (t : Fin N) ↦ e θ x t) μ / N ≤
-            truncatedDependence ε (fun x (t : Fin N) ↦ e θ' x t) μ / N + 0 + η := by
-    rw [eventually_all]
-    intro θ'
-    by_cases h : ∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomial (a θ') z ≠ 0
-    · filter_upwards [key θ' h] with ε hε _ using hε
-    · exact Eventually.of_forall fun ε h' ↦ absurd h' h
-  filter_upwards [key'] with ε hε
-  have h1 : ∀ᵐ x ∂μ, ∀ θ', (∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomial (a θ') z ≠ 0) →
-      ∀ᶠ N : ℕ in atTop, ∀ θ,
-        ∑ t ∈ range N, -log (ε * p θ (e θ x t)) + ℓ θ N ≤
-            ∑ t ∈ range N, -log (ε * p θ' (e θ' x t)) + ℓ θ' N →
-          truncatedDependence ε (fun x (t : Fin N) ↦ e θ x t) μ / N ≤
-            truncatedDependence ε (fun x (t : Fin N) ↦ e θ' x t) μ / N + 0 + η := by
-    rw [ae_all_iff]
-    intro θ'
-    by_cases h : ∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomial (a θ') z ≠ 0
-    · filter_upwards [hε θ' h] with x hx _ using hx
-    · exact ae_of_all _ fun x h' ↦ absurd h' h
-  filter_upwards [h1] with x hx
-  have h2 : ∀ᶠ N : ℕ in atTop, ∀ θ', (∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomial (a θ') z ≠ 0) → ∀ θ,
-        ∑ t ∈ range N, -log (ε * p θ (e θ x t)) + ℓ θ N ≤
-            ∑ t ∈ range N, -log (ε * p θ' (e θ' x t)) + ℓ θ' N →
-          truncatedDependence ε (fun x (t : Fin N) ↦ e θ x t) μ / N ≤
-            truncatedDependence ε (fun x (t : Fin N) ↦ e θ' x t) μ / N + 0 + η := by
-    rw [eventually_all]
-    intro θ'
-    by_cases h : ∀ z : ℂ, ‖z‖ ≤ 1 → arPolynomial (a θ') z ≠ 0
-    · filter_upwards [hx θ' h] with N hN _ using hN
-    · exact Eventually.of_forall fun N h' ↦ absurd h' h
-  filter_upwards [h2] with N hN θ hθ θ' hθ'
-  have h3 := hN θ' hθ' θ (hθ θ')
-  rwa [add_zero] at h3
+  filter_upwards [eventually_all.2 fun θ' ↦ eventually_imp_distrib_left.2 (key θ')] with ε hε
+  filter_upwards [ae_all_iff.2 fun θ' ↦ eventually_imp_distrib_left.2 (hε θ')] with x hx
+  filter_upwards [eventually_all.2 fun θ' ↦ eventually_imp_distrib_left.2 (hx θ')]
+    with N hN θ hθ θ' h1 h2
+  simpa only [add_zero] using hN θ' ⟨h1, h2⟩ θ (hθ θ')
 
 end Rissanen1978
