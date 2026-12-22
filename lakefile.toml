@@ -1,0 +1,35 @@
+name = "Rissanen1978"
+version = "0.1.0"
+keywords = ["math", "information-theory", "statistics"]
+description = "A Lean 4 formalization of Rissanen 1978, Modeling by Shortest Data Description"
+defaultTargets = ["Rissanen1978", "Palomar"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+maxSynthPendingDepth = 3
+
+# The ergodic theorem, the entropy of densities and of quantized densities.
+[[require]]
+name = "InformationTheory"
+git = "https://github.com/vltanh/lean4-information-theory"
+rev = "04c0dceb045979230ebe0ac962ab197be92edbf0"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+# The paper's library, in the namespace Rissanen1978: general mathematics in Rissanen1978/Basic/,
+# the results that the paper cites in Rissanen1978/External/, and its sections.
+[[lean_lib]]
+name = "Rissanen1978"
+globs = ["Rissanen1978.+"]
+
+# The Challenge and the Solution, the modules Rissanen1978.Challenge and Rissanen1978.Solution of the
+# source directory palomar/ (Comparator: palomar/Rissanen1978/comparator.json). Declared last: Lake
+# gives a module to the last library whose patterns match it, and the glob above matches these names.
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+roots = ["Rissanen1978.Challenge", "Rissanen1978.Solution"]
