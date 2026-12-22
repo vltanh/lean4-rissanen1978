@@ -104,6 +104,20 @@ theorem equation3_5 (h : ∀ i, FiniteLawEntropy (P.map fun l ↦ l i)) :
     · rw [neg_neg]; rfl
   exact ⟨hP, h1, h1.tsum_eq⟩
 
+omit [IsProbabilityMeasure P] in
+/-- The joint distribution is the product of its marginal distributions when the joint probabilities
+are the products of the marginal ones. -/
+theorem eq_pi_marginal_iff [IsFiniteMeasure P] :
+    P = (Measure.pi fun i ↦ P.map fun l ↦ l i) ↔
+      ∀ k, P.real {k} = ∏ i, (P.map fun l ↦ l i).real {k i} := by
+  have hpi : ∀ k : ι → ℤ, (Measure.pi fun i ↦ P.map fun l ↦ l i).real {k} =
+      ∏ i, (P.map fun l ↦ l i).real {k i} := fun k ↦ by
+    rw [measureReal_def, Measure.pi_singleton, ENNReal.toReal_prod]
+    rfl
+  refine ⟨fun h k ↦ by rw [← hpi k, ← h], fun h ↦ Measure.ext_of_singleton fun k ↦ ?_⟩
+  rw [← measureReal_eq_measureReal_iff, hpi k]
+  exact h k
+
 /-- The deviation (3.5) is a case of (2.2), hence it is nonnegative, and it vanishes only when the
 joint distribution is the product of its marginals (`rem:independent`). -/
 theorem dependence_nonneg_and_eq_zero_iff (h : ∀ i, FiniteLawEntropy (P.map fun l ↦ l i)) :
@@ -114,14 +128,8 @@ theorem dependence_nonneg_and_eq_zero_iff (h : ∀ i, FiniteLawEntropy (P.map fu
   have hq0 : ∀ k, 0 ≤ q k := fun _ ↦ Finset.prod_nonneg fun _ _ ↦ measureReal_nonneg
   have hqs : HasSum q 1 := hasSum_prod_marginal P
   have hpq : ∀ k, 0 < P.real {k} → 0 < q k := fun k ↦ prod_marginal_pos P
-  have hpi : ∀ k, (Measure.pi fun i ↦ P.map fun l ↦ l i).real {k} = q k := fun k ↦ by
-    rw [measureReal_def, Measure.pi_singleton, ENNReal.toReal_prod]
-    rfl
-  have h5 : P = (Measure.pi fun i ↦ P.map fun l ↦ l i) ↔ (fun k ↦ P.real {k}) = q := by
-    refine ⟨fun h5 ↦ funext fun k ↦ ?_, fun h5 ↦ Measure.ext_of_singleton fun k ↦ ?_⟩
-    · rw [← hpi k, ← h5]
-    · rw [← measureReal_eq_measureReal_iff, hpi k]
-      exact congrFun h5 k
+  have h5 : P = (Measure.pi fun i ↦ P.map fun l ↦ l i) ↔ (fun k ↦ P.real {k}) = q :=
+    eq_pi_marginal_iff.trans funext_iff.symm
   clear_value q
   have hps := hasSum_measureReal_singleton P
   obtain ⟨-, -, h2, -, h3⟩ := theorem1_countable (p := fun k ↦ P.real {k}) (q := q)

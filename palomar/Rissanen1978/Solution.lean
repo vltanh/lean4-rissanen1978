@@ -1,3 +1,257 @@
 module
 
-public import Mathlib.Data.Real.Basic
+public import Rissanen1978.Section2.TypeClass
+public import Rissanen1978.Section3.Truncation
+public import Rissanen1978.Section4.Criterion
+public import Rissanen1978.Section4.Structure
+
+/-! # Rissanen 1978: the theorems of the Challenge, proved
+
+Each theorem of `Rissanen1978.Challenge`, word for word, with its proof from the library. The lemmas
+before them translate the entropies of the Challenge, sums over the probabilities of events, into those
+of the library, which are entropies of laws. -/
+
+@[expose] public section
+
+namespace Rissanen1978
+
+open Real MeasureTheory InformationTheory
+
+section Bridge
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {N : ℕ}
+
+theorem map_round_real {z : Ω → ℝ} (hz : Measurable z) (ε : ℝ) (k : ℤ) :
+    (P.map fun ω ↦ round (z ω / ε)).real {k} = P.real {ω | round (z ω / ε) = k} :=
+  map_measureReal_apply ((measurable_round_div ε).comp hz) (measurableSet_singleton k)
+
+theorem map_truncate_real {e : Ω → Fin N → ℝ} (he : Measurable e) (ε : ℝ) (k : Fin N → ℤ) :
+    (P.map fun ω ↦ truncate ε (e ω)).real {k} = P.real {ω | ∀ i, round (e ω i / ε) = k i} := by
+  rw [map_measureReal_apply (measurable_truncate_comp he ε) (measurableSet_singleton k)]
+  congr 1
+  ext ω
+  exact funext_iff
+
+theorem entropyAt_eq {z : Ω → ℝ} (hz : Measurable z) (ε : ℝ) :
+    entropyAt P ε z = truncatedEntropy₁ ε z P := by
+  simp only [entropyAt, truncatedEntropy₁, lawEntropy, map_round_real hz]
+
+theorem jointEntropyAt_eq {e : Ω → Fin N → ℝ} (he : Measurable e) (ε : ℝ) :
+    jointEntropyAt P ε e = truncatedEntropy ε e P := by
+  simp only [jointEntropyAt, truncatedEntropy, lawEntropy, map_truncate_real he]
+
+theorem dependenceAt_eq {e : Ω → Fin N → ℝ} (he : Measurable e) (ε : ℝ) :
+    dependenceAt P ε e = truncatedDependence ε e P := by
+  have hm : ∀ i, Measurable fun ω ↦ e ω i := fun i ↦ (measurable_pi_apply i).comp he
+  simp only [dependenceAt, truncatedDependence, dependence, map_truncate_real he,
+    marginal_map_truncate he, map_round_real (hm _)]
+
+theorem finiteLawEntropy_round_iff {z : Ω → ℝ} (hz : Measurable z) (ε : ℝ) :
+    FiniteLawEntropy (P.map fun ω ↦ round (z ω / ε)) ↔
+      Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (z ω / ε) = k}) := by
+  simp only [FiniteLawEntropy, map_round_real hz]
+
+theorem finiteLawEntropy_round_one_iff {z : Ω → ℝ} (hz : Measurable z) :
+    FiniteLawEntropy (P.map fun ω ↦ round (z ω)) ↔
+      Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (z ω) = k}) := by
+  simpa using finiteLawEntropy_round_iff (P := P) hz 1
+
+theorem HasFiniteEntropies.exists_isRegular {e : Ω → Fin N → ℝ} (h : HasFiniteEntropies P e) :
+    ∃ f, IsRegular e f P := by
+  obtain ⟨f, h1, h2, h3, h4⟩ := h.exists_density
+  exact ⟨f, h.measurable, ⟨h2, h1.aemeasurable, h3⟩, h4, fun i ↦
+    (finiteLawEntropy_round_one_iff ((measurable_pi_apply i).comp h.measurable)).2 (h.summable i)⟩
+
+end Bridge
+
+end Rissanen1978
+
+namespace Rissanen1978Challenge
+
+open Rissanen1978 InformationTheory Real MeasureTheory Filter Topology ProbabilityTheory Finset
+
+/-- **Theorem 1** (Gibbs). For nonnegative numbers with `∑ pᵢ = ∑ qᵢ`, (2.1)
+`-∑ pᵢ log pᵢ ≤ -∑ pᵢ log qᵢ` and (2.2) `∑ pᵢ log (pᵢ / qᵢ) ≥ 0`, with equality if and only if `pᵢ = qᵢ`
+for all `i`. -/
+theorem theorem1 {n : ℕ} (p q : Fin n → ℝ) (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i)
+    (h : ∑ i, p i = ∑ i, q i) :
+    -∑ i, (p i : EReal) * elog (p i) ≤ -∑ i, (p i : EReal) * elog (q i) ∧
+      0 ≤ ∑ i, (p i : EReal) * elogDiv (p i) (q i) ∧
+      (-∑ i, (p i : EReal) * elog (p i) = -∑ i, (p i : EReal) * elog (q i) ↔ p = q) ∧
+      (∑ i, (p i : EReal) * elogDiv (p i) (q i) = 0 ↔ p = q) := by
+  exact Rissanen1978.theorem1 p q hp hq h
+
+/-- **Equation (2.4)**. For a stationary ergodic source of `n` symbols, whose shift is ergodic for the
+law `μ`, let `S` be the number of strings of `N` symbols in which each symbol occurs as often as in
+`x₁ … x_N`; it is `N! / (k₁! ⋯ kₙ!)`. Almost surely `(1/N) log₂ S → H(p₁, …, pₙ)`, with `pᵢ` the
+probability of the symbol `i`. -/
+theorem equation2_4 {n : ℕ} {μ : Measure (ℕ → Fin n)} [IsProbabilityMeasure μ]
+    (hμ : Ergodic (fun (x : ℕ → Fin n) t ↦ x (t + 1)) μ) :
+    (∀ (N : ℕ) (x : ℕ → Fin n),
+      (#{y : Fin N → Fin n | ∀ i, #{t | y t = i} = #{t : Fin N | x t = i}} : ℝ) =
+        N.factorial / ∏ i, ((#{t : Fin N | x t = i}).factorial : ℝ)) ∧
+      ∀ᵐ x ∂μ, Tendsto (fun N : ℕ ↦ 1 / N *
+        logb 2 #{y : Fin N → Fin n | ∀ i, #{t | y t = i} = #{t : Fin N | x t = i}}) atTop
+          (𝓝 (entropyBits fun i ↦ μ.real {x | x 0 = i})) := by
+  refine ⟨fun N x ↦ ?_, equation2_4_ergodic hμ⟩
+  have h1 := card_stringsWith (sum_symbolCount fun t : Fin N ↦ x t)
+  have h2 := Nat.prod_factorial_dvd_factorial_sum univ (symbolCount fun t : Fin N ↦ x t)
+  rw [sum_symbolCount] at h2
+  have h3 : (∏ i, ((symbolCount (fun t : Fin N ↦ x t) i).factorial : ℝ)) ≠ 0 :=
+    prod_ne_zero_iff.2 fun i _ ↦ by positivity
+  change (#(stringsWith N (symbolCount fun t : Fin N ↦ x t)) : ℝ) =
+    N.factorial / ∏ i, ((symbolCount (fun t : Fin N ↦ x t) i).factorial : ℝ)
+  rw [h1, Nat.cast_div h2 (by exact_mod_cast h3)]
+  push_cast
+  rfl
+
+section Independence
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {N : ℕ}
+
+/-- **Equation (3.5)**. For variables `e₁, …, e_N` whose truncated values have finite entropies,
+`R_ε(e₁, …, e_N) = ∑ᵢ H_ε(eᵢ) - H_ε(e₁, …, e_N) ≥ 0`, with equality if and only if the joint
+probabilities of the truncated values are the products of the marginal ones. -/
+theorem equation3_5 {e : Ω → Fin N → ℝ} (he : Measurable e) {ε : ℝ}
+    (h : ∀ i, Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (e ω i / ε) = k})) :
+    dependenceAt P ε e = ∑ i, entropyAt P ε (fun ω ↦ e ω i) - jointEntropyAt P ε e ∧
+      0 ≤ dependenceAt P ε e ∧
+      (dependenceAt P ε e = 0 ↔ ∀ k : Fin N → ℤ, P.real {ω | ∀ i, round (e ω i / ε) = k i} =
+        ∏ i, P.real {ω | round (e ω i / ε) = k i}) := by
+  have hm : ∀ i, Measurable fun ω ↦ e ω i := fun i ↦ (measurable_pi_apply i).comp he
+  have h1 : ∀ i, FiniteLawEntropy (P.map fun ω ↦ round (e ω i / ε)) := fun i ↦
+    (finiteLawEntropy_round_iff (hm i) ε).2 (h i)
+  have := isProbabilityMeasure_map_truncate_comp (P := P) he ε
+  have h2 := dependence_nonneg_and_eq_zero_iff (P := P.map fun ω ↦ truncate ε (e ω)) fun i ↦ by
+    rw [marginal_map_truncate he]; exact h1 i
+  simp only [dependenceAt_eq he, jointEntropyAt_eq he, entropyAt_eq (hm _)]
+  refine ⟨(truncatedDependence_eq he h1).2, h2.1, h2.2.trans ?_⟩
+  rw [eq_pi_marginal_iff]
+  simp only [marginal_map_truncate he, map_truncate_real he, map_round_real (hm _)]
+
+/-- **Equation (3.6)**. The ratio `H_ε(e₁, …, e_N) / H_μ(x₁, …, x_N)` of the entropies of the truncated
+noise and of the truncated data goes to one as `ε → 0`, for `μ = ε`, and hence whenever `μ` is
+determined for each `ε` so that the ratio is at least as near to one. -/
+theorem equation3_6 (hN : 0 < N) {e x : Ω → Fin N → ℝ} (he : HasFiniteEntropies P e)
+    (hx : HasFiniteEntropies P x) {μ : ℝ → ℝ}
+    (hμ : ∀ ε > 0, |jointEntropyAt P ε e / jointEntropyAt P (μ ε) x - 1| ≤
+      |jointEntropyAt P ε e / jointEntropyAt P ε x - 1|) :
+    Tendsto (fun ε ↦ jointEntropyAt P ε e / jointEntropyAt P (μ ε) x) (𝓝[>] 0) (𝓝 1) := by
+  obtain ⟨g, hg⟩ := he.exists_isRegular
+  obtain ⟨f, hf⟩ := hx.exists_isRegular
+  have : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
+  simp only [jointEntropyAt_eq he.measurable, jointEntropyAt_eq hx.measurable] at hμ ⊢
+  refine (Rissanen1978.equation3_6 hg hf).2 μ ?_
+  filter_upwards [self_mem_nhdsWithin] with ε hε
+  exact hμ ε hε
+
+/-- **The minimization of `R_ε`** (p. 469). Let `φ θ` be the correspondence between the data and the
+noise in the model `θ`, for finitely many models that preserve volumes. Then for every `η > 0` and all
+small `ε`, a model that minimizes the sum `∑ᵢ H_ε(eᵢ)` minimizes `R_ε(e₁, …, e_N)` up to `η`. -/
+theorem minimization {Θ : Type*} [Finite Θ] {x : Ω → Fin N → ℝ} (hx : HasFiniteEntropies P x)
+    {φ : Θ → (Fin N → ℝ) ≃ᵐ (Fin N → ℝ)} (hφ : ∀ θ, MeasurePreserving (φ θ))
+    (h : ∀ θ i, Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (φ θ (x ω) i) = k}))
+    {η : ℝ} (hη : 0 < η) :
+    ∀ᶠ ε in 𝓝[>] 0, ∀ θ,
+      (∀ θ', ∑ i, entropyAt P ε (fun ω ↦ φ θ (x ω) i) ≤
+        ∑ i, entropyAt P ε (fun ω ↦ φ θ' (x ω) i)) →
+      ∀ θ', dependenceAt P ε (fun ω ↦ φ θ (x ω)) ≤ dependenceAt P ε (fun ω ↦ φ θ' (x ω)) + η := by
+  obtain ⟨f, hf⟩ := hx.exists_isRegular
+  have hm : ∀ θ, Measurable fun ω ↦ φ θ (x ω) := fun θ ↦ (φ θ).measurable.comp hx.measurable
+  have hm1 : ∀ θ i, Measurable fun ω ↦ φ θ (x ω) i := fun θ i ↦ (measurable_pi_apply i).comp (hm θ)
+  simp only [entropyAt_eq (hm1 _ _), dependenceAt_eq (hm _)]
+  have h1 := (Rissanen1978.minimization hf hφ fun θ i ↦
+    (finiteLawEntropy_round_one_iff (hm1 θ i)).2 (h θ i)).2 inferInstance η hη
+  exact h1.mono fun ε h2 θ ↦ (h2 θ).1
+
+end Independence
+
+section Linear
+
+variable {n m : ℕ}
+
+/-- **Equation (4.1)**. `residual c x` is the only solution `e` of
+`x_t + a₁ x_{t-1} + ⋯ + aₙ x_{t-n} = e_t + b₁ e_{t-1} + ⋯ + b_m e_{t-m}`, with `x_t = e_t = 0` before the
+first observation. -/
+theorem equation4_1 (c : Fin n ⊕ Fin m → ℝ) (x e : ℕ → ℝ) :
+    (∀ t, x t + ∑ i : Fin n, c (.inl i) * lag x t i = e t + ∑ j : Fin m, c (.inr j) * lag e t j) ↔
+      e = residual c x := by
+  exact Rissanen1978.equation4_1 c x e
+
+/-- The linear models are among the models of `minimization`: the correspondence between
+`(x₁, …, x_N)` and `(e₁, …, e_N)` is one-to-one and preserves volumes. -/
+theorem volumePreserving_residual (c : Fin n ⊕ Fin m → ℝ) (N : ℕ) :
+    ∃ φ : (Fin N → ℝ) ≃ᵐ (Fin N → ℝ), MeasurePreserving φ ∧
+      ∀ (x : ℕ → ℝ) (t : Fin N), φ (fun s ↦ x s) t = residual c x t := by
+  have hv := DynamicModel.volumePreserving_linear c
+  refine ⟨hv.noiseMeasurableEquiv N, hv.measurePreserving_noiseEquiv N, fun x t ↦ ?_⟩
+  rw [← DynamicModel.noise_linear]
+  exact (DynamicModel.linear c).noiseEquiv_apply N x t
+
+variable {N : ℕ} {x : ℕ → ℝ} {ε : ℝ} {δ ξ : ParamIndex n m → ℝ}
+
+/-- **Equations (3.3), (3.4), (4.3) and (4.4)**. The length of the noise, `-∑ log ε h_r(e_t)` for the
+Gaussian density `h_r` of variance `r = ξ₀`, together with the length `∑ᵢ log (|ξᵢ| / δᵢ)` of the
+parameters and the length `log (n + 1)(m + 1)` of the structure, is `totalLength`. -/
+theorem equation4_4 (hε : 0 < ε) (h0 : 0 < ξ none) :
+    totalLength N x ε δ ξ =
+      -∑ t ∈ range N, log (ε * gaussianPDFReal 0 (ξ none).toNNReal
+        (residual (fun i ↦ ξ (some i)) x t)) +
+        (log ((n + 1) * (m + 1)) + ∑ i, log (|ξ i| / δ i)) := by
+  have hr : (ξ none).toNNReal ≠ 0 := by simpa using h0
+  have h1 := equation4_3 N (residual (fun i ↦ ξ (some i)) x) hε hr
+  rw [coe_toNNReal _ h0.le] at h1
+  rw [← sum_neg_distrib, h1, totalLength]
+  ring
+
+/-- **Equations (4.5) and (4.6)**. For given coefficients the length is least for the variance
+`r̂ = (1 / (N + 2)) ∑ e_t²`, and for no other one, and its least value is
+`(N + 2) / 2 * (1 + ln r̂) + ∑ ln (|ξᵢ| / δᵢ) + N / 2 * ln (2π / ε²) + ln (1 / δ₀) + ln (n + 1)(m + 1)`. -/
+theorem equation4_6 (hε : 0 < ε) (hδ : ∀ i, 0 < δ i)
+    (hS : 0 < ∑ t ∈ range N, residual (fun i ↦ ξ (some i)) x t ^ 2) :
+    (∀ r > 0, r ≠ varHat N x (fun i ↦ ξ (some i)) →
+      totalLength N x ε δ (Function.update ξ none (varHat N x fun i ↦ ξ (some i))) <
+        totalLength N x ε δ (Function.update ξ none r)) ∧
+    totalLength N x ε δ (Function.update ξ none (varHat N x fun i ↦ ξ (some i))) =
+      (N + 2) / 2 * (1 + log (varHat N x fun i ↦ ξ (some i))) +
+        ∑ i, log (|ξ (some i)| / δ (some i)) + N / 2 * log (2 * π / ε ^ 2) + log (1 / δ none) +
+        log ((n + 1) * (m + 1)) := by
+  exact ⟨fun r hr ↦ (Rissanen1978.equation4_5 N x hε hδ ξ hS hr).2.2,
+    Rissanen1978.equation4_6 N x hε hδ ξ hS⟩
+
+/-- **Equation (4.8)**. Let `ξ̂` be a local minimizer of the length. The mean of the length over
+independent errors, each uniform on `[-δᵢ/2, δᵢ/2]`, is `meanLength` plus
+`∑ᵢ δᵢ² / 24 * (2 / ((N + 2) ξ̂ᵢ²) - 1 / ξ̂ᵢ²)`, up to `O(‖δ‖³)`. -/
+theorem equation4_8 (hε : 0 < ε) (h0 : 0 < ξ none) (hi : ∀ i, ξ (some i) ≠ 0) :
+    ∃ C > 0, ∃ η > 0, ∀ δ : ParamIndex n m → ℝ, (∀ i, 0 < δ i) → ‖δ‖ ≤ η →
+      IsLocalMin (totalLength N x ε δ) ξ →
+      |(⨍ Δ in Set.Icc (fun i ↦ -(δ i / 2)) (fun i ↦ δ i / 2), totalLength N x ε δ (ξ + Δ)) -
+        (meanLength N x ε ξ δ +
+          ∑ i, δ (some i) ^ 2 / 24 * (2 / ((N + 2) * ξ (some i) ^ 2) - 1 / ξ (some i) ^ 2))| ≤
+        C * ‖δ‖ ^ 3 := by
+  exact Rissanen1978.equation4_8 N x hε h0 hi
+
+/-- **Equation (4.9)**. The mean length is least, among all positive precisions, for
+`δ̂₀ = r̂ √(24 / (N + 2))` and `δ̂ᵢ = √(24 / ((N + 2) ∂² ln r̂ / ∂ξᵢ²))`, and only for them. -/
+theorem equation4_9 (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
+    (hr : 0 < varHat N x fun i ↦ ξ (some i))
+    (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) :
+    (∀ i, 0 < optPrecision N x (fun i ↦ ξ (some i)) i) ∧
+      ∀ δ : ParamIndex n m → ℝ, (∀ i, 0 < δ i) → δ ≠ optPrecision N x (fun i ↦ ξ (some i)) →
+        meanLength N x ε ξ (optPrecision N x fun i ↦ ξ (some i)) < meanLength N x ε ξ δ := by
+  exact Rissanen1978.equation4_9 h0 hi hr hc
+
+/-- **Equation (4.10)**. Twice the least mean length is the criterion
+`U = N ln r̂ + ∑ᵢ ln (ξ̂ᵢ² ∂² ln r̂ / ∂ξᵢ²) + (n + m + 1) ln (N + 2) + 2 ln (n + 1)(m + 1)`, plus
+`N + 2 + N ln (2π / ε²)`, which does not depend on the model, minus `(n + m + 1) (ln 24 - 1)`. -/
+theorem equation4_10 (hε : 0 < ε) (h0 : ξ none = varHat N x fun i ↦ ξ (some i))
+    (hi : ∀ i, ξ (some i) ≠ 0) (hr : 0 < varHat N x fun i ↦ ξ (some i))
+    (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) :
+    2 * meanLength N x ε ξ (optPrecision N x fun i ↦ ξ (some i)) =
+      criterionU N x (fun i ↦ ξ (some i)) + (N + 2 + N * log (2 * π / ε ^ 2)) -
+        (n + m + 1) * (log 24 - 1) := by
+  exact Rissanen1978.equation4_10 hε h0 hi hr hc
+
+end Linear
+
+end Rissanen1978Challenge

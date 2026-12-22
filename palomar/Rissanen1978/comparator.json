@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Rissanen1978.Challenge",
+  "solution_module": "Rissanen1978.Solution",
+  "theorem_names": [
+    "Rissanen1978Challenge.theorem1",
+    "Rissanen1978Challenge.equation2_4",
+    "Rissanen1978Challenge.equation3_5",
+    "Rissanen1978Challenge.equation3_6",
+    "Rissanen1978Challenge.minimization",
+    "Rissanen1978Challenge.equation4_1",
+    "Rissanen1978Challenge.volumePreserving_residual",
+    "Rissanen1978Challenge.equation4_4",
+    "Rissanen1978Challenge.equation4_6",
+    "Rissanen1978Challenge.equation4_8",
+    "Rissanen1978Challenge.equation4_9",
+    "Rissanen1978Challenge.equation4_10"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

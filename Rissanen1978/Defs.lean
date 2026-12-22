@@ -12,7 +12,7 @@ at `t < N` are used, so that the paper's `x_t` is `x (t - 1)`. -/
 
 namespace Rissanen1978
 
-open Real
+open Real MeasureTheory
 
 -- BEGIN SHARED DEFINITIONS
 
@@ -27,6 +27,36 @@ noncomputable def elogDiv (p q : ℝ) : EReal :=
 /-- The entropy `H(z₁, …, zₙ) = -∑ zᵢ log₂ zᵢ`, in bits. -/
 noncomputable def entropyBits {n : ℕ} (z : Fin n → ℝ) : ℝ :=
   -∑ i, z i * logb 2 (z i)
+
+section
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+/-- The entropy `H_ε(z)` of the random variable `z` truncated to `±ε/2`, that is, rounded to the nearest
+multiple `ε k` of `ε`, in natural units. -/
+noncomputable def entropyAt (P : Measure Ω) (ε : ℝ) (z : Ω → ℝ) : ℝ :=
+  ∑' k : ℤ, negMulLog (P.real {ω | round (z ω / ε) = k})
+
+/-- The joint entropy `H_ε(e₁, …, e_N)` of random variables truncated to `±ε/2`. -/
+noncomputable def jointEntropyAt (P : Measure Ω) (ε : ℝ) {N : ℕ} (e : Ω → Fin N → ℝ) : ℝ :=
+  ∑' k : Fin N → ℤ, negMulLog (P.real {ω | ∀ i, round (e ω i / ε) = k i})
+
+/-- The measure of independence `R_ε(e₁, …, e_N)` of (3.5): Kullback's information (2.2) for the joint
+probabilities of the truncated variables and the products of their marginal probabilities. -/
+noncomputable def dependenceAt (P : Measure Ω) (ε : ℝ) {N : ℕ} (e : Ω → Fin N → ℝ) : ℝ :=
+  ∑' k : Fin N → ℤ, P.real {ω | ∀ i, round (e ω i / ε) = k i} *
+    log (P.real {ω | ∀ i, round (e ω i / ε) = k i} / ∏ i, P.real {ω | round (e ω i / ε) = k i})
+
+/-- The random variables `e₁, …, e_N` have a joint density of finite entropy, and the entropies of
+their values rounded to integers are finite. -/
+structure HasFiniteEntropies (P : Measure Ω) {N : ℕ} (e : Ω → Fin N → ℝ) : Prop where
+  measurable : Measurable e
+  exists_density : ∃ f : (Fin N → ℝ) → ℝ, Measurable f ∧ (∀ y, 0 ≤ f y) ∧
+    P.map e = volume.withDensity (fun y ↦ ENNReal.ofReal (f y)) ∧
+    Integrable fun y ↦ negMulLog (f y)
+  summable : ∀ i, Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (e ω i) = k})
+
+end
 
 /-- The value `y_{t-1-i}` of a sequence that vanishes before its first term. For the paper's lags,
 which start at `1`, the term `y_{t-i}` is `lag y t (i - 1)`. -/
