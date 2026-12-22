@@ -1,0 +1,27 @@
+# label	difference	reason
+# The differences between the routes of the paper's proofs (paper_routes.tsv) and those of the formal
+# proofs that scripts/route_check.py reports, each with its reason: a departure that a docstring
+# records, a formula of the paper that is a definition of the library, or a use that the paper leaves
+# implicit.
+thm:1	+rem:countable	The paper proves Theorem 1 and says that the same proof applies to countably many numbers (p. 466). The formal proof, by the paper's argument, is given once, for countably many numbers, and `theorem1` is its finite case.
+rem:countable	-thm:1	The same: the one proof is that of `theorem1_countable`.
+rem:impossible	-rem:wrong-strings	`minimal_for_at_most_one` uses the step on which `wrongModel_mean_lt` rests, `minMeanSize_lt_of_ne_zero`: a code that gives the number 0 to a string of the other kind is not minimal. A code that is minimal for the strings of the model need not give them the first numbers in order, so that the statement of `wrongModel_mean_lt` does not apply.
+rem:marginals-length	-rem:marginals	`descriptionLength_marginals` uses that the marginal distributions are a function of the joint one, and the joint one of the marginal ones with independence. The first is the definition of the marginals and the second the hypothesis of independence written as an equation, so that no theorem is cited.
+rem:overfit-structure	-rem:overfit	Departure recorded in the docstring of `ae_exists_sumSq_lt`: the paper gives the reason in general terms (p. 468), for models of increasing complexity; the formal proof exhibits, for the models (4.1), a larger structure that has a smaller sum of squares almost surely.
+eq:3.6	+ext:renyi1959	Not in the proof of (3.6), `equation3_6`, which follows the paper: used for the additional statement that `μ = ε` will do when noise and data have densities (`tendsto_ratio_of_density`).
+eq:3.6	+eq:3.5	The same: used in the additional statement, for the finiteness of the joint entropy when the marginal entropies are finite, which `equation3_5` states with the equation.
+rem:min	-eq:3.6	Departure recorded in the docstring of `minimization`: the `μ` of (3.6) depends on the model, a ratio that tends to one does not control a difference, and the statement needs models that preserve volumes.
+rem:min	-rem:ratio	The same departure: the formal proof compares the differences of the entropies, by (3.5), not the ratios.
+rem:min	+ext:renyi1959	The same departure: the joint entropies of the noises of two models that preserve volumes agree up to a term that tends to zero.
+rem:vector	+rem:independent	The statement for vectors includes that `R_ε` is nonnegative and vanishes only for independent vectors, which `dependence_nonneg_and_eq_zero_iff` proves for variables with values in any countable set.
+rem:vector	+ext:renyi1959	The departure of `minimization`, whose argument is repeated for vectors.
+rem:vector	-rem:min	`minimization_vector` repeats the argument of `minimization` for the entropies of vectors: both rest on `IsRegular.tendsto` and `IsRegular.diffEntropy_le`.
+rem:vector	-rem:limit-minimizer	`minimizing_parameter_limit_vector` and `minimizing_parameter_limit` are two applications of one comparison, `eventually_minimizer_le`.
+eq:4.5	-eq:4.4	The length (4.4) is the definition `totalLength`; `equation4_4` states that it is the length (3.3), (3.4) of the model.
+eq:4.6	-eq:4.4	The same: (4.4) is the definition `totalLength`.
+eq:hessian	-eq:4.4	The same: (4.4) is the definition `totalLength`.
+eq:hessian	-eq:4.5	That the variance is `r̂` at minimizing parameters is read from the gradient of the length in all the parameters (`sumSq_of_isLocalMin`), whose component in the variance is the derivative before (4.5).
+eq:4.7	-eq:hessian	Both use the second derivative in two directions, `iteratedFDeriv_two_totalLength`: (4.7) in the direction of the errors, the formulas before it in the coordinate directions.
+eq:4.9	-eq:4.8	The right side of (4.8) is the definition `meanLength`; `equation4_8` states how the mean of the length differs from it.
+eq:4.10	-eq:4.8	The same: the right side of (4.8) is the definition `meanLength`.
+eq:4.10	-eq:4.9	The precisions (4.9) are the definition `optPrecision`; `equation4_9` states that they are the minimizers, and `equation4_10` evaluates the minimum.

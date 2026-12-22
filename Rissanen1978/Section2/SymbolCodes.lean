@@ -136,8 +136,8 @@ theorem entropyBits_le_sum_mul_length {p l : Fin n → ℝ} (hp : ∀ i, 0 ≤ p
     have h7 := h2.2 (funext fun i ↦ by rw [hq]; simp only; rw [h6, div_one, h i])
     rwa [h6, logb_one, add_zero] at h7
 
-/-- For the best choice of the lengths equality holds in Kraft's inequality, so that `2 ^ (-lᵢ)`
-defines a probability distribution. -/
+/-- For the best choice of the lengths, among all real numbers `lᵢ` that satisfy Kraft's inequality,
+equality holds in it, so that `2 ^ (-lᵢ)` defines a probability distribution. -/
 theorem kraft_eq_of_best {p l : Fin n → ℝ} (hp1 : ∑ i, p i = 1) (hl : ∑ i, (2 : ℝ) ^ (-l i) ≤ 1)
     (hbest : ∀ l' : Fin n → ℝ, ∑ i, (2 : ℝ) ^ (-l' i) ≤ 1 → ∑ i, p i * l i ≤ ∑ i, p i * l' i) :
     ∑ i, (2 : ℝ) ^ (-l i) = 1 := by

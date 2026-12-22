@@ -34,7 +34,8 @@ theorem neg_logLikelihood_le_iff (N : ℕ) (e e' : ℕ → ℝ) {ε : ℝ} (hε 
 /-- **Equation (1.1)** (`eq:1.1`), the first term. With the variance `r = (∑ e_t²) / N` that maximizes
 the likelihood of `N` Gaussian numbers, `-2 ln` of the likelihood is `N ln r` plus the constant
 `N (1 + ln 2π)`, and every other variance gives a larger value. So `N ln r` is the minimized
-log-likelihood function with opposite sign, times two, within a constant. -/
+log-likelihood function with opposite sign, times two, within a constant; the print does not mention the
+factor two. -/
 theorem equation1_1 {N : ℕ} (e : ℕ → ℝ) (hS : 0 < ∑ t ∈ range N, e t ^ 2) {r : ℝ≥0}
     (hr : (r : ℝ) = (∑ t ∈ range N, e t ^ 2) / N) :
     2 * ∑ t ∈ range N, -log (gaussianPDFReal 0 r (e t)) = N * log r + N * (1 + log (2 * π)) ∧
@@ -105,8 +106,9 @@ theorem three_lt_log_24 : 3 < log 24 := by
     _ < 24 := by norm_num
 
 /-- When every coefficient is at least as large as its precision, which the paper requires of the
-coefficients that it keeps, the criterion (4.10) penalizes them more than Akaike's criterion (1.1):
-each adds at least `ln 24 > 3`, against `2`. -/
+coefficients that it keeps, the criterion (4.10), as printed, penalizes them more than Akaike's
+criterion (1.1): each adds at least `ln 24 > 3`, against `2`. With the term that the print omits this
+changes: `criterionU_corrected_eq_ratio`. -/
 theorem akaike_lt_criterionU (N : ℕ) (x : ℕ → ℝ) {c : Fin n ⊕ Fin m → ℝ} (hi : ∀ i, c i ≠ 0)
     (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) c i i)
     (hratio : ∀ i, 1 ≤ |c i| / optPrecision N x c (some i)) :
@@ -121,8 +123,10 @@ theorem akaike_lt_criterionU (N : ℕ) (x : ℕ → ℝ) {c : Fin n ⊕ Fin m �
     log_nonneg (one_le_mul_of_one_le_of_one_le (by simp) (by simp))
   linarith
 
-/-- The third term of (4.10) alone exceeds the term `2 k` of Akaike's criterion (1.1), with
-`k = n + m + 1` parameters, as soon as `N ≥ 6`, and exceeds any multiple of it for large samples. -/
+/-- The third term of (4.10), as printed, alone exceeds the term `2 k` of Akaike's criterion (1.1), with
+`k = n + m + 1` parameters, as soon as `N ≥ 6`, and exceeds any multiple of it for large samples. With
+the term `-k (ln 24 - 1)` that the print omits, it does so from `N = 64` on
+(`akaike_penalty_lt_corrected`). -/
 theorem akaike_penalty_lt (n m : ℕ) :
     (∀ N : ℕ, 6 ≤ N → 2 * ((n : ℝ) + m + 1) < (n + m + 1) * log (N + 2)) ∧
       Tendsto (fun N : ℕ ↦ ((n : ℝ) + m + 1) * log (N + 2) / (2 * (n + m + 1))) atTop atTop := by
@@ -154,12 +158,16 @@ theorem last_term_negligible (n m : ℕ) :
 
 /-- The first and third terms of (4.10) virtually coincide with the criterion of Schwarz,
 `N ln r̂ + k ln N` with `k = n + m + 1` parameters: they differ by `k ln (1 + 2 / N)`, which tends
-to `0`. -/
+to `0`. When Schwarz's criterion has the variance `(∑ e_t²) / N` in place of `r̂ = (∑ e_t²) / (N + 2)`, its
+first term is larger by `N ln (1 + 2 / N)`, which tends to `2` and does not depend on the model. -/
 theorem schwarz_difference (n m : ℕ) :
     (∀ (N : ℕ) (r : ℝ), 0 < N → (N * log r + ((n : ℝ) + m + 1) * log (N + 2)) -
         (N * log r + (n + m + 1) * log N) = (n + m + 1) * log (1 + 2 / N)) ∧
-      Tendsto (fun N : ℕ ↦ ((n : ℝ) + m + 1) * log (1 + 2 / N)) atTop (𝓝 0) := by
-  constructor
+      Tendsto (fun N : ℕ ↦ ((n : ℝ) + m + 1) * log (1 + 2 / N)) atTop (𝓝 0) ∧
+      (∀ (N : ℕ) (S : ℝ), 0 < N → 0 < S →
+        N * log (S / N) - N * log (1 / (N + 2) * S) = N * log (1 + 2 / N)) ∧
+      Tendsto (fun N : ℕ ↦ N * log (1 + 2 / (N : ℝ))) atTop (𝓝 2) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro N r hN
     have hN' : (0 : ℝ) < N := by exact_mod_cast hN
     have h : (1 : ℝ) + 2 / N = (N + 2) / N := by field_simp
@@ -169,5 +177,83 @@ theorem schwarz_difference (n m : ℕ) :
       simpa using (tendsto_const_div_atTop_nhds_zero_nat (2 : ℝ)).const_add 1
     have h2 := ((continuousAt_log one_ne_zero).tendsto.comp h1).const_mul ((n : ℝ) + m + 1)
     simpa using h2
+  · intro N S hN hS
+    have hN' : (0 : ℝ) < N := by exact_mod_cast hN
+    have h : (1 : ℝ) + 2 / N = (S / N) / (1 / (N + 2) * S) := by field_simp
+    have h1 : log (1 + 2 / N) = log (S / N) - log (1 / (N + 2) * S) := by
+      rw [h]
+      exact log_div (by positivity) (by positivity)
+    rw [h1]
+    ring
+  · exact (tendsto_mul_log_one_add_div_atTop 2).comp tendsto_natCast_atTop_atTop
+
+/-- The first term of (4.10) dominates the others (`rem:dominant`): when the products `ξᵢ² ∂² ln r̂/∂ξᵢ²`
+at the parameters used for `N` observations grow or decrease more slowly than exponentially in `N`,
+the other terms divided by `N` tend to `0`. -/
+theorem first_term_dominates (x : ℕ → ℝ) {c : ℕ → Fin n ⊕ Fin m → ℝ}
+    (hc : Tendsto (fun N : ℕ ↦
+      (∑ i, log (c N i ^ 2 * partial₂ (fun c ↦ log (varHat N x c)) (c N) i i)) / N) atTop (𝓝 0)) :
+    Tendsto (fun N : ℕ ↦ (criterionU N x (c N) - N * log (varHat N x (c N))) / N) atTop (𝓝 0) := by
+  have h1 : Tendsto (fun N : ℕ ↦ log ((N : ℝ) + 2) / N) atTop (𝓝 0) := by
+    have h2 := (isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp
+      (tendsto_atTop_add_const_right atTop (2 : ℝ) tendsto_natCast_atTop_atTop)).mul
+        ((tendsto_const_div_atTop_nhds_zero_nat (2 : ℝ)).const_add 1)
+    rw [zero_mul] at h2
+    refine h2.congr' ?_
+    filter_upwards [eventually_gt_atTop 0] with N hN
+    have : (0 : ℝ) < N := by exact_mod_cast hN
+    simp only [Function.comp_apply, id]
+    field_simp
+  have h3 := (hc.add (h1.const_mul ((n : ℝ) + m + 1))).add
+    (tendsto_const_div_atTop_nhds_zero_nat (2 * log (((n : ℝ) + 1) * (m + 1))))
+  simp only [mul_zero, add_zero] at h3
+  refine h3.congr fun N ↦ ?_
+  rw [criterionU]
+  ring
+
+/-- With the term `-k (ln 24 - 1)` that (4.10) omits, the penalty `k ln (N + 2)` exceeds the term `2 k`
+of Akaike's criterion (1.1) exactly when `N ≥ 64`. -/
+theorem akaike_penalty_lt_corrected (n m N : ℕ) :
+    2 * ((n : ℝ) + m + 1) < (n + m + 1) * log (N + 2) - (n + m + 1) * (log 24 - 1) ↔ 64 ≤ N := by
+  have hk : (0 : ℝ) < n + m + 1 := by positivity
+  have h1 : 2 * ((n : ℝ) + m + 1) < (n + m + 1) * log (N + 2) - (n + m + 1) * (log 24 - 1) ↔
+      log (24 * exp 1) < log (N + 2) := by
+    rw [log_mul (by norm_num) (exp_pos 1).ne', log_exp, ← mul_sub, mul_comm 2,
+      mul_lt_mul_iff_right₀ hk]
+    constructor <;> intro h <;> linarith
+  rw [h1, log_lt_log_iff (by positivity) (by positivity)]
+  have h2 := exp_one_gt_d9
+  have h3 := exp_one_lt_d9
+  constructor
+  · intro h
+    by_contra h4
+    have h5 : (N : ℝ) ≤ 63 := by exact_mod_cast (by omega : N ≤ 63)
+    linarith
+  · intro h
+    have h5 : (64 : ℝ) ≤ N := by exact_mod_cast h
+    linarith
+
+/-- The criterion with the term `-(n + m + 1) (ln 24 - 1)` that (4.10) omits, in terms of the ratios
+`|ξᵢ| / δ̂ᵢ`: each coefficient adds `1 + 2 ln (|ξᵢ| / δ̂ᵢ)`. For ratios between `1` and `√e` this is less
+than the `2` of Akaike's criterion (1.1), so that the comparison `akaike_lt_criterionU` depends on the
+omission. -/
+theorem criterionU_corrected_eq_ratio (N : ℕ) (x : ℕ → ℝ) {c : Fin n ⊕ Fin m → ℝ}
+    (hi : ∀ i, c i ≠ 0) (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) c i i) :
+    criterionU N x c - (n + m + 1) * (log 24 - 1) = N * log (varHat N x c) +
+        ∑ i, (1 + 2 * log (|c i| / optPrecision N x c (some i))) + (log (N + 2) - (log 24 - 1)) +
+          2 * log ((n + 1) * (m + 1)) ∧
+      ∀ i, |c i| / optPrecision N x c (some i) < √(exp 1) →
+        1 + 2 * log (|c i| / optPrecision N x c (some i)) < 2 := by
+  constructor
+  · have hcard : ((Fintype.card (Fin n ⊕ Fin m) : ℕ) : ℝ) = n + m := by simp
+    rw [criterionU_eq_ratio N x hi hc]
+    simp only [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul, hcard]
+    ring
+  · intro i h
+    have h0 : 0 < |c i| / optPrecision N x c (some i) :=
+      div_pos (abs_pos.2 (hi i)) (sqrt_pos.2 (by have := hc i; positivity))
+    have h1 := log_lt_log h0 h
+    rw [log_sqrt (exp_pos 1).le, log_exp] at h1
+    linarith
 
 end Rissanen1978

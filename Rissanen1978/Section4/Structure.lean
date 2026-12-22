@@ -138,7 +138,12 @@ theorem volume_correlation_eq_zero (N : ℕ) :
 the structure `(0, 0)`, so that `x_t = e_t`, with any noise whose first `N ≥ 2` values have a law that
 is absolutely continuous, such as independent Gaussian values. Then almost surely the structure
 `(1, 0)` has parameters with a smaller sum of squares: the criteria of least squares and of maximum
-likelihood do not select the true structure, for any number of observations. -/
+likelihood do not select the true structure, for any number of observations.
+
+Departure from the paper: the print gives the reason in general terms, that more parameters bring the
+first term of (3.3) as near to the entropy as one likes (`histogram_limit`). This does not concern a
+single additional parameter. Here one autoregressive term decreases the sum of squares, unless the
+correlation `∑ x_t x_{t-1}` is zero (`exists_sumSq_lt`), which has probability zero. -/
 theorem ae_exists_sumSq_lt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {x : Ω → ℕ → ℝ} {N : ℕ}
     (hm : Measurable fun ω (t : Fin (N + 2)) ↦ x ω t)
     (hx : P.map (fun ω (t : Fin (N + 2)) ↦ x ω t) ≪ volume) (c₀ : Fin 0 ⊕ Fin 0 → ℝ) :

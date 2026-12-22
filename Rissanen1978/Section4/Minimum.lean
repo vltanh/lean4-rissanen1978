@@ -261,7 +261,11 @@ parameters `ξ̂` of the length (4.4), with `r̂ = ξ̂₀`:
 * `∂²L/∂ξᵢ∂ξⱼ = (N + 2) / 2 * ∂² ln r̂/∂ξᵢ∂ξⱼ + 2 / ((N + 2) ξ̂ᵢ ξ̂ⱼ) - [i = j] / ξ̂ᵢ²`;
 * `∂²L/∂ξ₀∂ξᵢ = 1 / (r̂ ξ̂ᵢ)`.
 
-The print gives the remainders as `O(Δ/N)` for the first two, and `0` for the third derivative. -/
+The print gives the remainders as `O(Δ/N)` for the first two, and `0` for the third derivative.
+
+Departure from the paper: the print differentiates the first two terms of (4.4) instead of the whole
+length, which for the first derivative gives `(N + 4) / (2 r̂²)`. Here the whole length is
+differentiated. -/
 theorem secondDerivatives (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (h0 : 0 < ξ none)
     (hi : ∀ i, ξ (some i) ≠ 0) (hmin : IsLocalMin (totalLength N x ε δ) ξ) :
     partial₂ (totalLength N x ε δ) ξ none none =

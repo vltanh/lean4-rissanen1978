@@ -179,9 +179,9 @@ theorem oneToOne_words {A : Finset α} (hA : A.Nonempty) {c : α → List Bool} 
   · rw [sum_add_distrib, sum_const, nsmul_eq_mul, mul_one, add_div, div_self hS.ne'] at h3
     linarith
 
-/-- With words of binary digits, the first bound of `oneToOne_numbers` can fail: the six nonempty
-words of at most two bits are fewer than `2 ^ log₂ 6` bits long, and so are the three words of at
-most one bit. -/
+/-- With words of binary digits, the first bound of `oneToOne_numbers` can fail: the three words of at
+most one bit all have fewer than `log₂ 3` bits, and the six nonempty words of at most two bits all have
+fewer than `log₂ 6` bits. -/
 theorem oneToOne_words_example :
     (∀ w ∈ ({[], [false], [true]} : Finset (List Bool)), (w.length : ℝ) < logb 2 3) ∧
       ∀ w ∈ ({[false], [true], [false, false], [false, true], [true, false], [true, true]} :
@@ -261,8 +261,8 @@ theorem sum_size_add_le (B : Finset ℕ) (s : ℕ) (hB : ∀ b ∈ B, s ≤ b) :
     rw [sum_range_succ, ← sum_erase_add B _ hMB]
     exact Nat.add_le_add h1 (Nat.size_le_size h2)
 
-/-- The first `S` binary numbers have the least mean length, and `S` numbers that do not include `0`
-have a larger one. -/
+/-- Any `S` distinct binary numbers other than `0` have a larger mean length than the first `S` binary
+numbers, `0` included. -/
 theorem sum_size_range_lt {A : Finset α} (hA : A.Nonempty) {c : α → ℕ} (hc : Set.InjOn c A)
     (h0 : ∀ x ∈ A, c x ≠ 0) :
     ∑ j ∈ range #A, Nat.size j < ∑ x ∈ A, Nat.size (c x) := by

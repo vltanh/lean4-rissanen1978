@@ -36,7 +36,7 @@ noncomputable def dataLength {q : ℕ} {κ : Type*} [Fintype κ] (N : ℕ) (ε :
 variable {q : ℕ} {κ κ' : Type*} [Fintype κ] [Fintype κ']
 
 /-- **Equation (3.3)** (`eq:3.3`): the per symbol length is `(1/N) L(e/θ) + (1/N) L(θ)`. For fixed
-parameters the second term tends to zero, so that the first one dominates. -/
+parameters and precisions the second term tends to zero as `N → ∞`. -/
 theorem equation3_3 (ε : ℝ) (p : (Fin q → ℝ) → ℝ) (e : ℕ → Fin q → ℝ) (n m : ℕ) (δ ξ : κ → ℝ) :
     (∀ N : ℕ, 1 / N * dataLength N ε p e n m δ ξ =
       1 / N * noiseLength N ε p e + 1 / N * paramLength n m δ ξ) ∧

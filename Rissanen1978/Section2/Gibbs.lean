@@ -9,7 +9,8 @@ Theorem 1 of the paper, its extension to countably many numbers, and the minimiz
 
 The proof is the paper's: minimize `-∑ pᵢ log qᵢ` over the `qᵢ` subject to `∑ qᵢ = ∑ pᵢ` with the
 Lagrangian `-∑ pᵢ log qᵢ + λ (∑ qᵢ - ∑ pᵢ)`. Its derivatives vanish, and the constraint holds, only
-for `λ = 1` and `q = p` (`lagrangian_stationary`). For `λ = 1` the Lagrangian is a sum of the terms
+for `λ = 1` and `q = p`: this is how the multiplier is found (`lagrangian_stationary`). That the point
+is the minimum is then proved with this multiplier: for `λ = 1` the Lagrangian is a sum of the terms
 `-pᵢ log qᵢ + qᵢ`, each of which is least for `qᵢ = pᵢ` and for no other `qᵢ`
 (`neg_mul_elog_eq_add_gap`, `lagrangeGap_eq_zero_iff`). Terms with `pᵢ > 0 = qᵢ` are `+∞`. -/
 

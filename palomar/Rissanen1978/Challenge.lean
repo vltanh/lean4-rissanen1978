@@ -4,17 +4,15 @@ public import Mathlib
 
 /-! # Rissanen 1978: the statements of record
 
-J. Rissanen, "Modeling by shortest data description", Automatica 14 (1978), no. 5, pp. 465-471,
-<https://doi.org/10.1016/0005-1098(78)90005-5>. The main results of the paper, with `sorry` proofs;
-this module imports only Mathlib.
+The main results of J. Rissanen, "Modeling by shortest data description", Automatica 14 (1978),
+465-471, <https://doi.org/10.1016/0005-1098(78)90005-5>, with `sorry` proofs, importing only Mathlib.
 
 ## Conventions
 
 * Logarithms are natural, except in (2.4), where they are to the base 2: a length or an entropy in
   bits is the one here divided by `log 2`.
 * `log 0 = -∞` and `0 log 0 = 0 log (0 / 0) = 0` in Theorem 1, whose sums are in `[-∞, ∞]`.
-* The paper numbers the observations `x₁, …, x_N`. Here the data are a sequence `x : ℕ → ℝ`, of which
-  the values at `t < N` are used, so that the paper's `x_t` is `x (t - 1)`.
+* The data are a sequence `x : ℕ → ℝ`, used at `t < N`: the paper's `x_t` is `x (t - 1)`.
 * A number written with the precision `±ε/2` is rounded to the nearest multiple of `ε`.
 
 ## The theorems
@@ -22,25 +20,20 @@ this module imports only Mathlib.
 * `theorem1` (p. 466, Gibbs): (2.1) and (2.2), with the case of equality.
 * `equation2_4` (p. 467): `S = N! / (k₁! ⋯ kₙ!)` strings have the same numbers `kᵢ` of symbols as
   `x₁ … x_N`; for an ergodic source `(1/N) log₂ S → H(p₁, …, pₙ)` almost surely.
-* `equation3_5` (p. 469): `R_ε(e₁, …, e_N) = ∑ᵢ H_ε(eᵢ) - H_ε(e₁, …, e_N)`, which is nonnegative, and zero
-  only when the truncated variables are independent.
-* `equation3_6` (p. 469): the ratio of the entropies of the truncated noise and of the truncated data
-  goes to one as `ε → 0`.
-* `minimization` (p. 469): for small `ε`, the measure `R_ε` is minimized with good approximation by the
-  same parameters as the sum `∑ᵢ H_ε(eᵢ)`. The paper states this for all invertible models, which is
-  false; here the models preserve volumes. `volumePreserving_residual`: the linear models (4.1) do.
-* `equation4_1` (p. 469): the noise that the linear model assigns to the data, `residual`, is the
-  solution of (4.1).
-* `equation4_4` (p. 470): `totalLength` is the length of the data with codewords of length
-  `-log ε h_r(e_t)` for the Gaussian density `h_r` of variance `r`, together with the parameters.
-* `equation4_6` (p. 470): for given coefficients the length is least for the variance `r̂` of (4.5), and
-  the least value is (4.6), without the summand `-1/2` of the print.
-* `equation4_8` (p. 470): the mean of the length over errors of the parameters that are uniform
-  within their precisions. The print leaves out the second sum, which is of the same order in the
-  precisions as the terms that it keeps, but without the factor `N`.
+* `equation3_5` (p. 469): `R_ε = ∑ᵢ H_ε(eᵢ) - H_ε(e₁, …, e_N) ≥ 0`, zero only for independent variables.
+* `equation3_6` (p. 469): the ratio of the entropies of truncated noise and data goes to one.
+* `minimization` (p. 469): for small `ε`, the parameters that minimize the sum `∑ᵢ H_ε(eᵢ)` minimize
+  `R_ε` with good approximation. The paper states this for all invertible models, which is false; here
+  the models preserve volumes. `volumePreserving_residual`: the linear models (4.1) do.
+* `equation4_1` (p. 469): `residual` is the noise that the linear model (4.1) assigns to the data.
+* `equation4_4` (p. 470): `totalLength` is the length of the Gaussian noise and of the parameters.
+* `equation4_6` (p. 470): the variance `r̂` of (4.5) is the best one, and the length is then (4.6),
+  without the summand `-1/2` of the print.
+* `equation4_8` (p. 470): the mean of the length over uniform errors of the parameters. The print
+  leaves out the second sum, which lacks the factor `N` of the terms that it keeps.
 * `equation4_9` (p. 470): the optimal precisions of the parameters.
-* `equation4_10` (p. 471): the final criterion `U`. The print leaves out
-  `-(n + m + 1) (log 24 - 1)`, which depends on the structure, and the factor `2`. -/
+* `equation4_10` (p. 471): the final criterion `U`. The print leaves out the factor `2`, the constant
+  `N + 2 + N log (2π / ε²)`, and `-(n + m + 1) (log 24 - 1)`, which depends on the structure. -/
 
 @[expose] public section
 
@@ -193,27 +186,34 @@ theorem equation3_5 {e : Ω → Fin N → ℝ} (he : Measurable e) {ε : ℝ}
         ∏ i, P.real {ω | round (e ω i / ε) = k i}) := by
   sorry
 
-/-- **Equation (3.6)**. The ratio `H_ε(e₁, …, e_N) / H_μ(x₁, …, x_N)` of the entropies of the truncated
-noise and of the truncated data goes to one as `ε → 0`, for `μ = ε`, and hence whenever `μ` is
-determined for each `ε` so that the ratio is at least as near to one. -/
-theorem equation3_6 (hN : 0 < N) {e x : Ω → Fin N → ℝ} (he : HasFiniteEntropies P e)
-    (hx : HasFiniteEntropies P x) {μ : ℝ → ℝ}
-    (hμ : ∀ ε > 0, |jointEntropyAt P ε e / jointEntropyAt P (μ ε) x - 1| ≤
-      |jointEntropyAt P ε e / jointEntropyAt P ε x - 1|) :
-    Tendsto (fun ε ↦ jointEntropyAt P ε e / jointEntropyAt P (μ ε) x) (𝓝[>] 0) (𝓝 1) := by
+/-- **Equation (3.6)**. Let the noise `φ(x₁, …, x_N)` be a one-to-one function of the data, which are not
+constant, and let all truncated vectors have finite entropies. When `μ` is determined for each `ε` so
+that the ratio `H_ε(e₁, …, e_N) / H_μ(x₁, …, x_N)` is as near to one as possible, up to an error `r ε` that
+goes to zero, the ratio goes to one as `ε` goes to zero. -/
+theorem equation3_6 {x : Ω → Fin N → ℝ} (hx : Measurable x) {φ : (Fin N → ℝ) → Fin N → ℝ}
+    (hφ : Measurable φ) (hinj : Function.Injective φ) (hc : ¬∃ c, x =ᵐ[P] fun _ ↦ c)
+    (hxf : ∀ ε > 0, Summable fun k : Fin N → ℤ ↦ negMulLog (P.real {ω | ∀ i, round (x ω i / ε) = k i}))
+    (hef : ∀ ε > 0, Summable fun k : Fin N → ℤ ↦
+      negMulLog (P.real {ω | ∀ i, round (φ (x ω) i / ε) = k i}))
+    {μ r : ℝ → ℝ} (hr : Tendsto r (𝓝[>] 0) (𝓝 0))
+    (hμ : ∀ ε > 0, ∀ ν > 0, |jointEntropyAt P ε (fun ω ↦ φ (x ω)) / jointEntropyAt P (μ ε) x - 1| ≤
+      |jointEntropyAt P ε (fun ω ↦ φ (x ω)) / jointEntropyAt P ν x - 1| + r ε) :
+    Tendsto (fun ε ↦ jointEntropyAt P ε (fun ω ↦ φ (x ω)) / jointEntropyAt P (μ ε) x) (𝓝[>] 0)
+      (𝓝 1) := by
   sorry
 
-/-- **The minimization of `R_ε`** (p. 469). Let `φ θ` be the correspondence between the data and the
-noise in the model `θ`, for finitely many models that preserve volumes. Then for every `η > 0` and all
-small `ε`, a model that minimizes the sum `∑ᵢ H_ε(eᵢ)` minimizes `R_ε(e₁, …, e_N)` up to `η`. -/
-theorem minimization {Θ : Type*} [Finite Θ] {x : Ω → Fin N → ℝ} (hx : HasFiniteEntropies P x)
+/-- **The minimization of `R_ε`** (p. 469). Let the data have a joint density and finite entropies, and
+let `φ θ` be the correspondence between the data and the noise in the model `θ`, for models that preserve
+volumes. For every model `θ'` and `η > 0`, all small `ε` have this property: a model whose sum
+`∑ᵢ H_ε(eᵢ)` is at most that of `θ'` has a measure `R_ε(e₁, …, e_N)` at most that of `θ'` plus `η`. So a
+model that minimizes the sum minimizes `R_ε` with good approximation. -/
+theorem minimization {Θ : Type*} {x : Ω → Fin N → ℝ} (hx : HasFiniteEntropies P x)
     {φ : Θ → (Fin N → ℝ) ≃ᵐ (Fin N → ℝ)} (hφ : ∀ θ, MeasurePreserving (φ θ))
     (h : ∀ θ i, Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (φ θ (x ω) i) = k}))
-    {η : ℝ} (hη : 0 < η) :
+    (θ' : Θ) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ ε in 𝓝[>] 0, ∀ θ,
-      (∀ θ', ∑ i, entropyAt P ε (fun ω ↦ φ θ (x ω) i) ≤
-        ∑ i, entropyAt P ε (fun ω ↦ φ θ' (x ω) i)) →
-      ∀ θ', dependenceAt P ε (fun ω ↦ φ θ (x ω)) ≤ dependenceAt P ε (fun ω ↦ φ θ' (x ω)) + η := by
+      ∑ i, entropyAt P ε (fun ω ↦ φ θ (x ω) i) ≤ ∑ i, entropyAt P ε (fun ω ↦ φ θ' (x ω) i) →
+        dependenceAt P ε (fun ω ↦ φ θ (x ω)) ≤ dependenceAt P ε (fun ω ↦ φ θ' (x ω)) + η := by
   sorry
 
 end Independence
@@ -241,7 +241,8 @@ variable {N : ℕ} {x : ℕ → ℝ} {ε : ℝ} {δ ξ : ParamIndex n m → ℝ}
 
 /-- **Equations (3.3), (3.4), (4.3) and (4.4)**. The length of the noise, `-∑ log ε h_r(e_t)` for the
 Gaussian density `h_r` of variance `r = ξ₀`, together with the length `∑ᵢ log (|ξᵢ| / δᵢ)` of the
-parameters and the length `log (n + 1)(m + 1)` of the structure, is `totalLength`. -/
+parameters, terms with `|ξᵢ| < δᵢ` included, and the length `log (n + 1)(m + 1)` of the structure, is
+`totalLength`. -/
 theorem equation4_4 (hε : 0 < ε) (h0 : 0 < ξ none) :
     totalLength N x ε δ ξ =
       -∑ t ∈ range N, log (ε * gaussianPDFReal 0 (ξ none).toNNReal
@@ -249,8 +250,8 @@ theorem equation4_4 (hε : 0 < ε) (h0 : 0 < ξ none) :
         (log ((n + 1) * (m + 1)) + ∑ i, log (|ξ i| / δ i)) := by
   sorry
 
-/-- **Equations (4.5) and (4.6)**. For given coefficients the length is least for the variance
-`r̂ = (1 / (N + 2)) ∑ e_t²`, and for no other one, and its least value is
+/-- **Equations (4.5) and (4.6)**. For given coefficients, with a noise that is not zero, the length is
+least for the variance `r̂ = (1 / (N + 2)) ∑ e_t²`, and for no other one, and its least value is
 `(N + 2) / 2 * (1 + ln r̂) + ∑ ln (|ξᵢ| / δᵢ) + N / 2 * ln (2π / ε²) + ln (1 / δ₀) + ln (n + 1)(m + 1)`. -/
 theorem equation4_6 (hε : 0 < ε) (hδ : ∀ i, 0 < δ i)
     (hS : 0 < ∑ t ∈ range N, residual (fun i ↦ ξ (some i)) x t ^ 2) :
@@ -276,7 +277,8 @@ theorem equation4_8 (hε : 0 < ε) (h0 : 0 < ξ none) (hi : ∀ i, ξ (some i) �
   sorry
 
 /-- **Equation (4.9)**. The mean length is least, among all positive precisions, for
-`δ̂₀ = r̂ √(24 / (N + 2))` and `δ̂ᵢ = √(24 / ((N + 2) ∂² ln r̂ / ∂ξᵢ²))`, and only for them. -/
+`δ̂₀ = r̂ √(24 / (N + 2))` and `δ̂ᵢ = √(24 / ((N + 2) ∂² ln r̂ / ∂ξᵢ²))`, and only for them. The variance `r̂`
+and the second derivatives are positive, as they are at a local minimizer of the length. -/
 theorem equation4_9 (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
     (hr : 0 < varHat N x fun i ↦ ξ (some i))
     (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) :
@@ -287,7 +289,8 @@ theorem equation4_9 (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
 
 /-- **Equation (4.10)**. Twice the least mean length is the criterion
 `U = N ln r̂ + ∑ᵢ ln (ξ̂ᵢ² ∂² ln r̂ / ∂ξᵢ²) + (n + m + 1) ln (N + 2) + 2 ln (n + 1)(m + 1)`, plus
-`N + 2 + N ln (2π / ε²)`, which does not depend on the model, minus `(n + m + 1) (ln 24 - 1)`. -/
+`N + 2 + N ln (2π / ε²)`, which does not depend on the model, minus `(n + m + 1) (ln 24 - 1)`. The
+assumptions hold at a local minimizer of the length with nonzero coefficients. -/
 theorem equation4_10 (hε : 0 < ε) (h0 : ξ none = varHat N x fun i ↦ ξ (some i))
     (hi : ∀ i, ξ (some i) ≠ 0) (hr : 0 < varHat N x fun i ↦ ξ (some i))
     (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) :

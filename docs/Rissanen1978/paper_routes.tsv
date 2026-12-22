@@ -1,0 +1,83 @@
+# label	environment	proved	results the paper's proof uses
+# The claims of the paper that the library states, in the order of the paper, and the results that
+# the paper's own argument for each of them cites or plainly uses, read from the paper (the pages
+# are those of the journal). scripts/route_check.py compares them with the routes of the formal
+# proofs; route_differences.tsv records the differences.
+#
+# The paper numbers its theorem, `thm:1`, and its equations, `eq:N.M`; the other claims are in its
+# running text. Their labels are the library's, `rem:...`, `eq:stirling` for the estimate before
+# (2.4) and `eq:hessian` for the second derivatives before (4.7). Each label is in the docstring of
+# a theorem that states the claim, or in the lists of scripts/Audit.lean. `ext:...` is a result from
+# prior work.
+#
+# proved: 1 when the paper gives an argument or a computation for the claim, 0 when it states it
+# without one or cites it. The results in the last column of a claim that is not proved are those to
+# which the paper attributes it.
+#
+# Results from prior work: the arithmetic code and the inequality of Kraft (pp. 466-467, [10]); the
+# convergence of the frequencies of an ergodic source (p. 467) and of averages along the noise
+# (p. 469), used without a reference; Rényi's limit of the entropy of truncated variables, which the
+# paper does not mention.
+ext:arithmetic-code	cited	0
+ext:kraft	cited	0
+ext:ergodic-theorem	cited	0
+ext:renyi1959	cited	0
+#
+# Section 1 (p. 465)
+eq:1.1	claim	0
+rem:usual-criteria	claim	0
+#
+# Section 2 (pp. 466-467)
+thm:1	theorem	1
+rem:countable	claim	1	thm:1
+eq:2.3	claim	1	thm:1
+rem:per-symbol	claim	1	ext:arithmetic-code,thm:1
+rem:kraft	claim	1	ext:kraft,thm:1
+rem:count	claim	0
+rem:one-to-one	claim	1
+rem:sixteen	claim	0
+eq:stirling	claim	1	rem:count
+eq:2.4	claim	1	eq:stirling,ext:ergodic-theorem
+rem:first-S	claim	1	eq:2.4,rem:one-to-one
+rem:wrong-strings	claim	1	rem:first-S,rem:one-to-one
+rem:impossible	claim	1	rem:wrong-strings,eq:2.4
+rem:redundant	claim	0
+rem:redundant-counterexample	claim	0
+#
+# Section 3 (pp. 467-469)
+eq:3.2	claim	0
+rem:marginals	claim	0
+rem:marginals-length	claim	1	rem:marginals
+eq:3.3	claim	0
+eq:3.4	claim	0
+rem:digits	claim	0
+rem:prior	claim	0
+rem:overfit	claim	0
+rem:overfit-structure	claim	1	rem:overfit
+eq:3.5	claim	1
+rem:independent	claim	0	rem:countable,eq:3.5
+eq:3.6	claim	1	eq:3.2
+rem:ratio	claim	1	eq:3.5
+rem:min	claim	1	eq:3.6,rem:ratio
+rem:min-counterexample	claim	0
+rem:limit	claim	0	ext:ergodic-theorem
+rem:limit-minimizer	claim	1	rem:limit,rem:min
+rem:vector	claim	1	eq:3.5,rem:min,rem:limit-minimizer
+#
+# Section 4 (pp. 469-471)
+eq:4.1	claim	0
+eq:4.3	claim	1
+eq:4.4	claim	1	eq:3.4,eq:4.3
+eq:4.5	claim	1	eq:4.4
+eq:4.6	claim	1	eq:4.4,eq:4.5
+eq:hessian	claim	1	eq:4.4,eq:4.5
+eq:4.7	claim	1	eq:hessian
+eq:4.8	claim	1	eq:4.7
+eq:4.9	claim	1	eq:4.8
+eq:4.10	claim	1	eq:4.6,eq:4.8,eq:4.9
+rem:ratio-lt-one	claim	0
+rem:last-term	claim	0
+rem:schwarz	claim	0
+rem:dominant	claim	0
+rem:akaike	claim	0
+rem:unknown-variance	claim	0
