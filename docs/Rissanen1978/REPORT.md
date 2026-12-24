@@ -6,10 +6,20 @@ Page, section and equation numbers are the journal's.
 
 Status of the formalization:
 
-- Every claim of the paper that has a precise statement is stated and proved: Theorem 1, the numbered
-  equations, and the claims of the running text. Section 9 lists what is left out.
+- Stated and proved are Theorem 1, equations (2.1) to (2.4), (3.2) to (3.6) and (4.1) to (4.10), and the claims of the
+  running text that Section 8 lists. Of Akaike's criterion (1.1), only the relation of its first term to the likelihood is
+  proved. Section 9 lists what is left out, such as the derivation of that criterion.
+- The claim that the least length gives the least measure of independence in the limit of long data (E6) is proved in two
+  corrected forms. For a fixed precision the models are autoregressive. In the other order of the limits the theorems,
+  [`minimizing_parameter_limit`](../../Rissanen1978/Section3/Limit.lean#L241) and [`minimizing_parameter_limit_vector`](../../Rissanen1978/Section3/Vector.lean#L132), assume that the length is approximated by the entropies of
+  the noise. This is verified for stationary ergodic data and models with `m = 0` whose densities are positive. For models
+  with past noise (`m > 0`) and for vector processes it remains an assumption.
+- The length (4.4) is a formal objective, a real-valued formula that is the length of a description only under the conditions
+  of Section 6. Equations (4.9) and (4.10) minimize and evaluate the right side of (4.8) as printed, which is not the mean
+  of the length up to the third order (E8).
 - The results that the paper takes from other work, or uses without a reference, are proved
-  (Section 2). No theorem has a cited result as a hypothesis.
+  (Section 2). No theorem has a cited result as a hypothesis. The approximation of the length by the entropies, above, is a
+  claim of the paper itself.
 - No `sorry` occurs outside the Challenge, whose statements are proved in the Solution, and no axiom
   is declared. [`scripts/Audit.lean`](../../scripts/Audit.lean) prints, for every claim of the paper, the results from prior work
   on which it depends, and checks that every declaration of the library depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext),
@@ -29,7 +39,7 @@ Status of the formalization:
 | False statement, true for a class of models that contains those of Section 4 | the measure of independence `R_ε` and the sum of the entropies have nearly the same minimizing parameters (E5) |
 | False statement, also for the linear models (4.1); true among finitely many autoregressive models in the comparison with the stable ones whose density is positive at the first values of the noise | the parameters of the least length minimize the measure of independence in the limit of many observations (E6) |
 | False conclusion | the penalty of the final criterion for a redundant coefficient grows with the number of data (E12) |
-| False statements, true in a corrected form | the final criterion (4.10) as the least mean length: a term in the number of parameters is missing (E10); the minimum (4.6) (E7); the second derivatives before (4.7), and with them (4.7) and (4.8) (E8); the impossibility of a minimal description with the wrong model, in the limit of long strings (E2) |
+| False statements, true in a corrected form | the final criterion (4.10) as the least value of the right side of (4.8): a term in the number of parameters is missing (E10); the minimum (4.6) (E7); the second derivatives before (4.7), and with them (4.7) and (4.8) (E8); the impossibility of a minimal description with the wrong model, in the limit of long strings (E2) |
 | Missing hypotheses | the condition for equality in (2.1) for countably many numbers (E1); the conditions of (3.5), (3.6) and (4.8) (Section 4) |
 | Imprecise statements | the minimizing parameters, which are local minimizers only and need not exist (E9); the prior distribution `1/j` (E4); the rejection of redundant parameters (E3); the rule for small coefficients, which lengthens the description for the structures `(n, 0)` (E11) |
 | Misprints | E13 |
@@ -126,7 +136,7 @@ parameterization can also be another one, with other values of the parameters, a
 shorter description by (3.4). The model `x_t + x_{t-1} + x_{t-2} + x_{t-3} = e_t` of the structure `(3, 0)` and
 the model `x_t - x_{t-4} = e_t - e_{t-1}` of the structure `(4, 1)`, which has a common factor, describe the same
 relation. With the same precision `δ < 2/5` for all the parameters, the second one is shorter, because three of
-its coefficients are zero and their terms are dropped ([`redundant_shorter`](../../Rissanen1978/Section4/Structure.lean#L208)).
+its coefficients are zero and their terms are dropped ([`redundant_shorter`](../../Rissanen1978/Section4/Structure.lean#L237)).
 
 ### E4. Section 3, p. 468: the prior distribution `1/j`
 
@@ -148,7 +158,7 @@ differ by `H_ε(e₁, …, e_N)`, and the paper replaces this entropy by `ρ_ε 
 replacement does not remove the dependence on the model. The number `μ` is "determined so that the ratio […] is
 as near to one as possible", for the noise of the model in question, so that `μ` and `H_μ(x₁, …, x_N)` depend on
 the model. With one `μ` for all the models, such as `μ = ε`, the ratio still tends to one when the variables have
-densities and finite entropies ([`tendsto_ratio_of_density`](../../Rissanen1978/Section3/Ratio.lean#L236)), but as both entropies tend to infinity, a ratio near one leaves a
+densities and finite entropies ([`tendsto_ratio_of_density`](../../Rissanen1978/Section3/Ratio.lean#L239)), but as both entropies tend to infinity, a ratio near one leaves a
 difference that depends on the model: `H_ε(e₁, …, e_N) - H_ε(x₁, …, x_N)` tends to
 `h(e₁, …, e_N) - h(x₁, …, x_N)`, the mean of the logarithm of the Jacobian of the function from `x` to `e`. The sum
 `∑ H_ε(eᵢ)` varies with the model by amounts of the same order.
@@ -231,7 +241,7 @@ What holds in place of the claim, for finitely many models:
   values of the noise. For stationary ergodic data and the models with `m = 0`, [`noiseLength_lower_of_stationary`](../../Rissanen1978/Section3/Limit.lean#L373) proves
   the first one for densities that are positive everywhere, and [`noiseLength_approx_of_stationary`](../../Rissanen1978/Section3/Limit.lean#L360) the approximation for
   the density of the stationary noise. That this density is positive at the first values of the noise is a condition
-  here too.
+  here too. For the models with `m > 0` and for vector processes the hypotheses are not verified (Section 9).
 
 ### E7. Equation (4.6), p. 470
 
@@ -240,19 +250,20 @@ The right side has a summand `-1/2` that does not belong there. At `r̂ = (1/(N+
 
 `(N+2)/2 · (1 + ln r̂) + ∑ ln (|ξᵢ|/δᵢ) + (N/2) ln (2π/ε²) + ln (1/δ₀) + ln (n+1)(m+1)`
 
-([`equation4_6`](../../Rissanen1978/Section4/Minimum.lean#L163), [`equation4_6_printed_ne`](../../Rissanen1978/Section4/Minimum.lean#L179)). The error is a constant and has no effect on what follows.
+([`equation4_6`](../../Rissanen1978/Section4/Minimum.lean#L164), [`equation4_6_printed_ne`](../../Rissanen1978/Section4/Minimum.lean#L180)). The error is a constant and has no effect on what follows.
+The formula is for coefficients that are not zero (E9).
 
 ### E8. The second derivatives, p. 470, and equations (4.7) and (4.8)
 
 "Within an error of order `O(Δ/N)` we may replace `L` by the first two terms in (4.4) when calculating
 the double derivatives". The remainders do not depend on the errors `Δ`. Relative to the first two terms of (4.4), those of `∂²L/∂ξ₀²` and
-`∂²L/∂ξᵢ²` are of the order of one in `N`, and the mixed derivative is not zero. At minimizing parameters ([`secondDerivatives`](../../Rissanen1978/Section4/Minimum.lean#L274)),
+`∂²L/∂ξᵢ²` are of the order of one in `N`, and the mixed derivative is not zero. At minimizing parameters ([`secondDerivatives`](../../Rissanen1978/Section4/Minimum.lean#L275)),
 
 - `∂²L/∂ξ₀² = (N + 2) / (2 r̂²)`, with no remainder. The first two terms of (4.4) alone would give
   `(N + 4) / (2 r̂²)`;
 - `∂²L/∂ξᵢ∂ξⱼ = (N + 2)/2 · ∂² ln r̂/∂ξᵢ∂ξⱼ + 2 / ((N + 2) ξ̂ᵢ ξ̂ⱼ) - [i = j] / ξ̂ᵢ²`, with a remainder of the
   order `1/N` for `i ≠ j` and of the order of one for `i = j`;
-- `∂²L/∂ξ₀∂ξᵢ = 1 / (r̂ ξ̂ᵢ)`, which is never zero ([`partial₂_none_some_ne_zero`](../../Rissanen1978/Section4/Minimum.lean#L315)). It comes from the
+- `∂²L/∂ξ₀∂ξᵢ = 1 / (r̂ ξ̂ᵢ)`, which is never zero ([`partial₂_none_some_ne_zero`](../../Rissanen1978/Section4/Minimum.lean#L316)). It comes from the
   coefficients minimizing the sum of (4.6), in which the terms `ln |ξᵢ|` shift them from the least
   squares.
 
@@ -262,7 +273,21 @@ the mixed terms vanish, and (4.8) lacks `∑ δᵢ²/24 · (2 / ((N + 2) ξ̂ᵢ
 precisions (4.9) and for `δ̂ᵢ ≤ |ξ̂ᵢ|`, this is at most `1/24` for each coefficient, and it is of the order
 `1/N` when the coefficients and the derivatives `∂² ln r̂/∂ξᵢ²` stay away from zero.
 
-The correction identifies the terms of the second order in the precisions for a given `N`. At the precisions (4.9)
+Equations (4.9) and (4.10) concern the right side of (4.8) as printed, [`meanLength`](../../palomar/Rissanen1978/Challenge.lean#L151), without this sum. The sum changes the
+terms of the second order in the precisions of the coefficients, so that the precisions (4.9) do not minimize the
+length with it. When it is kept, `κᵢ = ∂² ln r̂/∂ξᵢ²` is replaced by
+
+`κᵢ' = (2/(N + 2)) ∂²L/∂ξᵢ² = κᵢ (1 - N / (12 (N + 2) ρᵢ²))`, with `ρᵢ = |ξ̂ᵢ|/δ̂ᵢ`
+
+([`correctedCurvature_eq`](../../Rissanen1978/Section4/Criterion.lean#L451), [`correctedCurvature_eq_mul`](../../Rissanen1978/Section4/Criterion.lean#L523)). If these numbers are positive, the best precisions of the coefficients are
+`√(24 / ((N + 2) κᵢ'))`, larger than those of (4.9), and that of the variance is the same ([`equation4_9_corrected`](../../Rissanen1978/Section4/Criterion.lean#L473)). The least
+value is that of (4.10) with `κᵢ'` for `κᵢ` ([`equation4_10_corrected`](../../Rissanen1978/Section4/Criterion.lean#L508)), so that the criterion changes by
+`∑ ln (1 - N / (12 (N + 2) ρᵢ²))`. For a coefficient of at least the size of its precision, `ρᵢ ≥ 1`, this is between
+`ln (11/12) ≈ -0.09` and `0`.
+
+Neither of the two is a theorem on the least value of the mean itself: [`equation4_8`](../../Rissanen1978/Section4/Criterion.lean#L121) bounds the remainder by a multiple of the
+third power of the precisions, with a constant that depends on `N` and on the data.
+The second sum completes the terms of the second order in the precisions for a given `N`. At the precisions (4.9)
 the terms of the fourth order, which (4.8) leaves out too, are also of the order `1/N`: the variance alone adds
 about `2.7 / (N + 2)`.
 
@@ -274,23 +299,26 @@ there is a coefficient: the term `ln |ξᵢ|/δᵢ` tends to `-∞` as `ξᵢ �
 minimization "we may also determine all the parameters" (p. 471), can also be unbounded below
 ([`criterionU_not_bddBelow`](../../Rissanen1978/Section4/Example.lean#L258)). The rule that a term with `|ξᵢ|/δᵢ < 1` is dropped (p. 468) removes this
 defect of the length, but not from the formulas (4.4) and (4.6), and it makes the length not
-differentiable.
+differentiable. At a coefficient that is exactly zero the formal objective has a finite value, since `log 0 = 0` in Lean:
+the term counts as dropped. This value is not the limit of the values nearby, and the Challenge states (4.6) for
+coefficients that are not zero.
 
 The formalization takes `ξ̂` to be a local minimizer with nonzero coefficients. The derivation of (4.7) to
 (4.10) uses no more, and [`isLocalMin_totalLength_example`](../../Rissanen1978/Section4/Example.lean#L192) gives an instance. Such a minimizer does not always
 exist. For one autoregressive coefficient it exists only if the correlation of successive data has at least the
-absolute value `2 √(N + 3) / (N + 4)`, about `2/√N` ([`correlation_of_isLocalMin`](../../Rissanen1978/Section4/SmallCoefficient.lean#L174)). For white noise and large `N`
+absolute value `2 √(N + 3) / (N + 4)`, about `2/√N` ([`correlation_of_isLocalMin`](../../Rissanen1978/Section4/SmallCoefficient.lean#L175)). For white noise and large `N`
 this has a probability of about 5 percent. When a parameter is redundant, which is the case that the criterion
 has to recognize, `ξ̂` and with it (4.7) to (4.10) are therefore usually not defined.
 
 ### E10. Equation (4.10), p. 471: the final criterion
 
-"The corresponding minimum gives our final criterion". Twice the minimum of the mean length (4.8) over the
-precisions is
+"The corresponding minimum gives our final criterion". Twice the minimum of the right side of (4.8), as
+printed, over the precisions is
 
 `U(x, n, m, ξ̂) + N + 2 + N ln (2π/ε²) - (n + m + 1)(ln 24 - 1)`
 
-([`equation4_10`](../../Rissanen1978/Section4/Criterion.lean#L325)). The factor 2 and the terms in `N` and `ε` have no effect on the choice of a model. The last
+([`equation4_10`](../../Rissanen1978/Section4/Criterion.lean#L410)). The factor 2 and the terms in `N` and `ε` have no effect on the choice of a model.
+With the second sum of E8 the second derivatives in `U` change, and the last term stays the same. The last
 term depends on the structure: the precisions (4.9) contribute `-ln 24` for each parameter through
 `ln (1/δ̂ᵢ²)`, and the bracket of (4.8) contributes `1`. The criterion that the derivation gives has the
 penalty `ln (N + 2) - (ln 24 - 1)` for each parameter in place of `ln (N + 2)`, where `ln 24 - 1 ≈ 2.18`. The
@@ -315,8 +343,8 @@ The paper does not say that the variance `r̂` changes with the coefficient, and
 principle: for a coefficient of a structure `(n, 0)` it lengthens the description. Let `ρ = |ξ̂ᵢ|/δ̂ᵢ`. For such a
 coefficient, with the other coefficients unchanged, writing `0` lengthens the description of the noise by
 `(N + 2)/2 · ln (1 + (2 + 12 ρ²)/(N + 2) + 2/(N + 2)²)`, which is about `1 + 6 ρ²` and always more than `1/2`. Keeping
-the coefficient costs `ln ρ + 1/2` in the mean length (4.8), at most `1/2` for `ρ ≤ 1`
-([`length_of_zero_coefficient`](../../Rissanen1978/Section4/SmallCoefficient.lean#L87)). This cost is that of (4.8), for errors that are uniform; a coefficient with `ρ < 1/2` that is
+the coefficient costs `ln ρ + 1/2` in the right side of (4.8), at most `1/2` for `ρ ≤ 1`
+([`length_of_zero_coefficient`](../../Rissanen1978/Section4/SmallCoefficient.lean#L88)). This cost is that of (4.8), for errors that are uniform; a coefficient with `ρ < 1/2` that is
 rounded to the nearest multiple of `δ̂ᵢ` becomes `0` in any case.
 
 For a moving-average coefficient the rule can do either. With `N = 5`, the data `(1, 0, 0, 1, -1)` and the structure `(0, 1)`,
@@ -335,8 +363,8 @@ samples." The third term of (4.10) grows with `N` ([`akaike_penalty_lt`](../../R
 term falls by as much, since `ξ̂ᵢ²` is then of the order `1/N`. Together the two terms charge a coefficient
 `ln (24 ρ²)`, with `ρ = |ξ̂ᵢ|/δ̂ᵢ` ([`criterionU_eq_ratio`](../../Rissanen1978/Section4/Comparison.lean#L81)), which does not grow with `N` for a redundant coefficient. For
 `N ≥ 10` this is always less than what an autoregressive coefficient saves in the first term
-([`penalty_lt_gain`](../../Rissanen1978/Section4/SmallCoefficient.lean#L269), for the structures `(n, 0)`). So, for `N ≥ 10`, whenever minimizing parameters of the structure
-`(1, 0)` exist (E9), (4.10) prefers it to `(0, 0)`, whatever the data ([`criterionU_lt_of_isLocalMin`](../../Rissanen1978/Section4/SmallCoefficient.lean#L308)). For small `N` it
+([`penalty_lt_gain`](../../Rissanen1978/Section4/SmallCoefficient.lean#L270), for the structures `(n, 0)`). So, for `N ≥ 10`, whenever minimizing parameters of the structure
+`(1, 0)` exist (E9), (4.10) prefers it to `(0, 0)`, whatever the data ([`criterionU_lt_of_isLocalMin`](../../Rissanen1978/Section4/SmallCoefficient.lean#L309)). For small `N` it
 need not: for the data `(1, 1, 1)` the minimizing coefficient is about `-0.88`, and (4.10) is larger for `(1, 0)` by about
 0.84.
 
@@ -380,7 +408,7 @@ effect for a code of this kind (Section 10).
 | --- | --- | --- | --- |
 | Theorem 1 for countably many numbers, equality in (2.1), p. 466 | the entropy of `p` is finite | [`theorem1_countable_counterexample`](../../Rissanen1978/Section2/InfiniteEntropy.lean#L81) | in the clause concerned of [`theorem1_countable`](../../Rissanen1978/Section2/Gibbs.lean#L201) |
 | (3.5), p. 469 | the truncated variables have finite entropies | otherwise the right side can be `∞ - ∞` | `FiniteLawEntropy` for each variable in [`equation3_5`](../../Rissanen1978/Section3/Independence.lean#L93) |
-| (3.6), p. 469 | the truncated vectors have finite entropies, and the data are not constant | otherwise the ratio can be `∞/∞` or `0/0` for every `μ` | in [`equation3_6`](../../Rissanen1978/Section3/Ratio.lean#L149) |
+| (3.6), p. 469 | the truncated vectors have finite entropies, the data are not constant, and `μ` is chosen among the positive precisions at which the data have a positive entropy | otherwise the ratio is not defined: it can be `∞/∞` or `0/0` for every `μ`, and its denominator vanishes when `μ` is so large that all the data are rounded to the same value | in [`equation3_6`](../../Rissanen1978/Section3/Ratio.lean#L149) |
 | the parameters that minimize `R_ε` and `∑ H_ε(eᵢ)`, p. 469 | the models preserve volumes | [`minimization_counterexample`](../../Rissanen1978/Section3/Counterexample.lean#L252) | `MeasurePreserving (φ θ)` in [`minimization`](../../Rissanen1978/Section3/Truncation.lean#L182), [`DynamicModel.VolumePreserving`](../../Rissanen1978/Section3/Model.lean#L130) in [`minimization_models`](../../Rissanen1978/Section3/Truncation.lean#L233) |
 | the least length and `(1/N) R_ε` in the limit `N = ∞`, p. 469 | the polynomial `1 + a₁ z + ⋯ + aₙ zⁿ` of the model of the comparison has no zero in the open unit disc | [`minimizing_parameter_fixed_counterexample`](../../Rissanen1978/Section3/UnstableModel.lean#L621) | in [`minimizing_parameter_stable`](../../Rissanen1978/Section3/Stable.lean#L292) |
 | the same | the density of the model of the comparison is positive at the first values of its noise | the data `x_t = x_{t-1}/2 + u_t` of E6, by hand | in [`minimizing_parameter_stable`](../../Rissanen1978/Section3/Stable.lean#L292) |
@@ -402,6 +430,11 @@ General choices:
 - The parameters `(ξ₀, ξ₁, …)` of the structure `(n, m)` are indexed by `ParamIndex n m`: `none` for the
   variance `ξ₀ = r`, `some (.inl i)` for the coefficients `a`, `some (.inr j)` for the coefficients `b`.
 - Logarithms are natural in Sections 3 and 4, and binary in Section 2 where the paper counts bits.
+- Division and the logarithm of real numbers are total functions in Lean, with `a / 0 = 0`, `log 0 = 0` and `log (-a) = log a`. The
+  theorems of the Challenge exclude the arguments at which these values would matter: the precisions and variances are
+  positive, the entropies in the denominators of (3.6) are positive, and the coefficients are not zero from (4.6) on.
+  Some lemmas of the library are more general. For the precision `ε = 0` every number is rounded to `0`, all entropies vanish,
+  and (3.5) says nothing about the variables; a negative precision is the positive one with the multiples in the opposite order.
 - In Theorem 1 the logarithms have values in the extended real numbers, with `log 0 = -∞`, so that (2.1)
   and (2.2) are meant literally when some `qᵢ` is zero.
 - The lengths that are compared in the limit `N = ∞` are extended numbers too ([`extNoiseLength`](../../Rissanen1978/Section3/Length.lean#L40)): a model whose density
@@ -428,11 +461,12 @@ Section 3:
 - "The description length of any joint distribution" (p. 468) is the length of the shortest word that a given decoder turns
   into it ([`descriptionLength`](../../Rissanen1978/Section3/Marginals.lean#L45)), for any decoder.
 - (3.6) is stated for a noise that is a one-to-one measurable function of the data ([`equation3_6`](../../Rissanen1978/Section3/Ratio.lean#L149)), and for the
-  models (3.2) ([`equation3_6_model`](../../Rissanen1978/Section3/Ratio.lean#L213)). That `μ` makes the ratio "as near to one as possible" means that no other
-  `μ > 0` gives a ratio nearer to one by more than an error that tends to zero with `ε`, since a best `μ` need not
-  exist.
+  models (3.2) ([`equation3_6_model`](../../Rissanen1978/Section3/Ratio.lean#L214)). The ratio is defined for the precisions `μ > 0` at which the
+  data have a positive entropy, and there are some since the data are not constant. That `μ` makes the ratio "as near to one as
+  possible" means that it is one of them, and that no other one gives a ratio nearer to one by more than an error that
+  tends to zero with `ε`, since a best `μ` need not exist.
 - In the claims on the minimization of `R_ε` the data have a joint density of finite entropy ([`HasEntropy`](../../Rissanen1978/Section3/Truncation.lean#L60);
-  [`HasFiniteEntropy`](../../palomar/Rissanen1978/Challenge.lean#L85) in the Challenge), and each value of the noise, rounded to an integer, has a finite entropy, so that
+  [`HasFiniteEntropy`](../../palomar/Rissanen1978/Challenge.lean#L94) in the Challenge), and each value of the noise, rounded to an integer, has a finite entropy, so that
   the noise is regular ([`IsRegular`](../../Rissanen1978/Section3/Truncation.lean#L67)). If a variable rounded to integers has infinite entropy, so has the variable
   truncated with any precision.
 - "Minimized with good approximation by the same parameter values": for each model `θ'`, each `η > 0` and all small
@@ -457,16 +491,31 @@ Section 3:
   histograms, with the probabilities of their cells as parameters ([`histogram_limit`](../../Rissanen1978/Section3/Histogram.lean#L53)).
 - "The correct structure cannot be estimated consistently by the maximum likelihood criterion" (p. 468): for
   white noise with any absolutely continuous distribution, almost surely the structure `(1, 0)` has a smaller sum
-  of squares than the true structure `(0, 0)` ([`ae_exists_sumSq_lt`](../../Rissanen1978/Section4/Structure.lean#L147)), for each number `N ≥ 2` of observations.
+  of squares than the true structure `(0, 0)` ([`ae_exists_sumSq_lt`](../../Rissanen1978/Section4/Structure.lean#L176)), for each number `N ≥ 2` of observations.
 
 Section 4:
 
+- The length (4.4) is a formal objective, the real-valued function [`totalLength`](../../palomar/Rissanen1978/Challenge.lean#L131). Its terms are `-ln (ε h(e_t))` with the normal
+  density `h` of variance `r` for each value of the noise, and `ln (|ξᵢ|/δᵢ)` for each parameter. It is read as the length of
+  a description for positive `ε`, `r` and `δᵢ`, under two conditions:
+  - `ε² ≤ 2πr`. This holds if and only if all terms of the noise are nonnegative, whatever its values
+    ([`noiseTerm_nonneg_iff`](../../Rissanen1978/Section4/Structure.lean#L42)). Then `ε h(ε k)` stands for the probability that a value is rounded to `ε k`. The sum of these
+    numbers over the integers `k` is between `1` and `1.09`, and tends to `1` as `ε²/r → 0` (by Poisson's summation formula, not
+    formalized). For `ε² > 2πr` a value of the noise near zero has a negative term.
+  - `δᵢ ≤ |ξᵢ|`. This holds if and only if the term of the parameter is nonnegative, for `ξᵢ ≠ 0` ([`paramTerm_nonneg_iff`](../../Rissanen1978/Section4/Structure.lean#L64)).
+
+  Also then the lengths are ideal ones, which are not integers, and those of the parameters belong to no decodable code of all
+  the parameters (E4). The identity [`Rissanen1978Challenge.equation4_4`](../../palomar/Rissanen1978/Challenge.lean#L279) holds for all
+  positive `ε`, `r` and `δᵢ`, and so also where the terms are negative. That of the library, [`equation4_4`](../../Rissanen1978/Section4/Structure.lean#L28), is for
+  `δᵢ ≤ |ξᵢ|`, when no term of the parameters is dropped.
 - `ξ̂` is a local minimizer of (4.4) in all the parameters, with nonzero coefficients. This is the paper's
   minimization in two steps, first over `r` and then over the other parameters
   ([`isLocalMin_totalLength_withBestVar_iff`](../../Rissanen1978/Section4/Example.lean#L52)).
 - The remainders `O(Δ³)` have constants that do not depend on the precisions `δ`; they may depend on `N` and on
   the data, as in the paper.
-- (4.9) and (4.10) concern the right side of (4.8), the function [`meanLength`](../../palomar/Rissanen1978/Challenge.lean#L130) of the precisions, as in the paper.
+- (4.9) and (4.10) concern the right side of (4.8) as printed, the function [`meanLength`](../../palomar/Rissanen1978/Challenge.lean#L151) of the precisions, as in the paper. They are
+  statements neither on the function with the second sum of [`equation4_8`](../../Rissanen1978/Section4/Criterion.lean#L121), for which [`equation4_9_corrected`](../../Rissanen1978/Section4/Criterion.lean#L473) and [`equation4_10_corrected`](../../Rissanen1978/Section4/Criterion.lean#L508)
+  are, nor on the mean of the length itself (E8).
 
 The corrections, all in Section 3 above: the signs in (3.4) and (3.5), the summand `-1/2` in (4.6), the remainders of the
 second derivatives, of (4.7) and of (4.8), the term in the number of parameters in (4.10), models that preserve
@@ -479,8 +528,8 @@ open unit disc and whose density is positive at the first values of the noise, a
 | --- | --- | --- | --- | --- |
 | the minimization of `R_ε`, [`minimization`](../../Rissanen1978/Section3/Truncation.lean#L182) | the ratio (3.6) tends to one, and `H_μ(x₁, …, x_N)` does not depend on the model | the difference of the joint entropies of the noises of two models tends to zero, by Rényi's theorem and the preservation of volumes | the `μ` of (3.6) depends on the model, a ratio near one does not control a difference, and the claim is false without the preservation of volumes | E5 |
 | the least length in the limit `N = ∞`, [`minimizing_parameter_stable`](../../Rissanen1978/Section3/Stable.lean#L292) | the claim on the minimization of `R_ε` for one `N`, and the approximation of the length by the entropies | in addition, the stationary noise of a model whose polynomial has no zero in the open unit disc has no more entropy per value than the data, by Shannon's theorem on the entropy behind a filter, and the entropy of a long block is at most the sum of those of shorter ones | how small `ε` has to be for one `N` depends on `N`, and the claim is false without a condition on the models | E6 |
-| the second derivatives, [`secondDerivatives`](../../Rissanen1978/Section4/Minimum.lean#L274) | the first two terms of (4.4) are differentiated instead of `L` | `L` is differentiated | the paper's step gives `(N + 4)/(2 r̂²)` for the first derivative, and not the value that it states | E8 |
-| maximum likelihood does not find the structure, [`ae_exists_sumSq_lt`](../../Rissanen1978/Section4/Structure.lean#L147) | in general terms: more parameters bring the first term as near to the entropy as one likes | for the models (4.1), an autoregressive term decreases the sum of squares unless the correlation of successive data vanishes, which has probability zero | the paper's reason is not an argument for the models at hand | |
+| the second derivatives, [`secondDerivatives`](../../Rissanen1978/Section4/Minimum.lean#L275) | the first two terms of (4.4) are differentiated instead of `L` | `L` is differentiated | the paper's step gives `(N + 4)/(2 r̂²)` for the first derivative, and not the value that it states | E8 |
+| maximum likelihood does not find the structure, [`ae_exists_sumSq_lt`](../../Rissanen1978/Section4/Structure.lean#L176) | in general terms: more parameters bring the first term as near to the entropy as one likes | for the models (4.1), an autoregressive term decreases the sum of squares unless the correlation of successive data vanishes, which has probability zero | the paper's reason is not an argument for the models at hand | |
 
 Gibbs's theorem is proved by the paper's method. The Lagrangian `-∑ pᵢ log qᵢ + λ(∑ qᵢ - ∑ pᵢ)` is stationary only
 for `λ = 1` and `q = p` ([`lagrangian_stationary`](../../Rissanen1978/Section2/Gibbs.lean#L42)), which is how the multiplier is found. With this multiplier the
@@ -525,7 +574,7 @@ the ergodic theorem of the library `InformationTheory`.
 | p. 467, the wrong strings | [`wrongModel_mean_lt`](../../Rissanen1978/Section2/WrongModel.lean#L51) | none |
 | p. 467, no minimal description with the wrong model | [`minimal_for_at_most_one`](../../Rissanen1978/Section2/WrongModel.lean#L68), [`wrongModel_tendsto`](../../Rissanen1978/Section2/WrongModel.lean#L101), [`universal_code`](../../Rissanen1978/Section2/WrongModel.lean#L220) | none |
 | p. 467, redundant parameters | [`redundant_parameters`](../../Rissanen1978/Section3/Length.lean#L123) | none |
-| p. 467, another redundant parameterization | [`redundant_shorter`](../../Rissanen1978/Section4/Structure.lean#L208) | none |
+| p. 467, another redundant parameterization | [`redundant_shorter`](../../Rissanen1978/Section4/Structure.lean#L237) | none |
 | (3.2) | [`equation3_2`](../../Rissanen1978/Section3/Model.lean#L72) | none |
 | p. 468, the model determines the joint distribution | [`marginals_determine_joint`](../../Rissanen1978/Section3/Marginals.lean#L35) | none |
 | p. 468, the length of its description | [`descriptionLength_marginals`](../../Rissanen1978/Section3/Marginals.lean#L57) | none |
@@ -534,12 +583,12 @@ the ergodic theorem of the library `InformationTheory`.
 | p. 468, the prior distribution | [`no_prior_one_div`](../../Rissanen1978/Section3/Length.lean#L160) | [`External.Rissanen1976.kraft_of_decodable`](../../Rissanen1978/External/Rissanen1976/ArithmeticCode.lean#L212) |
 | p. 468, decimal digits | [`precision_three_digits`](../../Rissanen1978/Section3/Length.lean#L194) | none |
 | p. 468, complex models reach the entropy | [`histogram_limit`](../../Rissanen1978/Section3/Histogram.lean#L53) | [`InformationTheory.tendsto_lawEntropy_truncate`](../../Rissanen1978/Basic/InformationTheory/Quantization.lean#L490) |
-| p. 468, maximum likelihood and the structure | [`exists_sumSq_lt`](../../Rissanen1978/Section4/Structure.lean#L89), [`ae_exists_sumSq_lt`](../../Rissanen1978/Section4/Structure.lean#L147) | none |
+| p. 468, maximum likelihood and the structure | [`exists_sumSq_lt`](../../Rissanen1978/Section4/Structure.lean#L118), [`ae_exists_sumSq_lt`](../../Rissanen1978/Section4/Structure.lean#L176) | none |
 | (3.5) | [`equation3_5`](../../Rissanen1978/Section3/Independence.lean#L93), [`equation3_5_density`](../../Rissanen1978/Section3/Independence.lean#L155) | none |
 | p. 469, `R_ε` vanishes for independent variables only | [`dependence_nonneg_and_eq_zero_iff`](../../Rissanen1978/Section3/Independence.lean#L126), [`eq_pi_marginal_iff`](../../Rissanen1978/Section3/Independence.lean#L113) | none |
-| (3.6) | [`equation3_6`](../../Rissanen1978/Section3/Ratio.lean#L149), [`equation3_6_model`](../../Rissanen1978/Section3/Ratio.lean#L213) | none |
-| (3.6) | [`tendsto_ratio_of_density`](../../Rissanen1978/Section3/Ratio.lean#L236) | [`InformationTheory.tendsto_lawEntropy_truncate`](../../Rissanen1978/Basic/InformationTheory/Quantization.lean#L490) |
-| p. 469, `R_ε` by the ratio | [`truncatedDependence_div`](../../Rissanen1978/Section3/Ratio.lean#L249) | none |
+| (3.6) | [`equation3_6`](../../Rissanen1978/Section3/Ratio.lean#L149), [`equation3_6_model`](../../Rissanen1978/Section3/Ratio.lean#L214) | none |
+| (3.6) | [`tendsto_ratio_of_density`](../../Rissanen1978/Section3/Ratio.lean#L239) | [`InformationTheory.tendsto_lawEntropy_truncate`](../../Rissanen1978/Basic/InformationTheory/Quantization.lean#L490) |
+| p. 469, `R_ε` by the ratio | [`truncatedDependence_div`](../../Rissanen1978/Section3/Ratio.lean#L252) | none |
 | p. 469, the minimization of `R_ε` | [`minimization`](../../Rissanen1978/Section3/Truncation.lean#L182), [`minimization_models`](../../Rissanen1978/Section3/Truncation.lean#L233), [`tendsto_truncatedDependence`](../../Rissanen1978/Section3/Truncation.lean#L254) | [`InformationTheory.tendsto_lawEntropy_truncate`](../../Rissanen1978/Basic/InformationTheory/Quantization.lean#L490) |
 | p. 469, a counterexample for general models | [`minimization_counterexample`](../../Rissanen1978/Section3/Counterexample.lean#L252) | [`InformationTheory.tendsto_lawEntropy_truncate`](../../Rissanen1978/Basic/InformationTheory/Quantization.lean#L490) |
 | p. 469, the length and the entropies | [`noiseLength_limit`](../../Rissanen1978/Section3/Limit.lean#L109) | [`InformationTheory.tendsto_birkhoffAverage_of_ergodic`](https://github.com/vltanh/lean4-information-theory/blob/04c0dceb045979230ebe0ac962ab197be92edbf0/InformationTheory/Ensembles/ErgodicTheorem.lean#L371), [`InformationTheory.tendsto_lawEntropy_truncate`](../../Rissanen1978/Basic/InformationTheory/Quantization.lean#L490) |
@@ -554,20 +603,20 @@ the ergodic theorem of the library `InformationTheory`.
 | p. 469, vector processes | [`noiseLength_limit_vector`](../../Rissanen1978/Section3/Vector.lean#L111) | [`InformationTheory.tendsto_birkhoffAverage_of_ergodic`](https://github.com/vltanh/lean4-information-theory/blob/04c0dceb045979230ebe0ac962ab197be92edbf0/InformationTheory/Ensembles/ErgodicTheorem.lean#L371), [`InformationTheory.tendsto_lawEntropy_truncate`](../../Rissanen1978/Basic/InformationTheory/Quantization.lean#L490) |
 | (4.1) | [`equation4_1`](../../Rissanen1978/Section4/Residual.lean#L27), [`DynamicModel.volumePreserving_linear`](../../Rissanen1978/Section3/Model.lean#L147) | none |
 | (4.3) | [`equation4_3`](../../Rissanen1978/Section4/Minimum.lean#L21), [`totalLength_sub_totalLength_precision`](../../Rissanen1978/Section4/Minimum.lean#L38) | none |
-| (4.4) | [`equation4_4`](../../Rissanen1978/Section4/Structure.lean#L27) | none |
+| (4.4) | [`equation4_4`](../../Rissanen1978/Section4/Structure.lean#L28), [`noiseTerm_nonneg_iff`](../../Rissanen1978/Section4/Structure.lean#L42), [`paramTerm_nonneg_iff`](../../Rissanen1978/Section4/Structure.lean#L64) | none |
 | (4.5) | [`equation4_5`](../../Rissanen1978/Section4/Minimum.lean#L109) | none |
-| (4.6) | [`equation4_6`](../../Rissanen1978/Section4/Minimum.lean#L163), [`equation4_6_printed_ne`](../../Rissanen1978/Section4/Minimum.lean#L179), [`isLocalMin_totalLength_withBestVar_iff`](../../Rissanen1978/Section4/Example.lean#L52), [`totalLength_withBestVar_not_bddBelow`](../../Rissanen1978/Section4/Example.lean#L84), [`isLocalMin_totalLength_example`](../../Rissanen1978/Section4/Example.lean#L192), [`correlation_of_isLocalMin`](../../Rissanen1978/Section4/SmallCoefficient.lean#L174) | none |
-| p. 470, the second derivatives | [`secondDerivatives`](../../Rissanen1978/Section4/Minimum.lean#L274), [`partial₂_none_some_ne_zero`](../../Rissanen1978/Section4/Minimum.lean#L315), [`partial₂_log_varHat_pos`](../../Rissanen1978/Section4/Minimum.lean#L322) | none |
+| (4.6) | [`equation4_6`](../../Rissanen1978/Section4/Minimum.lean#L164), [`equation4_6_printed_ne`](../../Rissanen1978/Section4/Minimum.lean#L180), [`isLocalMin_totalLength_withBestVar_iff`](../../Rissanen1978/Section4/Example.lean#L52), [`totalLength_withBestVar_not_bddBelow`](../../Rissanen1978/Section4/Example.lean#L84), [`isLocalMin_totalLength_example`](../../Rissanen1978/Section4/Example.lean#L192), [`correlation_of_isLocalMin`](../../Rissanen1978/Section4/SmallCoefficient.lean#L175) | none |
+| p. 470, the second derivatives | [`secondDerivatives`](../../Rissanen1978/Section4/Minimum.lean#L275), [`partial₂_none_some_ne_zero`](../../Rissanen1978/Section4/Minimum.lean#L316), [`partial₂_log_varHat_pos`](../../Rissanen1978/Section4/Minimum.lean#L323) | none |
 | (4.7) | [`equation4_7`](../../Rissanen1978/Section4/Criterion.lean#L86) | none |
 | (4.8) | [`equation4_8`](../../Rissanen1978/Section4/Criterion.lean#L121) | none |
-| (4.9) | [`equation4_9`](../../Rissanen1978/Section4/Criterion.lean#L278) | none |
-| (4.10) | [`equation4_10`](../../Rissanen1978/Section4/Criterion.lean#L325), [`criterionU_not_bddBelow`](../../Rissanen1978/Section4/Example.lean#L258) | none |
-| p. 471, small coefficients | [`example_ratio_lt_one`](../../Rissanen1978/Section4/Example.lean#L242), [`length_of_zero_coefficient`](../../Rissanen1978/Section4/SmallCoefficient.lean#L87) | none |
-| p. 471, the comparison with Akaike's criterion | [`criterionU_eq_ratio`](../../Rissanen1978/Section4/Comparison.lean#L81), [`akaike_lt_criterionU`](../../Rissanen1978/Section4/Comparison.lean#L114), [`akaike_penalty_lt`](../../Rissanen1978/Section4/Comparison.lean#L133), [`criterionU_corrected_eq_ratio`](../../Rissanen1978/Section4/Comparison.lean#L244), [`akaike_penalty_lt_corrected`](../../Rissanen1978/Section4/Comparison.lean#L220), [`penalty_lt_gain`](../../Rissanen1978/Section4/SmallCoefficient.lean#L269), [`criterionU_lt_of_isLocalMin`](../../Rissanen1978/Section4/SmallCoefficient.lean#L308) | none |
+| (4.9) | [`equation4_9`](../../Rissanen1978/Section4/Criterion.lean#L396), [`equation4_9_corrected`](../../Rissanen1978/Section4/Criterion.lean#L473) | none |
+| (4.10) | [`equation4_10`](../../Rissanen1978/Section4/Criterion.lean#L410), [`equation4_10_corrected`](../../Rissanen1978/Section4/Criterion.lean#L508), [`correctedCurvature_eq_mul`](../../Rissanen1978/Section4/Criterion.lean#L523), [`criterionU_not_bddBelow`](../../Rissanen1978/Section4/Example.lean#L258) | none |
+| p. 471, small coefficients | [`example_ratio_lt_one`](../../Rissanen1978/Section4/Example.lean#L242), [`length_of_zero_coefficient`](../../Rissanen1978/Section4/SmallCoefficient.lean#L88) | none |
+| p. 471, the comparison with Akaike's criterion | [`criterionU_eq_ratio`](../../Rissanen1978/Section4/Comparison.lean#L81), [`akaike_lt_criterionU`](../../Rissanen1978/Section4/Comparison.lean#L114), [`akaike_penalty_lt`](../../Rissanen1978/Section4/Comparison.lean#L133), [`criterionU_corrected_eq_ratio`](../../Rissanen1978/Section4/Comparison.lean#L244), [`akaike_penalty_lt_corrected`](../../Rissanen1978/Section4/Comparison.lean#L220), [`penalty_lt_gain`](../../Rissanen1978/Section4/SmallCoefficient.lean#L270), [`criterionU_lt_of_isLocalMin`](../../Rissanen1978/Section4/SmallCoefficient.lean#L309) | none |
 | p. 471, the dominant term | [`first_term_dominates`](../../Rissanen1978/Section4/Comparison.lean#L197) | none |
 | p. 471, the last term | [`last_term_negligible`](../../Rissanen1978/Section4/Comparison.lean#L155) | none |
 | p. 471, Schwarz's criterion | [`schwarz_difference`](../../Rissanen1978/Section4/Comparison.lean#L167) | none |
-| p. 471, the usual criteria | [`iInf_sumSq_le`](../../Rissanen1978/Section4/Structure.lean#L68) | none |
+| p. 471, the usual criteria | [`iInf_sumSq_le`](../../Rissanen1978/Section4/Structure.lean#L97) | none |
 
 [`scripts/route_check.py`](../../scripts/route_check.py) compares the results that each formal proof uses with those that the paper's argument uses
 ([`docs/Rissanen1978/paper_routes.tsv`](paper_routes.tsv)). They agree except for the differences recorded in
@@ -580,6 +629,8 @@ the ergodic theorem of the library `InformationTheory`.
   theorems on the least length for infinitely many parameters.
 - The comparison of the models at a fixed precision (E6) for models with `m > 0` and for vector processes. For vectors
   the claim is formalized in the other order of the limits only ([`minimizing_parameter_limit_vector`](../../Rissanen1978/Section3/Vector.lean#L132)).
+- The precisions that minimize the mean of the length itself, and its least value. (4.9) and (4.10) concern quadratic functions of
+  the precisions (E8).
 - The derivation of Akaike's criterion from the maximization of `E B(f, g)` and the bias of the estimates
   (pp. 465 and 468), which the paper reports from [2] and [3].
 - The general form (3.1) of the models with an input process `u`, which the paper drops, and the general case of
@@ -787,7 +838,7 @@ library `InformationTheory`.
   should not be needed, if the set of models contains with each model the one in which the zeros in the unit disc are
   reflected in the circle: the noises of the two have the same distribution up to a factor, hence nearly the same
   `(1/N) R_ε` for small `ε`, and the second model has the shorter length.
-- **Existence of the minimizing parameters.** [`correlation_of_isLocalMin`](../../Rissanen1978/Section4/SmallCoefficient.lean#L174) has a necessary condition for one
+- **Existence of the minimizing parameters.** [`correlation_of_isLocalMin`](../../Rissanen1978/Section4/SmallCoefficient.lean#L175) has a necessary condition for one
   autoregressive coefficient. A necessary and sufficient condition for a structure `(n, m)`, and a derivation of the
   criterion that also covers the parameters for which there is no local minimizer, would say what (4.10) means for a
   structure with redundant parameters (E9).
@@ -805,7 +856,7 @@ library `InformationTheory`.
   `t = qᵢ/pᵢ` gives `pᵢ log (pᵢ/qᵢ) - pᵢ + qᵢ ≥ 0` for each term with `pᵢ > 0`. For `pᵢ = 0` the term is `qᵢ ≥ 0`. The sum over `i` is (2.2) with its condition for
   equality. This is Gibbs's own argument, and it covers countably many numbers as it stands. In Lean it is
   [`gap_nonneg`](../../Rissanen1978/Section2/Gibbs.lean#L73), the step that shows that the stationary point of the Lagrangian is the minimum (Section 7).
-- **(4.9).** The mean length (4.8) is a sum of functions `k δ² - ln δ` of one precision each. The inequality
+- **(4.9).** The right side of (4.8) is a sum of functions `k δ² - ln δ` of one precision each. The inequality
   `ln t ≤ t - 1` for `t = 2 k δ²` gives the minimum and its uniqueness at once, without derivatives
   ([`neg_log_add_mul_sq_lt`](../../Rissanen1978/Section4/Criterion.lean#L233)).
 

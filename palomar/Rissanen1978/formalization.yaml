@@ -4,24 +4,32 @@ version: "v0.4"
 project:
   name: "Rissanen 1978: Modeling by Shortest Data Description"
   description: >-
-    A Lean 4 formalization of J. Rissanen, "Modeling by shortest data description" (Automatica 14,
-    465-471, 1978), the paper that introduced the minimum description length principle under this name.
+    A Lean 4 formalization of results of J. Rissanen, "Modeling by shortest data description" (Automatica
+    14, 465-471, 1978), the paper that introduced the minimum description length principle under this name.
 
 
     Proved: Gibbs's theorem with its case of equality; the length per symbol of the strings of an ergodic
     source; the measure of independence of truncated random variables as a difference of entropies, and
-    its relation to the entropies of the data; the length of the data and of the parameters of a linear
-    time series model with Gaussian noise; the best variance, the mean effect of truncated parameters, the
-    best precisions, and the criterion for the choice of the structure that results from them; and the
-    other claims of the text that have a precise statement.
+    its relation to the entropies of the data. For linear time series models with Gaussian noise, the
+    paper's description length (4.4) is a formal objective, a real-valued formula. It can be read as an
+    ideal code length only when the variance and the precisions are positive, the precision of the data is
+    small beside the standard deviation, and no parameter is smaller than its precision. Proved for this
+    objective: the best variance, and the mean over truncated parameters up to the third order in the
+    precisions. The paper's precisions (4.9) and its criterion (4.10) for the choice of the structure are
+    proved to minimize and to evaluate the quadratic expression printed in (4.8). That expression omits a
+    term of the second order, and the effect of this term is proved too.
 
 
-    The claims of the paper that are false as printed are proved in the closest correct form, with
-    counterexamples to the printed one where the difference is of substance. One of them is the claim that
-    the model with the shortest description of a long string of data leaves the most independent noise.
-    Among finitely many autoregressive models it holds in the comparison with the stable ones whose noise
-    has a positive density. The results from other work that the proofs use, among them Renyi's theorem on
-    the entropy of truncated variables, are proved too.
+    Some claims are false as printed and are proved in corrected form, with counterexamples where the
+    difference is of substance. One is that the model with the shortest description of a long string of
+    data leaves the most independent noise. For a fixed precision it is proved for stationary ergodic data
+    and finitely many autoregressive models, in the comparison with the stable ones whose noise has a
+    positive density. The theorems that also cover models with past noise and vector processes assume that
+    the length is approximated by the entropies of the noise.
+
+
+    Not formalized: the derivation of Akaike's criterion, the models with an input process, and the
+    criterion for vector processes.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -100,16 +108,29 @@ related_formalizations:
 
 status:
   scope: >-
-    Every claim of the paper that has a precise statement is stated and proved: Theorem 1, the numbered
-    equations and the claims of the text, those that are false as printed in corrected form. The results
-    from other work that the proofs use are proved. That the model with the shortest length also minimizes
-    the measure of independence in the limit of long data is false as printed. It is proved for stationary
-    ergodic data and finitely many autoregressive models, in the comparison with the stable ones whose
-    density is positive at the first values of the noise. In the other order of the limits it is proved
-    for finitely many models that preserve volumes, from the approximation of the length by the entropies,
-    which is verified for stationary ergodic data and models without past noise whose densities are
-    positive. Not formalized: the comparison at a fixed precision for models with past noise and for vector
-    processes, the derivation of Akaike's criterion, the models with an input process, the vector processes of Section 4,
+    Stated and proved: Theorem 1; equations (2.1) to (2.4), (3.2) to (3.6) and (4.1) to (4.10); the relation
+    of the first term of Akaike's criterion (1.1) to the likelihood; and the claims of the text that
+    docs/Rissanen1978/REPORT.md lists in its Section 8. Claims that are false as printed are in corrected
+    form. The results from other work that the proofs use are proved.
+
+
+    The shortest length and the measure of independence in the limit of long data (p. 469). For a fixed
+    precision the claim is proved for stationary ergodic data and finitely many autoregressive models, in
+    the comparison with the stable ones whose density is positive at the first values of the noise. In the
+    other order of the limits it is proved for finitely many models that preserve volumes, and for vector
+    processes, under the hypothesis that the length is approximated by the entropies of the noise. The
+    hypothesis is verified for stationary ergodic data and models without past noise whose densities are
+    positive. For models with past noise (m > 0) and for vector processes it is assumed, not proved.
+
+
+    Section 4 is about the formal objective (4.4). Equations (4.9) and (4.10) are theorems on the right side
+    of (4.8) as printed, before the further term of the second order in the precisions that the mean of the
+    objective has. The precisions and the criterion with this term are in the library, outside the
+    Challenge. The least value of the mean itself is not determined.
+
+
+    Not formalized: the derivation of Akaike's criterion; the comparison at a fixed precision for models with
+    past noise and for vector processes; the models with an input process; the vector processes of Section 4;
     and the remarks with no precise statement (docs/Rissanen1978/REPORT.md, Section 9).
   sorry_count: 0
   sorry_in_definitions: 0
@@ -145,8 +166,13 @@ fidelity:
   divergences: >-
     Readings. Logarithms are natural, except where the paper counts bits. A number written with the
     precision e is rounded to the nearest multiple of e. The minimizing parameters are local minimizers with
-    nonzero coefficients, since the length has no least value when there is a coefficient. The other
-    readings are in docs/Rissanen1978/REPORT.md, Section 6.
+    nonzero coefficients, since the length has no least value when there is a coefficient. The length (4.4) is
+    a formal objective: the identity equation4_4 holds for all positive precisions and variances, also where
+    a term is negative and is no length. Division by zero and the logarithm of zero are zero in Lean; the
+    theorems of the Challenge ask for a positive precision in (3.5), for positive precisions of the data at
+    which their entropy is positive in the ratio (3.6), for nonzero coefficients in (4.6), and for a positive
+    variance and positive precisions in (4.9). Equations (4.9) and (4.10) are read as statements on the right
+    side of (4.8) as printed. The other readings are in docs/Rissanen1978/REPORT.md, Section 6.
 
 
     Statements. Corrected: the minimization of the measure of independence, for models that preserve volumes;
@@ -204,12 +230,12 @@ alignment:
       lean: "Rissanen1978Challenge.equation3_5"
       module: "Rissanen1978.Challenge"
       status: "proved"
-      note: "the measure of independence as a difference of entropies; a sign of the print corrected"
+      note: "the measure of independence as a difference of entropies, for a positive precision; a sign of the print corrected"
     - source: "Equation (3.6), p. 469"
       lean: "Rissanen1978Challenge.equation3_6"
       module: "Rissanen1978.Challenge"
       status: "proved"
-      note: "the ratio of the entropies of truncated noise and data tends to one"
+      note: "the ratio of the entropies of truncated noise and data tends to one, for the best positive precisions of the data at which their entropy is positive"
     - source: "Section 3, p. 469"
       lean: "Rissanen1978Challenge.minimization"
       module: "Rissanen1978.Challenge"
@@ -229,27 +255,27 @@ alignment:
       lean: "Rissanen1978Challenge.equation4_4"
       module: "Rissanen1978.Challenge"
       status: "proved"
-      note: "the length of the data and of the parameters"
+      note: "the formal objective as the sum of the terms of the Gaussian noise, the parameters and the structure; an identity of formulas, also where a term is negative"
     - source: "Equations (4.5) and (4.6), p. 470"
       lean: "Rissanen1978Challenge.equation4_6"
       module: "Rissanen1978.Challenge"
       status: "proved, corrected"
-      note: "the best variance, and the length for it without the summand -1/2 of the print"
+      note: "the best variance, and the objective for it without the summand -1/2 of the print, for nonzero coefficients"
     - source: "Equation (4.8), p. 470"
       lean: "Rissanen1978Challenge.equation4_8"
       module: "Rissanen1978.Challenge"
       status: "proved, corrected"
-      note: "the mean length over uniform errors of the parameters, with the terms that the print leaves out"
+      note: "the mean of the objective over uniform errors of the parameters, with the second-order term that the print leaves out, up to the third order"
     - source: "Equation (4.9), p. 470"
       lean: "Rissanen1978Challenge.equation4_9"
       module: "Rissanen1978.Challenge"
       status: "proved"
-      note: "the best precisions of the parameters"
+      note: "the precisions that minimize the right side of (4.8) as printed, without the omitted second-order term"
     - source: "Equation (4.10), p. 471"
       lean: "Rissanen1978Challenge.equation4_10"
       module: "Rissanen1978.Challenge"
       status: "proved, corrected"
-      note: "the final criterion, with the term in the number of parameters that the print leaves out"
+      note: "the least value of the right side of (4.8) as printed, in terms of the final criterion and of the term in the number of parameters that the print leaves out"
 
 acknowledgements: >-
   Mathlib (measure theory, analysis, the Kraft-McMillan inequality) and the package InformationTheory (the

@@ -82,8 +82,9 @@ variable {ε : ℝ} {δ ξ : ParamIndex n 0 → ℝ}
 Writing `ξᵢ` as `0`, with the other coefficients unchanged and the variance (4.5) recomputed,
 multiplies `r̂` by `1 + (2 + 12 ρ²) / (N + 2) + 2 / (N + 2)²`, which lengthens the description of
 the noise by `(N + 2) / 2` times its logarithm, about `1 + 6 ρ²`. This is always more than `1/2`,
-and `1/2` is what the precision `δ̂ᵢ` costs on average. So for `ρ ≤ 1`, when the paper prescribes
-the coefficient `0`, the mean length with the coefficient is the smaller one. -/
+and `1/2` is what the precision `δ̂ᵢ` adds to the right side of (4.8). So for `ρ ≤ 1`, when the
+paper prescribes the coefficient `0`, the right side of (4.8) with the coefficient is the smaller
+one. -/
 theorem length_of_zero_coefficient (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (h0 : 0 < ξ none)
     (hi : ∀ i, ξ (some i) ≠ 0) (hmin : IsLocalMin (totalLength N x ε δ) ξ) (i : Fin n) {ρ : ℝ}
     (hρ : ρ = |ξ (some (.inl i))| / optPrecision N x (fun i ↦ ξ (some i)) (some (.inl i))) :
