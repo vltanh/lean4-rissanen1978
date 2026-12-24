@@ -8,24 +8,29 @@ project:
     14, 465-471, 1978), the paper that introduced the minimum description length principle under this name.
 
 
-    Proved: Gibbs's theorem with its case of equality; the length per symbol of the strings of an ergodic
-    source; the measure of independence of truncated random variables as a difference of entropies, and
-    its relation to the entropies of the data. For linear time series models with Gaussian noise, the
-    paper's description length (4.4) is a formal objective, a real-valued formula. It can be read as an
-    ideal code length only when the variance and the precisions are positive, the precision of the data is
-    small beside the standard deviation, and no parameter is smaller than its precision. Proved for this
-    objective: the best variance, and the mean over truncated parameters up to the third order in the
-    precisions. The paper's precisions (4.9) and its criterion (4.10) for the choice of the structure are
-    proved to minimize and to evaluate the quadratic expression printed in (4.8). That expression omits a
-    term of the second order, and the effect of this term is proved too.
+    Proved: Gibbs's theorem with its case of equality; the limit of the length per symbol for the strings of
+    an ergodic source; the measure of independence of truncated random variables as a difference of
+    entropies, and the ratio of the entropies of noise and data. For linear time series models with Gaussian
+    noise, the paper's description length (4.4) is a formal objective, a real-valued formula. Its
+    decomposition into the terms of the noise, the parameters and the structure is proved for all positive
+    variances and precisions. It can be read as an ideal code length only when, in addition, the precision
+    of the noise is small beside the standard deviation and no parameter is smaller in absolute value than
+    its precision. Otherwise a term can be negative, and the term of a coefficient that is zero is zero.
 
 
-    Some claims are false as printed and are proved in corrected form, with counterexamples where the
-    difference is of substance. One is that the model with the shortest description of a long string of
-    data leaves the most independent noise. For a fixed precision it is proved for stationary ergodic data
-    and finitely many autoregressive models, in the comparison with the stable ones whose noise has a
-    positive density. The theorems that also cover models with past noise and vector processes assume that
-    the length is approximated by the entropies of the noise.
+    Proved for this objective: the best variance, and the mean over truncated parameters up to the third
+    order in the precisions. The paper's precisions (4.9) minimize the right side of (4.8) as printed. Its
+    least value is given by the criterion (4.10), up to a factor, constants, and a term in the number of
+    parameters that the print omits. The right side of (4.8) itself omits a term of the second order in the
+    precisions; the library also has the best precisions and the criterion with this term.
+
+
+    Where a claim is false as printed, a corrected form is proved, or a theorem that shows why it fails. One
+    such claim is that the model with the shortest description of a long string of data leaves the most
+    independent noise. For a fixed precision it is proved for stationary ergodic data and finitely many
+    autoregressive models, in the comparison with the stable ones whose noise has a positive density. The
+    theorems that also cover vector processes, and models in which past values of the noise enter, assume
+    that the length is approximated by the entropies of the noise.
 
 
     Not formalized: the derivation of Akaike's criterion, the models with an input process, and the
@@ -110,28 +115,32 @@ status:
   scope: >-
     Stated and proved: Theorem 1; equations (2.1) to (2.4), (3.2) to (3.6) and (4.1) to (4.10); the relation
     of the first term of Akaike's criterion (1.1) to the likelihood; and the claims of the text that
-    docs/Rissanen1978/REPORT.md lists in its Section 8. Claims that are false as printed are in corrected
-    form. The results from other work that the proofs use are proved.
+    docs/Rissanen1978/REPORT.md lists in its Section 8. Where a claim is false as printed, a corrected
+    form is proved, or a theorem that shows why it fails (Section 3 of the report). The results from other work that the proofs use are proved.
 
 
     The shortest length and the measure of independence in the limit of long data (p. 469). For a fixed
-    precision the claim is proved for stationary ergodic data and finitely many autoregressive models, in
-    the comparison with the stable ones whose density is positive at the first values of the noise. In the
+    precision the claim is proved for stationary ergodic data, with a finite second moment and an entropy per
+    value that is not minus infinity, and finitely many autoregressive models, each used with the density of
+    its stationary noise, in the comparison with the stable ones whose density is positive at the first
+    values of the noise. In the
     other order of the limits it is proved for finitely many models that preserve volumes, and for vector
     processes, under the hypothesis that the length is approximated by the entropies of the noise. The
-    hypothesis is verified for stationary ergodic data and models without past noise whose densities are
-    positive. For models with past noise (m > 0) and for vector processes it is assumed, not proved.
+    hypothesis is verified for stationary ergodic data and models without past noise, each used with the
+    density of its stationary noise. For models with past noise (m > 0) and for vector processes it is
+    assumed, not proved. These theorems are in the library, outside the Challenge.
 
 
     Section 4 is about the formal objective (4.4). Equations (4.9) and (4.10) are theorems on the right side
-    of (4.8) as printed, before the further term of the second order in the precisions that the mean of the
+    of (4.8) as printed, without the further term of the second order in the precisions that the mean of the
     objective has. The precisions and the criterion with this term are in the library, outside the
     Challenge. The least value of the mean itself is not determined.
 
 
     Not formalized: the derivation of Akaike's criterion; the comparison at a fixed precision for models with
     past noise and for vector processes; the models with an input process; the vector processes of Section 4;
-    and the remarks with no precise statement (docs/Rissanen1978/REPORT.md, Section 9).
+    and the other items of docs/Rissanen1978/REPORT.md, Section 9, among them the remarks with no precise
+    statement.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []

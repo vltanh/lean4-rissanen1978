@@ -82,13 +82,14 @@ termination_by t
 precision `ε` of the noise and the precisions `δ` of the parameters. It is a real-valued formula. It
 stands for the length of a description when `ε`, the variance `ξ₀` and the `δᵢ` are positive, `ε` is
 small beside `√ξ₀`, so that `ε h(e_t)` with the Gaussian density `h` is nearly the probability of the
-truncated value of `e_t`, and `δᵢ ≤ |ξᵢ|`. Even then the lengths are ideal: they are not integers,
-and `log (|ξᵢ| / δᵢ)` counts the digits of the number `|ξᵢ| / δᵢ`, without its sign and without a
-mark for its end.
+truncated value of `e_t`, and `δᵢ ≤ |ξᵢ|`. Even then the lengths are ideal: they need not be
+integers, and `log (|ξᵢ| / δᵢ)` counts the digits of the number `|ξᵢ| / δᵢ`, without its sign and
+without a mark for its end.
 
 Outside this domain the formula still has a value: a noise term is negative where `ε h(e_t) > 1`, a
 parameter term is negative for `0 < |ξᵢ| < δᵢ`, and a parameter term with `ξᵢ = 0` or `δᵢ = 0` is `0`,
-since in Lean `a / 0 = 0` and `log 0 = 0`. -/
+since in Lean `a / 0 = 0` and `log 0 = 0`. For `ε = 0` the logarithm of the first summand is
+`log 0 = 0`, and for `ξ₀ < 0` it is that of the absolute value. The theorems exclude both. -/
 noncomputable def totalLength {n m : ℕ} (N : ℕ) (x : ℕ → ℝ) (ε : ℝ)
     (δ ξ : ParamIndex n m → ℝ) : ℝ :=
   N / 2 * log (2 * π * (ξ none / ε ^ 2)) +

@@ -9,7 +9,7 @@ public import InformationTheory.Differential.Basic
 Kullback's information (2.2) measures the deviation of the joint distribution of the truncated
 variables `e₁, …, e_N` from the product of their marginal distributions. It is the difference of the
 sum of their entropies and their joint entropy, it is nonnegative, and it vanishes only when the
-variables are independent. -/
+truncated variables are independent. -/
 
 @[expose] public section
 

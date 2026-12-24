@@ -93,14 +93,14 @@ import all Rissanen1978.Solution
 
 Run with `lake env lean scripts/Audit.lean` after `lake build`.
 
-For every claim of the paper, this prints the axioms its theorems depend on and the results from
-prior work that they use. It then checks every declaration of the library, of the modules of the
+For every claim of the paper that the library states, this prints the axioms its theorems depend on
+and the results from prior work that they use. It then checks every declaration of the library, of the modules of the
 package `InformationTheory` that it imports, and the theorems that Palomar's comparator checks. The
 run fails if any of them depends on an axiom other than Lean's standard `propext`,
 `Classical.choice` and `Quot.sound` (a `sorry` shows up as the axiom `sorryAx`). Its table of
 results is the source of the report's dependency table.
 
-It also writes the *route* of every claim to `.lake/route_deps.tsv`: the other claims that its
+It also writes the *route* of each of these claims to `.lake/route_deps.tsv`: the other claims that its
 proof uses, found by following the proof through the helper lemmas of the library and stopping at
 the theorems of the lists below. `scripts/route_check.py` compares these routes with the results
 that the paper's proofs use, `docs/Rissanen1978/paper_routes.tsv`:
@@ -131,7 +131,7 @@ meta def externalResults : List (String × Name) :=
    ("ext:renyi1959", ``InformationTheory.tendsto_lawEntropy_truncate),
    ("ext:shannon1948", ``InformationTheory.HasDiffEntropyRate.exists_of_isFilterOutput)]
 
-/-- The claims of the paper, in the order of the paper. -/
+/-- The claims of the paper that the library states, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
   [("eq:1.1", ``Rissanen1978.equation1_1),
    ("rem:least-squares", ``Rissanen1978.neg_logLikelihood_le_iff),

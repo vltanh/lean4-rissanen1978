@@ -8,11 +8,13 @@ public import InformationTheory.Ensembles.ErgodicTheorem
 
 The first term of the length (3.3), divided by `N`, is an average of the numbers `-log ε p(e_t)`.
 For a stationary ergodic noise it converges almost surely to `h(p) - log ε`, which the entropy
-`H_ε(e_t)` of one truncated value approaches as `ε → 0`. Among finitely many models that preserve
-volumes, a model minimizing the length (3.3) therefore minimizes, for many observations `N`, the
-measure of independence `(1/N) R_δ(e₁, …, e_N)` up to a small number, when the precision `δ` is
-below a bound that depends on `N`. `Rissanen1978.Section3.FixedPrecision` treats the other order, in
-which `N → ∞` for a fixed precision. -/
+`H_ε(e_t)` of one truncated value approaches as `ε → 0`. Take finitely many models that preserve
+volumes, and assume that the first term of the length of each is approximated by these entropies.
+Then a model minimizing the length (3.3) minimizes, for many observations `N`, the measure of
+independence `(1/N) R_δ(e₁, …, e_N)` up to a small number, when the precision `δ` is below a bound
+that depends on `N`. The approximation is proved here for stationary ergodic data and models with
+`m = 0`, each used with the density of its stationary noise. `Rissanen1978.Section3.FixedPrecision`
+treats the other order, in which `N → ∞` for a fixed precision. -/
 
 @[expose] public section
 
