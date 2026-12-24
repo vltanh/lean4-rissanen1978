@@ -13,12 +13,12 @@ permissions:
 
 jobs:
   palomar-preflight:
-    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@d066dabad07f4926a9cc6e51c0a69424d3305af0
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@ddcc35916cb3ba495cec18927839d9370e07e5b3
     with:
       repository: ${{ github.repository }}
       commit: ${{ github.sha }}
-      pipeline_commit: d066dabad07f4926a9cc6e51c0a69424d3305af0
-      request_id: rissanen1978p
+      pipeline_commit: ddcc35916cb3ba495cec18927839d9370e07e5b3
+      request_id: rissanen1978
       mode: full
       execution_profile: palomar-standard-v1
       options: '{"comparator_config_path":"palomar/Rissanen1978/comparator.json","formalization_metadata_path":"palomar/Rissanen1978/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'
