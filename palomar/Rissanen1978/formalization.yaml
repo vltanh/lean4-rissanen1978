@@ -149,15 +149,16 @@ automation:
   methods:
     - method: "agent"
       models: ["claude-opus-5-6", "claude-haiku-5-5"]
-      framework: "Claude Code 2.1.354, in the VS Code extension"
+      framework: "Claude Code 2.1.354 and 2.1.357, in the VS Code extension"
       tool_setup: >-
-        The formalize-math-paper skill, version 4.8.2
+        The formalize-math-paper skill, versions 4.8.2 and 4.8.3
         (https://github.com/vltanh/formalize-math-paper): a main session that read the paper, wrote the
         statements, the proofs and the documents, and 8 sub-agents (at most 3 at once) for the
         independent reviews of the statements, the proofs, the findings and the literature, a survey of
-        the literature, a look at a web page, and a check of ideas for further work.
+        the literature, a look at a web page, and a check of ideas for further work; and one more sub-agent
+        for the review of the revision that followed Palomar's editorial review.
       cost:
-        wall_time: "2.6 hours to the audited formalization"
+        wall_time: "2.6 hours to the audited formalization, and 0.3 hours for the revision"
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
@@ -217,6 +218,7 @@ review:
     - "Claude Opus 5.6 sub-agent: the statements changed after the first review, the report and the README"
     - "Claude Opus 5.6 sub-agent: the report's account of the literature, against the sources"
     - "Claude Opus 5.6 sub-agent: the theorems on the limit of many observations, and the findings on them and on the criterion"
+    - "Claude Opus 5.6 sub-agent: the revision after Palomar's editorial review, against that review, the code and the pages of the journal"
   notes: >-
     Independent agents checked the statements against the pages of the journal, compared the proofs with the
     paper's arguments, and checked the findings and the account of the literature. No person has reviewed
