@@ -78,8 +78,17 @@ noncomputable def residual {n m : ℕ} (c : Fin n ⊕ Fin m → ℝ) (x : ℕ �
     ∑ j : Fin m, c (.inr j) * (if _h : (j : ℕ) < t then residual c x (t - 1 - j) else 0)
 termination_by t
 
-/-- The total description length `L(x, θ)` of (4.4), in nats, for `N` observations written with the
-model `θ = (n, m, ξ)`, the noise with precision `ε` and the parameters with precisions `δ`. -/
+/-- The objective `L(x, θ)` of (4.4), in nats, for `N` observations, the model `θ = (n, m, ξ)`, the
+precision `ε` of the noise and the precisions `δ` of the parameters. It is a real-valued formula. It
+stands for the length of a description when `ε`, the variance `ξ₀` and the `δᵢ` are positive, `ε` is
+small beside `√ξ₀`, so that `ε h(e_t)` with the Gaussian density `h` is nearly the probability of the
+truncated value of `e_t`, and `δᵢ ≤ |ξᵢ|`. Even then the lengths are ideal: they are not integers,
+and `log (|ξᵢ| / δᵢ)` counts the digits of the number `|ξᵢ| / δᵢ`, without its sign and without a
+mark for its end.
+
+Outside this domain the formula still has a value: a noise term is negative where `ε h(e_t) > 1`, a
+parameter term is negative for `0 < |ξᵢ| < δᵢ`, and a parameter term with `ξᵢ = 0` or `δᵢ = 0` is `0`,
+since in Lean `a / 0 = 0` and `log 0 = 0`. -/
 noncomputable def totalLength {n m : ℕ} (N : ℕ) (x : ℕ → ℝ) (ε : ℝ)
     (δ ξ : ParamIndex n m → ℝ) : ℝ :=
   N / 2 * log (2 * π * (ξ none / ε ^ 2)) +
@@ -95,14 +104,17 @@ noncomputable def partial₂ {ι : Type*} [Fintype ι] [DecidableEq ι] (f : (ι
     (i j : ι) : ℝ :=
   iteratedFDeriv ℝ 2 f ξ ![Pi.single i 1, Pi.single j 1]
 
-/-- The mean length of (4.8) as a function of the precisions `δ`: the length at `ξ` plus
-`(N + 2) / 48 * (δ₀² / r̂² + ∑ᵢ (∂² ln r̂ / ∂ξᵢ²) δᵢ²)`. -/
+/-- The right side of (4.8) as printed, as a function of the precisions `δ`: `totalLength` at `ξ`
+plus `(N + 2) / 48 * (δ₀² / r̂² + ∑ᵢ (∂² ln r̂ / ∂ξᵢ²) δᵢ²)`. The mean of the length over the errors of
+the parameters has a further term of the second order in `δ`, which the print leaves out and
+`equation4_8` states. The precisions (4.9) and the criterion (4.10) are those of `meanLength`,
+without that term. -/
 noncomputable def meanLength {n m : ℕ} (N : ℕ) (x : ℕ → ℝ) (ε : ℝ) (ξ δ : ParamIndex n m → ℝ) : ℝ :=
   totalLength N x ε δ ξ + (N + 2) / 48 *
     (δ none ^ 2 / varHat N x (fun i ↦ ξ (some i)) ^ 2 +
       ∑ i, partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i * δ (some i) ^ 2)
 
-/-- The precisions `δ̂` of (4.9). -/
+/-- The precisions `δ̂` of (4.9), the best ones for `meanLength`. -/
 noncomputable def optPrecision {n m : ℕ} (N : ℕ) (x : ℕ → ℝ) (c : Fin n ⊕ Fin m → ℝ) :
     ParamIndex n m → ℝ
   | none => varHat N x c * √(24 / (N + 2))

@@ -246,51 +246,75 @@ section
 
 variable {N : ℕ} {x : ℕ → ℝ} {ε : ℝ} {ξ : ParamIndex n m → ℝ}
 
-theorem optPrecision_eq (hr : 0 < varHat N x fun i ↦ ξ (some i)) (i : ParamIndex n m) :
-    optPrecision N x (fun i ↦ ξ (some i)) i =
+/-- The length at `ξ` plus `(N + 2) / 48 * (δ₀² / r̂² + ∑ᵢ κᵢ δᵢ²)`, as a function of the precisions
+`δ`. The right side of (4.8) is the case `κᵢ = ∂² ln r̂ / ∂ξᵢ²` (`meanLength_eq_quadraticLength`),
+and the mean length up to the third order in `δ` the case `κᵢ = correctedCurvature`
+(`meanLength_add_eq_quadraticLength`). -/
+noncomputable def quadraticLength (N : ℕ) (x : ℕ → ℝ) (ε : ℝ) (ξ : ParamIndex n m → ℝ)
+    (κ : Fin n ⊕ Fin m → ℝ) (δ : ParamIndex n m → ℝ) : ℝ :=
+  totalLength N x ε δ ξ + (N + 2) / 48 *
+    (δ none ^ 2 / varHat N x (fun i ↦ ξ (some i)) ^ 2 + ∑ i, κ i * δ (some i) ^ 2)
+
+/-- The precisions `r̂ √(24 / (N + 2))` and `√(24 / ((N + 2) κᵢ))`, the best ones for
+`quadraticLength`. -/
+noncomputable def quadraticPrecision (N : ℕ) (x : ℕ → ℝ) (c κ : Fin n ⊕ Fin m → ℝ) :
+    ParamIndex n m → ℝ
+  | none => varHat N x c * √(24 / (N + 2))
+  | some i => √(24 / ((N + 2) * κ i))
+
+theorem meanLength_eq_quadraticLength (δ : ParamIndex n m → ℝ) :
+    meanLength N x ε ξ δ = quadraticLength N x ε ξ
+      (fun i ↦ partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) δ := rfl
+
+theorem optPrecision_eq_quadraticPrecision (c : Fin n ⊕ Fin m → ℝ) :
+    optPrecision N x c =
+      quadraticPrecision N x c fun i ↦ partial₂ (fun c ↦ log (varHat N x c)) c i i := by
+  funext i
+  cases i <;> rfl
+
+variable {κ : Fin n ⊕ Fin m → ℝ}
+
+theorem quadraticPrecision_eq (hr : 0 < varHat N x fun i ↦ ξ (some i)) (i : ParamIndex n m) :
+    quadraticPrecision N x (fun i ↦ ξ (some i)) κ i =
       √(1 / (2 * i.elim ((N + 2) / 48 * (1 / varHat N x (fun i ↦ ξ (some i)) ^ 2))
-        fun i ↦ (N + 2) / 48 *
-          partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i)) := by
+        fun i ↦ (N + 2) / 48 * κ i)) := by
   cases i with
   | none =>
-    simp only [optPrecision, Option.elim_none]
+    simp only [quadraticPrecision, Option.elim_none]
     rw [show 1 / (2 * (((N : ℝ) + 2) / 48 * (1 / varHat N x (fun i ↦ ξ (some i)) ^ 2))) =
       varHat N x (fun i ↦ ξ (some i)) ^ 2 * (24 / (N + 2)) by field_simp; norm_num,
       sqrt_mul (by positivity), sqrt_sq hr.le]
   | some i =>
-    simp only [optPrecision, Option.elim_some]
+    simp only [quadraticPrecision, Option.elim_some]
     congr 1
     rw [← mul_assoc, ← div_div, ← div_div]
     congr 1
     field_simp
     norm_num
 
-theorem optPrecision_pos (hr : 0 < varHat N x fun i ↦ ξ (some i))
-    (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i)
-    (i : ParamIndex n m) : 0 < optPrecision N x (fun i ↦ ξ (some i)) i := by
-  rw [optPrecision_eq hr]
+theorem quadraticPrecision_pos (hr : 0 < varHat N x fun i ↦ ξ (some i)) (hκ : ∀ i, 0 < κ i)
+    (i : ParamIndex n m) : 0 < quadraticPrecision N x (fun i ↦ ξ (some i)) κ i := by
+  rw [quadraticPrecision_eq hr]
   cases i with
   | none => simp only [Option.elim_none]; positivity
-  | some i => have := hc i; simp only [Option.elim_some]; positivity
+  | some i => have := hκ i; simp only [Option.elim_some]; positivity
 
-/-- **Equation (4.9)** (`eq:4.9`). The mean length (4.8) is least, among all positive precisions,
-for `δ̂₀ = r̂ √(24 / (N + 2))` and `δ̂ᵢ = √(24 / ((N + 2) ∂² ln r̂ / ∂ξᵢ²))`, and only for them. -/
-theorem equation4_9 (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
-    (hr : 0 < varHat N x fun i ↦ ξ (some i))
-    (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) :
-    (∀ i, 0 < optPrecision N x (fun i ↦ ξ (some i)) i) ∧
-      ∀ δ : ParamIndex n m → ℝ, (∀ i, 0 < δ i) → δ ≠ optPrecision N x (fun i ↦ ξ (some i)) →
-        meanLength N x ε ξ (optPrecision N x fun i ↦ ξ (some i)) < meanLength N x ε ξ δ := by
-  refine ⟨optPrecision_pos hr hc, fun δ hδ hne ↦ ?_⟩
+/-- `quadraticLength` is least, among all positive precisions, for `quadraticPrecision`, and only
+for them. -/
+theorem quadraticLength_lt (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
+    (hr : 0 < varHat N x fun i ↦ ξ (some i)) (hκ : ∀ i, 0 < κ i) {δ : ParamIndex n m → ℝ}
+    (hδ : ∀ i, 0 < δ i) (hne : δ ≠ quadraticPrecision N x (fun i ↦ ξ (some i)) κ) :
+    quadraticLength N x ε ξ κ (quadraticPrecision N x (fun i ↦ ξ (some i)) κ) <
+      quadraticLength N x ε ξ κ δ := by
   set k : ParamIndex n m → ℝ := fun i ↦
-    i.elim ((N + 2) / 48 * (1 / varHat N x (fun i ↦ ξ (some i)) ^ 2)) fun i ↦ (N + 2) / 48 *
-      partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i with hk
+    i.elim ((N + 2) / 48 * (1 / varHat N x (fun i ↦ ξ (some i)) ^ 2)) fun i ↦ (N + 2) / 48 * κ i
+    with hk
   have hk0 : ∀ i, 0 < k i := fun i ↦ by
     cases i with
     | none => simp only [hk, Option.elim_none]; positivity
-    | some i => have := hc i; simp only [hk, Option.elim_some]; positivity
+    | some i => have := hκ i; simp only [hk, Option.elim_some]; positivity
   have hξ : ∀ i, ξ i ≠ 0 := fun i ↦ by cases i with | none => exact h0 | some i => exact hi i
-  have hform : ∀ d : ParamIndex n m → ℝ, (∀ i, 0 < d i) → meanLength N x ε ξ d =
+  have hform : ∀ d : ParamIndex n m → ℝ, (∀ i, 0 < d i) → quadraticLength N x ε ξ κ d =
       (N / 2 * log (2 * π * (ξ none / ε ^ 2)) +
         1 / 2 * ∑ t ∈ Finset.range N, residual (fun i ↦ ξ (some i)) x t ^ 2 / ξ none +
         ∑ i, log |ξ i| + log ((n + 1) * (m + 1))) + ∑ i, (-log (d i) + k i * d i ^ 2) := by
@@ -300,17 +324,17 @@ theorem equation4_9 (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
       exact sum_congr rfl fun i _ ↦ by
         rw [log_div (abs_ne_zero.2 (hξ i)) (hd i).ne', sub_eq_add_neg]
     have h2 : ∑ i, k i * d i ^ 2 = (N + 2) / 48 *
-        (d none ^ 2 / varHat N x (fun i ↦ ξ (some i)) ^ 2 +
-        ∑ i, partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i * d (some i) ^ 2) := by
+        (d none ^ 2 / varHat N x (fun i ↦ ξ (some i)) ^ 2 + ∑ i, κ i * d (some i) ^ 2) := by
       rw [Fintype.sum_option, mul_add, mul_sum]
       simp only [hk, Option.elim_none, Option.elim_some]
       congr 1
       · ring
       · exact sum_congr rfl fun i _ ↦ by ring
-    rw [meanLength, totalLength, h1, ← h2, sum_add_distrib]
+    rw [quadraticLength, totalLength, h1, ← h2, sum_add_distrib]
     ring
-  rw [hform δ hδ, hform _ (optPrecision_pos hr hc)]
-  have hopt : ∀ i, optPrecision N x (fun i ↦ ξ (some i)) i = √(1 / (2 * k i)) := optPrecision_eq hr
+  rw [hform δ hδ, hform _ (quadraticPrecision_pos hr hκ)]
+  have hopt : ∀ i, quadraticPrecision N x (fun i ↦ ξ (some i)) κ i = √(1 / (2 * k i)) :=
+    quadraticPrecision_eq hr
   simp_rw [hopt]
   obtain ⟨j, hj⟩ := Function.ne_iff.1 hne
   refine add_lt_add_right (sum_lt_sum (fun i _ ↦ ?_) ⟨j, mem_univ j, ?_⟩) _
@@ -319,35 +343,32 @@ theorem equation4_9 (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
     · exact (neg_log_add_mul_sq_lt (hk0 i) (hδ i) h).le
   · exact neg_log_add_mul_sq_lt (hk0 j) (hδ j) (by rwa [← hopt j])
 
-/-- **Equation (4.10)** (`eq:4.10`). Twice the least mean length is the criterion `U` of the print,
-plus `N + 2 + N ln (2π / ε²)`, which depends on neither the model nor its parameters, minus
-`(n + m + 1) (ln 24 - 1)`, which the print omits and which depends on the structure `(n, m)`. -/
-theorem equation4_10 (hε : 0 < ε) (h0 : ξ none = varHat N x fun i ↦ ξ (some i))
-    (hi : ∀ i, ξ (some i) ≠ 0) (hr : 0 < varHat N x fun i ↦ ξ (some i))
-    (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) :
-    2 * meanLength N x ε ξ (optPrecision N x fun i ↦ ξ (some i)) =
-      criterionU N x (fun i ↦ ξ (some i)) + (N + 2 + N * log (2 * π / ε ^ 2)) -
-        (n + m + 1) * (log 24 - 1) := by
-  have hpos := optPrecision_pos hr hc
+/-- Twice the least value of `quadraticLength`. -/
+theorem two_mul_quadraticLength (hε : 0 < ε) (h0 : ξ none = varHat N x fun i ↦ ξ (some i))
+    (hi : ∀ i, ξ (some i) ≠ 0) (hr : 0 < varHat N x fun i ↦ ξ (some i)) (hκ : ∀ i, 0 < κ i) :
+    2 * quadraticLength N x ε ξ κ (quadraticPrecision N x (fun i ↦ ξ (some i)) κ) =
+      (N * log (varHat N x fun i ↦ ξ (some i)) + ∑ i, log (ξ (some i) ^ 2 * κ i) +
+        (n + m + 1) * log (N + 2) + 2 * log ((n + 1) * (m + 1))) +
+        (N + 2 + N * log (2 * π / ε ^ 2)) - (n + m + 1) * (log 24 - 1) := by
+  have hpos := quadraticPrecision_pos hr hκ
   have hS : 0 < ∑ t ∈ range N, residual (fun i ↦ ξ (some i)) x t ^ 2 := by
     rw [varHat] at hr
     exact (pos_iff_pos_of_mul_pos hr).1 (by positivity)
   have h1 := equation4_6 N x hε hpos ξ hS
   rw [← h0, Function.update_eq_self, h0] at h1
-  rw [meanLength, h1, criterionU]
+  rw [quadraticLength, h1]
   set r := varHat N x (fun i ↦ ξ (some i)) with hrdef
-  set c := fun i ↦ partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i with hcdef
   have hM : (0 : ℝ) < N + 2 := by positivity
-  have e0 : optPrecision N x (fun i ↦ ξ (some i)) none = r * √(24 / (N + 2)) := rfl
-  have ei : ∀ i, optPrecision N x (fun i ↦ ξ (some i)) (some i) = √(24 / ((N + 2) * c i)) :=
-    fun _ ↦ rfl
+  have e0 : quadraticPrecision N x (fun i ↦ ξ (some i)) κ none = r * √(24 / (N + 2)) := rfl
+  have ei : ∀ i, quadraticPrecision N x (fun i ↦ ξ (some i)) κ (some i) =
+      √(24 / ((N + 2) * κ i)) := fun _ ↦ rfl
   have l0 : log (1 / (r * √(24 / (N + 2)))) = -log r - (log 24 - log (N + 2)) / 2 := by
     rw [one_div, log_inv, log_mul hr.ne' (by positivity), log_sqrt (by positivity),
       log_div (by norm_num) hM.ne']
     ring
-  have li : ∀ i, log (|ξ (some i)| / √(24 / ((N + 2) * c i))) =
-      1 / 2 * log (ξ (some i) ^ 2 * c i) + (log (N + 2) - log 24) / 2 := fun i ↦ by
-    have hci : 0 < c i := hc i
+  have li : ∀ i, log (|ξ (some i)| / √(24 / ((N + 2) * κ i))) =
+      1 / 2 * log (ξ (some i) ^ 2 * κ i) + (log (N + 2) - log 24) / 2 := fun i ↦ by
+    have hci := hκ i
     have hξ := hi i
     rw [log_div (by positivity) (by positivity), log_sqrt (by positivity),
       log_div (by norm_num) (by positivity), log_mul hM.ne' hci.ne',
@@ -357,16 +378,158 @@ theorem equation4_10 (hε : 0 < ε) (h0 : ξ none = varHat N x fun i ↦ ξ (som
   have q0 : (r * √(24 / (N + 2))) ^ 2 / r ^ 2 = 24 / (N + 2) := by
     rw [mul_pow, sq_sqrt (by positivity)]
     field_simp
-  have qi : ∀ i, c i * √(24 / ((N + 2) * c i)) ^ 2 = 24 / (N + 2) := fun i ↦ by
-    have hci : 0 < c i := hc i
+  have qi : ∀ i, κ i * √(24 / ((N + 2) * κ i)) ^ 2 = 24 / (N + 2) := fun i ↦ by
+    have hci := hκ i
     rw [sq_sqrt (by positivity)]
     field_simp
   have hcard : ((Fintype.card (Fin n ⊕ Fin m) : ℕ) : ℝ) = n + m := by simp
-  have hcs : ∀ i, partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i = c i :=
-    fun _ ↦ rfl
-  simp_rw [e0, ei, l0, li, q0, hcs, qi]
+  simp_rw [e0, ei, l0, li, q0, qi]
   rw [sum_add_distrib, ← mul_sum, sum_const, sum_const, card_univ, nsmul_eq_mul, nsmul_eq_mul,
     hcard]
+  field_simp
+  ring
+
+/-- **Equation (4.9)** (`eq:4.9`). The right side of (4.8), `meanLength`, is least, among all
+positive precisions, for `δ̂₀ = r̂ √(24 / (N + 2))` and `δ̂ᵢ = √(24 / ((N + 2) ∂² ln r̂ / ∂ξᵢ²))`,
+and only for them. As in the paper, `meanLength` is without the second sum of `equation4_8`, whose
+effect on the best precisions is in `equation4_9_corrected`. -/
+theorem equation4_9 (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
+    (hr : 0 < varHat N x fun i ↦ ξ (some i))
+    (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) :
+    (∀ i, 0 < optPrecision N x (fun i ↦ ξ (some i)) i) ∧
+      ∀ δ : ParamIndex n m → ℝ, (∀ i, 0 < δ i) → δ ≠ optPrecision N x (fun i ↦ ξ (some i)) →
+        meanLength N x ε ξ (optPrecision N x fun i ↦ ξ (some i)) < meanLength N x ε ξ δ := by
+  rw [optPrecision_eq_quadraticPrecision]
+  simp only [meanLength_eq_quadraticLength]
+  exact ⟨quadraticPrecision_pos hr hc, fun δ hδ hne ↦ quadraticLength_lt h0 hi hr hc hδ hne⟩
+
+/-- **Equation (4.10)** (`eq:4.10`). Twice the least value of `meanLength`, the right side of (4.8),
+is the criterion `U` of the print, plus `N + 2 + N ln (2π / ε²)`, which depends on neither the model
+nor its parameters, minus `(n + m + 1) (ln 24 - 1)`, which the print omits and which depends on the
+structure `(n, m)`. -/
+theorem equation4_10 (hε : 0 < ε) (h0 : ξ none = varHat N x fun i ↦ ξ (some i))
+    (hi : ∀ i, ξ (some i) ≠ 0) (hr : 0 < varHat N x fun i ↦ ξ (some i))
+    (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) :
+    2 * meanLength N x ε ξ (optPrecision N x fun i ↦ ξ (some i)) =
+      criterionU N x (fun i ↦ ξ (some i)) + (N + 2 + N * log (2 * π / ε ^ 2)) -
+        (n + m + 1) * (log 24 - 1) := by
+  rw [optPrecision_eq_quadraticPrecision, meanLength_eq_quadraticLength]
+  exact two_mul_quadraticLength hε h0 hi hr hc
+
+/-! ### The precisions and the criterion with the second sum of (4.8) -/
+
+/-- `∂² ln r̂ / ∂ξᵢ² + (2 / (N + 2)) (2 / ((N + 2) ξᵢ²) - 1 / ξᵢ²)`, which at minimizing parameters is
+`(2 / (N + 2)) ∂²L/∂ξᵢ²` (`correctedCurvature_eq`). It takes the place of `∂² ln r̂ / ∂ξᵢ²` when the
+second sum of `equation4_8` is kept. -/
+noncomputable def correctedCurvature (N : ℕ) (x : ℕ → ℝ) (c : Fin n ⊕ Fin m → ℝ)
+    (i : Fin n ⊕ Fin m) : ℝ :=
+  partial₂ (fun c ↦ log (varHat N x c)) c i i +
+    2 / (N + 2) * (2 / ((N + 2) * c i ^ 2) - 1 / c i ^ 2)
+
+/-- The mean of the length up to the third order in the precisions (`equation4_8`) is
+`quadraticLength` for the curvatures `correctedCurvature`. -/
+theorem meanLength_add_eq_quadraticLength (δ : ParamIndex n m → ℝ) :
+    meanLength N x ε ξ δ +
+        ∑ i, δ (some i) ^ 2 / 24 * (2 / ((N + 2) * ξ (some i) ^ 2) - 1 / ξ (some i) ^ 2) =
+      quadraticLength N x ε ξ (correctedCurvature N x fun i ↦ ξ (some i)) δ := by
+  have hM : ((N : ℝ) + 2) ≠ 0 := by positivity
+  have h : ∀ i, correctedCurvature N x (fun i ↦ ξ (some i)) i * δ (some i) ^ 2 =
+      partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i * δ (some i) ^ 2 +
+        48 / (N + 2) *
+          (δ (some i) ^ 2 / 24 * (2 / ((N + 2) * ξ (some i) ^ 2) - 1 / ξ (some i) ^ 2)) :=
+    fun i ↦ by
+      rw [correctedCurvature]
+      ring
+  rw [quadraticLength, meanLength]
+  simp_rw [h]
+  rw [sum_add_distrib, ← mul_sum]
+  field_simp
+  ring_nf
+
+/-- At minimizing parameters `correctedCurvature` is `(2 / (N + 2)) ∂²L/∂ξᵢ²`, and it is not
+negative. -/
+theorem correctedCurvature_eq {δ : ParamIndex n m → ℝ} (hε : 0 < ε) (hδ : ∀ i, 0 < δ i)
+    (h0 : 0 < ξ none) (hi : ∀ i, ξ (some i) ≠ 0) (hmin : IsLocalMin (totalLength N x ε δ) ξ)
+    (i : Fin n ⊕ Fin m) :
+    correctedCurvature N x (fun i ↦ ξ (some i)) i =
+        2 / (N + 2) * partial₂ (totalLength N x ε δ) ξ (some i) (some i) ∧
+      0 ≤ correctedCurvature N x (fun i ↦ ξ (some i)) i := by
+  have h1 : correctedCurvature N x (fun i ↦ ξ (some i)) i =
+      2 / (N + 2) * partial₂ (totalLength N x ε δ) ξ (some i) (some i) := by
+    rw [(secondDerivatives hε hδ h0 hi hmin).2.1 i i, ite_eq_left rfl, correctedCurvature]
+    have := hi i
+    field_simp
+  refine ⟨h1, ?_⟩
+  have h2 := hmin.iteratedFDeriv_two_nonneg (contDiffAt_totalLength (k := 3) N x hε hδ h0 hi)
+    (Pi.single (some i) 1)
+  change 0 ≤ partial₂ _ _ _ _ at h2
+  rw [h1]
+  positivity
+
+/-- The best precisions when the second sum of `equation4_8` is kept, for positive second
+derivatives `∂²L/∂ξᵢ²`. The precision of the variance is that of (4.9), and those of the
+coefficients are `√(24 / ((N + 2) κᵢ))` with `κᵢ = correctedCurvature`. They are larger than those of
+(4.9) when there are data. -/
+theorem equation4_9_corrected (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
+    (hr : 0 < varHat N x fun i ↦ ξ (some i))
+    (hκ : ∀ i, 0 < correctedCurvature N x (fun i ↦ ξ (some i)) i) :
+    (∀ δ : ParamIndex n m → ℝ, (∀ i, 0 < δ i) →
+      δ ≠ quadraticPrecision N x (fun i ↦ ξ (some i))
+        (correctedCurvature N x fun i ↦ ξ (some i)) →
+      quadraticLength N x ε ξ (correctedCurvature N x fun i ↦ ξ (some i))
+          (quadraticPrecision N x (fun i ↦ ξ (some i))
+            (correctedCurvature N x fun i ↦ ξ (some i))) <
+        quadraticLength N x ε ξ (correctedCurvature N x fun i ↦ ξ (some i)) δ) ∧
+    ∀ i, optPrecision N x (fun i ↦ ξ (some i)) (some i) <
+      quadraticPrecision N x (fun i ↦ ξ (some i))
+        (correctedCurvature N x fun i ↦ ξ (some i)) (some i) := by
+  refine ⟨fun δ hδ hne ↦ quadraticLength_lt h0 hi hr hκ hδ hne, fun i ↦ ?_⟩
+  have hN : (0 : ℝ) < N := by
+    rcases Nat.eq_zero_or_pos N with rfl | hN
+    · simp [varHat] at hr
+    · exact_mod_cast hN
+  have h1 : 0 < 1 / ξ (some i) ^ 2 := by have := hi i; positivity
+  have h2 : correctedCurvature N x (fun i ↦ ξ (some i)) i <
+      partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i := by
+    have h3 : (2 : ℝ) / (N + 2) * (2 / ((N + 2) * ξ (some i) ^ 2) - 1 / ξ (some i) ^ 2) =
+        -(2 / (N + 2) * (N / (N + 2)) * (1 / ξ (some i) ^ 2)) := by
+      have := hi i
+      field_simp
+      ring
+    rw [correctedCurvature, h3]
+    have : 0 < (2 : ℝ) / (N + 2) * (N / (N + 2)) * (1 / ξ (some i) ^ 2) := by positivity
+    linarith
+  have h4 := hκ i
+  exact sqrt_lt_sqrt (by have := h4.trans h2; positivity)
+    (div_lt_div_of_pos_left (by norm_num) (by positivity) (by gcongr))
+
+/-- The criterion when the second sum of `equation4_8` is kept: in (4.10) `∂² ln r̂ / ∂ξᵢ²` is
+replaced by `correctedCurvature`, and the omitted term is the same. -/
+theorem equation4_10_corrected (hε : 0 < ε) (h0 : ξ none = varHat N x fun i ↦ ξ (some i))
+    (hi : ∀ i, ξ (some i) ≠ 0) (hr : 0 < varHat N x fun i ↦ ξ (some i))
+    (hκ : ∀ i, 0 < correctedCurvature N x (fun i ↦ ξ (some i)) i) :
+    2 * quadraticLength N x ε ξ (correctedCurvature N x fun i ↦ ξ (some i))
+        (quadraticPrecision N x (fun i ↦ ξ (some i))
+          (correctedCurvature N x fun i ↦ ξ (some i))) =
+      (N * log (varHat N x fun i ↦ ξ (some i)) +
+        ∑ i, log (ξ (some i) ^ 2 * correctedCurvature N x (fun i ↦ ξ (some i)) i) +
+        (n + m + 1) * log (N + 2) + 2 * log ((n + 1) * (m + 1))) +
+        (N + 2 + N * log (2 * π / ε ^ 2)) - (n + m + 1) * (log 24 - 1) :=
+  two_mul_quadraticLength hε h0 hi hr hκ
+
+/-- The two curvatures have the ratio `1 - N / (12 (N + 2) ρᵢ²)`, with `ρᵢ = |ξᵢ| / δ̂ᵢ` the size of
+the coefficient relative to its precision (4.9). The second sum of `equation4_8` therefore changes the
+criterion by `∑ᵢ ln (1 - N / (12 (N + 2) ρᵢ²))`. -/
+theorem correctedCurvature_eq_mul (hi : ∀ i, ξ (some i) ≠ 0)
+    (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i)
+    (i : Fin n ⊕ Fin m) :
+    correctedCurvature N x (fun i ↦ ξ (some i)) i =
+      partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i *
+        (1 - N / (12 * (N + 2) *
+          (|ξ (some i)| / optPrecision N x (fun i ↦ ξ (some i)) (some i)) ^ 2)) := by
+  have h1 := hc i
+  have h2 := hi i
+  rw [div_pow, sq_abs, optPrecision, sq_sqrt (by positivity), correctedCurvature]
   field_simp
   ring
 

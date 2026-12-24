@@ -113,15 +113,16 @@ section Independence
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {N : ℕ}
 
-/-- **Equation (3.5)**. For variables `e₁, …, e_N` whose truncated values have finite entropies,
-`R_ε(e₁, …, e_N) = ∑ᵢ H_ε(eᵢ) - H_ε(e₁, …, e_N) ≥ 0`, with equality if and only if the joint
-probabilities of the truncated values are the products of the marginal ones. -/
-theorem equation3_5 {e : Ω → Fin N → ℝ} (he : Measurable e) {ε : ℝ}
+/-- **Equation (3.5)**. For a precision `ε > 0` and variables `e₁, …, e_N` whose truncated values
+have finite entropies, `R_ε(e₁, …, e_N) = ∑ᵢ H_ε(eᵢ) - H_ε(e₁, …, e_N) ≥ 0`, with equality if and
+only if the joint probabilities of the truncated values are the products of the marginal ones. -/
+theorem equation3_5 {e : Ω → Fin N → ℝ} (he : Measurable e) {ε : ℝ} (hε : 0 < ε)
     (h : ∀ i, Summable fun k : ℤ ↦ negMulLog (P.real {ω | round (e ω i / ε) = k})) :
     dependenceAt P ε e = ∑ i, entropyAt P ε (fun ω ↦ e ω i) - jointEntropyAt P ε e ∧
       0 ≤ dependenceAt P ε e ∧
       (dependenceAt P ε e = 0 ↔ ∀ k : Fin N → ℤ, P.real {ω | ∀ i, round (e ω i / ε) = k i} =
         ∏ i, P.real {ω | round (e ω i / ε) = k i}) := by
+  have _ := hε
   have hm : ∀ i, Measurable fun ω ↦ e ω i := fun i ↦ (measurable_pi_apply i).comp he
   have h1 : ∀ i, FiniteLawEntropy (P.map fun ω ↦ round (e ω i / ε)) := fun i ↦
     (finiteLawEntropy_round_iff (hm i) ε).2 (h i)
@@ -134,9 +135,11 @@ theorem equation3_5 {e : Ω → Fin N → ℝ} (he : Measurable e) {ε : ℝ}
   simp only [marginal_map_truncate he, map_truncate_real he, map_round_real (hm _)]
 
 /-- **Equation (3.6)**. Let the noise `φ(x₁, …, x_N)` be a one-to-one function of the data, which
-are not constant, and let all truncated vectors have finite entropies. When `μ` is determined for
-each `ε` so that the ratio `H_ε(e₁, …, e_N) / H_μ(x₁, …, x_N)` is as near to one as possible, up to
-an error `r ε` that goes to zero, the ratio goes to one as `ε` goes to zero. -/
+are not constant, and let all truncated vectors have finite entropies. The ratio
+`H_ε(e₁, …, e_N) / H_μ(x₁, …, x_N)` is considered for the precisions `μ > 0` of the data at which
+`H_μ(x₁, …, x_N) > 0`; there are some, since the data are not constant. When `μ` is determined among
+them for each `ε` so that the ratio is as near to one as possible, up to an error `r ε` that goes to
+zero, the ratio goes to one as `ε` goes to zero. -/
 theorem equation3_6 {x : Ω → Fin N → ℝ} (hx : Measurable x) {φ : (Fin N → ℝ) → Fin N → ℝ}
     (hφ : Measurable φ) (hinj : Function.Injective φ) (hc : ¬∃ c, x =ᵐ[P] fun _ ↦ c)
     (hxf : ∀ ε > 0, Summable fun k : Fin N → ℤ ↦
@@ -144,8 +147,10 @@ theorem equation3_6 {x : Ω → Fin N → ℝ} (hx : Measurable x) {φ : (Fin N 
     (hef : ∀ ε > 0, Summable fun k : Fin N → ℤ ↦
       negMulLog (P.real {ω | ∀ i, round (φ (x ω) i / ε) = k i}))
     {μ r : ℝ → ℝ} (hr : Tendsto r (𝓝[>] 0) (𝓝 0))
-    (hμ : ∀ ε > 0, ∀ ν > 0, |jointEntropyAt P ε (fun ω ↦ φ (x ω)) / jointEntropyAt P (μ ε) x - 1| ≤
-      |jointEntropyAt P ε (fun ω ↦ φ (x ω)) / jointEntropyAt P ν x - 1| + r ε) :
+    (hμ : ∀ ε > 0, (0 < μ ε ∧ 0 < jointEntropyAt P (μ ε) x) ∧
+      ∀ ν > 0, 0 < jointEntropyAt P ν x →
+        |jointEntropyAt P ε (fun ω ↦ φ (x ω)) / jointEntropyAt P (μ ε) x - 1| ≤
+          |jointEntropyAt P ε (fun ω ↦ φ (x ω)) / jointEntropyAt P ν x - 1| + r ε) :
     Tendsto (fun ε ↦ jointEntropyAt P ε (fun ω ↦ φ (x ω)) / jointEntropyAt P (μ ε) x) (𝓝[>] 0)
       (𝓝 1) := by
   have he : Measurable fun ω ↦ φ (x ω) := hφ.comp hx
@@ -201,26 +206,28 @@ theorem volumePreserving_residual (c : Fin n ⊕ Fin m → ℝ) (N : ℕ) :
 
 variable {N : ℕ} {x : ℕ → ℝ} {ε : ℝ} {δ ξ : ParamIndex n m → ℝ}
 
-/-- **Equations (3.3), (3.4), (4.3) and (4.4)**. The length of the noise, `-∑ log ε h_r(e_t)` for
-the Gaussian density `h_r` of variance `r = ξ₀`, together with the length `∑ᵢ log (|ξᵢ| / δᵢ)` of
-the parameters, terms with `|ξᵢ| < δᵢ` included, and the length `log (n + 1)(m + 1)` of the
-structure, is `totalLength`. -/
-theorem equation4_4 (hε : 0 < ε) (h0 : 0 < ξ none) :
+/-- **Equations (3.3), (3.4), (4.3) and (4.4)**. For positive precisions and a positive variance, the
+objective `totalLength` is `-∑ log ε h_r(e_t)`, for the Gaussian density `h_r` of variance `r = ξ₀`,
+plus `∑ᵢ log (|ξᵢ| / δᵢ)` for the parameters and `log (n + 1)(m + 1)` for the structure. The identity
+of the formulas also holds where they are not lengths: for `ε h_r(e_t) > 1`, a negative term, for
+`|ξᵢ| < δᵢ`, whose terms the paper drops, and for `ξᵢ = 0`, whose term is `log 0 = 0`. -/
+theorem equation4_4 (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (h0 : 0 < ξ none) :
     totalLength N x ε δ ξ =
       -∑ t ∈ range N, log (ε * gaussianPDFReal 0 (ξ none).toNNReal
         (residual (fun i ↦ ξ (some i)) x t)) +
         (log ((n + 1) * (m + 1)) + ∑ i, log (|ξ i| / δ i)) := by
+  have _ := hδ
   have hr : (ξ none).toNNReal ≠ 0 := by simpa using h0
   have h1 := equation4_3 N (residual (fun i ↦ ξ (some i)) x) hε hr
   rw [coe_toNNReal _ h0.le] at h1
   rw [← sum_neg_distrib, h1, totalLength]
   ring
 
-/-- **Equations (4.5) and (4.6)**. For given coefficients, with a noise that is not zero, the length
-is least for the variance `r̂ = (1 / (N + 2)) ∑ e_t²`, and for no other one, and its least value is
-`(N + 2) / 2 * (1 + ln r̂) + ∑ ln (|ξᵢ| / δᵢ) + N / 2 * ln (2π / ε²) + ln (1 / δ₀) + ln (n + 1)(m +
-1)`. -/
-theorem equation4_6 (hε : 0 < ε) (hδ : ∀ i, 0 < δ i)
+/-- **Equations (4.5) and (4.6)**. For given nonzero coefficients, with a noise that is not zero, the
+objective is least for the variance `r̂ = (1 / (N + 2)) ∑ e_t²`, and for no other one, and its least
+value is `(N + 2) / 2 * (1 + ln r̂) + ∑ ln (|ξᵢ| / δᵢ) + N / 2 * ln (2π / ε²) + ln (1 / δ₀) + ln (n +
+1)(m + 1)`. -/
+theorem equation4_6 (hε : 0 < ε) (hδ : ∀ i, 0 < δ i) (hi : ∀ i, ξ (some i) ≠ 0)
     (hS : 0 < ∑ t ∈ range N, residual (fun i ↦ ξ (some i)) x t ^ 2) :
     (∀ r > 0, r ≠ varHat N x (fun i ↦ ξ (some i)) →
       totalLength N x ε δ (Function.update ξ none (varHat N x fun i ↦ ξ (some i))) <
@@ -229,11 +236,12 @@ theorem equation4_6 (hε : 0 < ε) (hδ : ∀ i, 0 < δ i)
       (N + 2) / 2 * (1 + log (varHat N x fun i ↦ ξ (some i))) +
         ∑ i, log (|ξ (some i)| / δ (some i)) + N / 2 * log (2 * π / ε ^ 2) + log (1 / δ none) +
         log ((n + 1) * (m + 1)) := by
+  have _ := hi
   exact ⟨fun r hr ↦ (Rissanen1978.equation4_5 N x hε hδ ξ hS hr).2.2,
     Rissanen1978.equation4_6 N x hε hδ ξ hS⟩
 
-/-- **Equation (4.8)**. Let `ξ̂` be a local minimizer of the length. The mean of the length over
-independent errors, each uniform on `[-δᵢ/2, δᵢ/2]`, is `meanLength` plus
+/-- **Equation (4.8)**. Let `ξ̂` be a local minimizer of the objective. Its mean over independent
+errors, each uniform on `[-δᵢ/2, δᵢ/2]`, is `meanLength`, the right side of the print, plus
 `∑ᵢ δᵢ² / 24 * (2 / ((N + 2) ξ̂ᵢ²) - 1 / ξ̂ᵢ²)`, up to `O(‖δ‖³)`. -/
 theorem equation4_8 (hε : 0 < ε) (h0 : 0 < ξ none) (hi : ∀ i, ξ (some i) ≠ 0) :
     ∃ C > 0, ∃ η > 0, ∀ δ : ParamIndex n m → ℝ, (∀ i, 0 < δ i) → ‖δ‖ ≤ η →
@@ -244,22 +252,25 @@ theorem equation4_8 (hε : 0 < ε) (h0 : 0 < ξ none) (hi : ∀ i, ξ (some i) �
         C * ‖δ‖ ^ 3 := by
   exact Rissanen1978.equation4_8 N x hε h0 hi
 
-/-- **Equation (4.9)**. The mean length is least, among all positive precisions, for
+/-- **Equation (4.9)**. The function `meanLength` is least, among all positive precisions, for
 `δ̂₀ = r̂ √(24 / (N + 2))` and `δ̂ᵢ = √(24 / ((N + 2) ∂² ln r̂ / ∂ξᵢ²))`, and only for them. The
 variance `r̂` and the second derivatives are positive, as they are at a local minimizer of the
-length. -/
-theorem equation4_9 (h0 : ξ none ≠ 0) (hi : ∀ i, ξ (some i) ≠ 0)
+objective. As in the paper, the function is the right side of (4.8) as printed, without the second
+sum of `equation4_8`. -/
+theorem equation4_9 (hε : 0 < ε) (h0 : 0 < ξ none) (hi : ∀ i, ξ (some i) ≠ 0)
     (hr : 0 < varHat N x fun i ↦ ξ (some i))
     (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) :
     (∀ i, 0 < optPrecision N x (fun i ↦ ξ (some i)) i) ∧
       ∀ δ : ParamIndex n m → ℝ, (∀ i, 0 < δ i) → δ ≠ optPrecision N x (fun i ↦ ξ (some i)) →
         meanLength N x ε ξ (optPrecision N x fun i ↦ ξ (some i)) < meanLength N x ε ξ δ := by
-  exact Rissanen1978.equation4_9 h0 hi hr hc
+  have _ := hε
+  exact Rissanen1978.equation4_9 h0.ne' hi hr hc
 
-/-- **Equation (4.10)**. Twice the least mean length is the criterion
+/-- **Equation (4.10)**. Twice the least value of `meanLength`, again without the second sum of
+`equation4_8`, is the criterion
 `U = N ln r̂ + ∑ᵢ ln (ξ̂ᵢ² ∂² ln r̂ / ∂ξᵢ²) + (n + m + 1) ln (N + 2) + 2 ln (n + 1)(m + 1)`, plus
 `N + 2 + N ln (2π / ε²)`, which does not depend on the model, minus `(n + m + 1) (ln 24 - 1)`. The
-assumptions hold at a local minimizer of the length with nonzero coefficients. -/
+assumptions hold at a local minimizer of the objective with nonzero coefficients. -/
 theorem equation4_10 (hε : 0 < ε) (h0 : ξ none = varHat N x fun i ↦ ξ (some i))
     (hi : ∀ i, ξ (some i) ≠ 0) (hr : 0 < varHat N x fun i ↦ ξ (some i))
     (hc : ∀ i, 0 < partial₂ (fun c ↦ log (varHat N x c)) (fun i ↦ ξ (some i)) i i) :

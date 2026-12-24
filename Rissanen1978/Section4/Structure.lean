@@ -23,7 +23,8 @@ open scoped NNReal
 variable {n m n' m' : ℕ}
 
 /-- **Equation (4.4)** (`eq:4.4`). The length (3.3), (3.4) for the model (4.1) with the Gaussian
-density of variance `r = ξ₀` is `totalLength`, when no term of `L(θ)` is dropped. -/
+density of variance `r = ξ₀` is `totalLength`, when no term of `L(θ)` is dropped. Its terms are
+nonnegative under the conditions of `noiseTerm_nonneg_iff` and `paramTerm_nonneg_iff`. -/
 theorem equation4_4 (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {δ ξ : ParamIndex n m → ℝ}
     (hδ : ∀ i, 0 < δ i) (h0 : 0 < ξ none) (h : ∀ i, δ i ≤ |ξ i|) :
     dataLength (q := 1) N ε (fun v ↦ gaussianPDFReal 0 (ξ none).toNNReal (v 0))
@@ -35,6 +36,34 @@ theorem equation4_4 (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {δ ξ
   simp only [pow_one]
   rw [h1, totalLength]
   ring
+
+/-- The terms of the length of the noise in (4.4) are nonnegative, as lengths are, for all values of
+the noise if and only if `ε² ≤ 2πr`: the density of variance `r` is at most `1 / √(2πr)`. -/
+theorem noiseTerm_nonneg_iff {ε r : ℝ} (hε : 0 < ε) (hr : 0 < r) :
+    (∀ e, 0 ≤ -log (ε * gaussianPDFReal 0 r.toNNReal e)) ↔ ε ^ 2 ≤ 2 * π * r := by
+  have hs : 0 < √(2 * π * r) := by positivity
+  have h1 : ∀ e, ε * gaussianPDFReal 0 r.toNNReal e =
+      ε / √(2 * π * r) * exp (-(e - 0) ^ 2 / (2 * r)) := fun e ↦ by
+    rw [gaussianPDFReal, coe_toNNReal _ hr.le]
+    ring
+  have h2 : ε / √(2 * π * r) ≤ 1 ↔ ε ^ 2 ≤ 2 * π * r := by
+    rw [div_le_one hs, le_sqrt hε.le (by positivity)]
+  rw [← h2]
+  refine ⟨fun h ↦ ?_, fun h e ↦ ?_⟩
+  · have h3 := h 0
+    rw [h1, sub_zero, zero_pow two_ne_zero, neg_zero, zero_div, exp_zero, mul_one] at h3
+    exact (log_nonpos_iff (by positivity)).1 (by linarith)
+  · rw [h1, Left.nonneg_neg_iff]
+    have h3 : exp (-(e - 0) ^ 2 / (2 * r)) ≤ 1 := exp_le_one_iff.2 <|
+      div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (sq_nonneg _)) (by positivity)
+    exact log_nonpos (by positivity) ((mul_le_mul h h3 (exp_pos _).le zero_le_one).trans_eq
+      (one_mul 1))
+
+/-- The term of a nonzero parameter in (4.4) is nonnegative, as a length is, if and only if the
+parameter is at least as large as its precision. -/
+theorem paramTerm_nonneg_iff {ξ δ : ℝ} (hξ : ξ ≠ 0) (hδ : 0 < δ) :
+    0 ≤ log (|ξ| / δ) ↔ δ ≤ |ξ| := by
+  rw [log_nonneg_iff (by positivity), one_le_div hδ]
 
 /-! ### Nested structures -/
 

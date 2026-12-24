@@ -20,13 +20,13 @@ namespace Rissanen1978
 /-- The choice of the precision. Let `a` and `b` be functions of the precision, each of which is,
 for small `ε`, at least about every value of both, and let `b` increase by at most `C` when the
 precision is divided by `3`. Unless `b` is never positive, every `a ε` with small `ε` is matched by
-some `b μ` up to a factor near one. -/
+some positive `b μ` up to a factor near one. -/
 theorem eventually_exists_ratio {a b : ℝ → ℝ} {C : ℝ}
     (hab : ∀ δ > 0, ∀ η > 0, ∀ᶠ ε in 𝓝[>] 0, b δ - η ≤ a ε)
     (hba : ∀ δ > 0, ∀ η > 0, ∀ᶠ ε in 𝓝[>] 0, a δ - η ≤ b ε)
     (hbb : ∀ δ > 0, ∀ η > 0, ∀ᶠ ε in 𝓝[>] 0, b δ - η ≤ b ε)
     (h3 : ∀ ε > 0, b (ε / 3) ≤ b ε + C) (hpos : ∃ δ > 0, 0 < b δ) {τ : ℝ} (hτ : 0 < τ) :
-    ∀ᶠ ε in 𝓝[>] 0, ∃ μ > 0, |a ε / b μ - 1| < τ := by
+    ∀ᶠ ε in 𝓝[>] 0, ∃ μ > 0, 0 < b μ ∧ |a ε / b μ - 1| < τ := by
   obtain ⟨δ₀, hδ₀, hbδ₀⟩ := hpos
   by_cases hB : BddAbove (b '' Set.Ioi 0)
   · -- the entropies converge to the same finite number
@@ -43,12 +43,12 @@ theorem eventually_exists_ratio {a b : ℝ → ℝ} {C : ℝ}
       (show B - σ / 2 < B by linarith)
     filter_upwards [hab δ hδ (σ / 2) (by positivity), hbb δ hδ (σ / 2) (by positivity),
       self_mem_nhdsWithin] with ε h1 h2 hε
-    refine ⟨ε, hε, ?_⟩
     have a1 := hle ε hε
     have a2 := hale ε hε
     have a3 : σ ≤ B / 2 := min_le_left _ _
     have a4 : σ ≤ τ * B / 4 := min_le_right _ _
     have hb : 0 < b ε := by linarith
+    refine ⟨ε, hε, hb, ?_⟩
     rw [div_sub_one hb.ne', abs_div, abs_of_pos hb, div_lt_iff₀ hb, abs_lt]
     have a5 : τ * (B / 2) ≤ τ * b ε := mul_le_mul_of_nonneg_left (by linarith) hτ.le
     have a6 : 0 < τ * B := by positivity
@@ -84,7 +84,7 @@ theorem eventually_exists_ratio {a b : ℝ → ℝ} {C : ℝ}
     push Not at h7
     have h8 := h3 (1 / 3 ^ k) (by positivity)
     rw [div_div, ← pow_succ] at h8
-    refine ⟨1 / 3 ^ (k + 1), by positivity, ?_⟩
+    refine ⟨1 / 3 ^ (k + 1), by positivity, h4.trans h6, ?_⟩
     set β := b (1 / 3 ^ (k + 1))
     have hβ : 0 < β := h4.trans h6
     rw [div_sub_one hβ.ne', abs_div, abs_of_pos hβ, div_lt_iff₀ hβ, abs_lt]
@@ -141,25 +141,26 @@ theorem exists_truncatedEntropy_pos {x : Ω → ι → ℝ} (hx : Measurable x)
 
 /-- **Equation (3.6)** (`eq:3.6`). Let the noise `(e₁, …, e_N)` be a one-to-one function `φ` of the
 data `(x₁, …, x_N)`, all the truncated vectors having finite entropies, and let the data not be
-constant. When `μ` is determined for each `ε` so that the ratio
-`ρ_ε = H_ε(e₁, …, e_N) / H_μ(x₁, …, x_N)` of the entropies of the truncated variables is as near to
-one as possible, the ratio goes to one as `ε` goes to zero: every deviation from one is undercut by
-some `μ` for all small `ε`, and so by the best choices of `μ`, exact or up to an error `r ε` that
-goes to zero. -/
+constant. The ratio `ρ_ε = H_ε(e₁, …, e_N) / H_μ(x₁, …, x_N)` of the entropies of the truncated
+variables is defined for the precisions `μ > 0` with `H_μ(x₁, …, x_N) > 0`. When `μ` is determined
+among them for each `ε` so that the ratio is as near to one as possible, the ratio goes to one as
+`ε` goes to zero: every deviation from one is undercut by some `μ` for all small `ε`, and so by the
+best choices of `μ`, exact or up to an error `r ε` that goes to zero. -/
 theorem equation3_6 {x : Ω → ι → ℝ} (hx : Measurable x) {φ : (ι → ℝ) → ι → ℝ} (hφ : Measurable φ)
     (hinj : Function.Injective φ)
     (hxf : ∀ ε > 0, FiniteLawEntropy (P.map fun ω ↦ truncate ε (x ω)))
     (hef : ∀ ε > 0, FiniteLawEntropy (P.map fun ω ↦ truncate ε (φ (x ω))))
     (hc : ¬∃ c, x =ᵐ[P] fun _ ↦ c) :
-    (∀ τ > 0, ∀ᶠ ε in 𝓝[>] 0, ∃ μ > 0,
+    (∀ τ > 0, ∀ᶠ ε in 𝓝[>] 0, ∃ μ > 0, 0 < truncatedEntropy μ x P ∧
       |truncatedEntropy ε (fun ω ↦ φ (x ω)) P / truncatedEntropy μ x P - 1| < τ) ∧
     ∀ μ r : ℝ → ℝ, Tendsto r (𝓝[>] 0) (𝓝 0) →
-      (∀ᶠ ε in 𝓝[>] 0, ∀ ν > 0,
+      (∀ᶠ ε in 𝓝[>] 0, (0 < μ ε ∧ 0 < truncatedEntropy (μ ε) x P) ∧
+        ∀ ν > 0, 0 < truncatedEntropy ν x P →
         |truncatedEntropy ε (fun ω ↦ φ (x ω)) P / truncatedEntropy (μ ε) x P - 1| ≤
           |truncatedEntropy ε (fun ω ↦ φ (x ω)) P / truncatedEntropy ν x P - 1| + r ε) →
       Tendsto (fun ε ↦ truncatedEntropy ε (fun ω ↦ φ (x ω)) P / truncatedEntropy (μ ε) x P)
         (𝓝[>] 0) (𝓝 1) := by
-  have h1 : ∀ τ > 0, ∀ᶠ ε in 𝓝[>] 0, ∃ μ > 0,
+  have h1 : ∀ τ > 0, ∀ᶠ ε in 𝓝[>] 0, ∃ μ > 0, 0 < truncatedEntropy μ x P ∧
       |truncatedEntropy ε (fun ω ↦ φ (x ω)) P / truncatedEntropy μ x P - 1| < τ := by
     intro τ hτ
     have he : Measurable fun ω ↦ φ (x ω) := hφ.comp hx
@@ -203,9 +204,9 @@ theorem equation3_6 {x : Ω → ι → ℝ} (hx : Measurable x) {φ : (ι → �
   rw [Metric.tendsto_nhds]
   intro τ hτ
   filter_upwards [h1 (τ / 2) (half_pos hτ), hμ, hr.eventually (gt_mem_nhds (half_pos hτ))]
-    with ε ⟨ν, hν, h2⟩ h3 h4
+    with ε ⟨ν, hν, hν', h2⟩ h3 h4
   rw [Real.dist_eq]
-  linarith [h3 ν hν]
+  linarith [h3.2 ν hν hν']
 
 /-- **Equation (3.6)** (`eq:3.6`) for the models (3.2): the correspondence between the first `N`
 data and the first `N` values of the noise is one-to-one, because `f_α` is invertible in `e_t`
@@ -216,7 +217,9 @@ theorem equation3_6_model {n m : ℕ} (M : DynamicModel n m) {N : ℕ}
     (hef : ∀ ε > 0, FiniteLawEntropy (P.map fun ω ↦ truncate ε fun t : Fin N ↦ M.noise (x ω) t))
     (hc : ¬∃ c, (fun ω (t : Fin N) ↦ x ω t) =ᵐ[P] fun _ ↦ c) {μ r : ℝ → ℝ}
     (hr : Tendsto r (𝓝[>] 0) (𝓝 0))
-    (hμ : ∀ᶠ ε in 𝓝[>] 0, ∀ ν > 0,
+    (hμ : ∀ᶠ ε in 𝓝[>] 0,
+      (0 < μ ε ∧ 0 < truncatedEntropy (μ ε) (fun ω (t : Fin N) ↦ x ω t) P) ∧
+      ∀ ν > 0, 0 < truncatedEntropy ν (fun ω (t : Fin N) ↦ x ω t) P →
       |truncatedEntropy ε (fun ω (t : Fin N) ↦ M.noise (x ω) t) P /
           truncatedEntropy (μ ε) (fun ω (t : Fin N) ↦ x ω t) P - 1| ≤
         |truncatedEntropy ε (fun ω (t : Fin N) ↦ M.noise (x ω) t) P /

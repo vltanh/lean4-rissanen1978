@@ -159,7 +159,8 @@ theorem equation4_5 (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {δ : 
     nlinarith [mul_lt_mul_of_pos_left h2 h5]
 
 /-- **Equation (4.6)** (`eq:4.6`), without the summand `-1/2` of the print: the length at the best
-variance `r̂`. -/
+variance `r̂`. The formula of the print is for nonzero coefficients. The term of a coefficient that is
+zero is `log 0 = 0` on both sides. -/
 theorem equation4_6 (N : ℕ) (x : ℕ → ℝ) {ε : ℝ} (hε : 0 < ε) {δ : ParamIndex n m → ℝ}
     (hδ : ∀ i, 0 < δ i) (ξ : ParamIndex n m → ℝ)
     (hS : 0 < ∑ t ∈ range N, residual (fun i ↦ ξ (some i)) x t ^ 2) :
